@@ -1,0 +1,78 @@
+{
+  "sha256": "52f5fdee8c3701e775e2d4bbd79fc3b56fc30cb8a5cb22f6c45a348653ae819d",
+  "runs": [
+    {
+      "compiler": true,
+      "samples": 66,
+      "poses": [
+        {
+          "x": -90,
+          "stamps": 5,
+          "pixels": 0
+        },
+        {
+          "x": -50,
+          "stamps": 2,
+          "pixels": 267
+        },
+        {
+          "x": 0,
+          "stamps": 5,
+          "pixels": 0
+        },
+        {
+          "x": 60,
+          "stamps": 3,
+          "pixels": 125
+        },
+        {
+          "x": 120,
+          "stamps": 5,
+          "pixels": 0
+        }
+      ],
+      "center": [
+        57.597171599358504,
+        57.597171599358504,
+        61.597171599358504
+      ]
+    },
+    {
+      "compiler": false,
+      "samples": 66,
+      "poses": [
+        {
+          "x": -90,
+          "stamps": 5,
+          "pixels": 0
+        },
+        {
+          "x": -50,
+          "stamps": 2,
+          "pixels": 267
+        },
+        {
+          "x": 0,
+          "stamps": 5,
+          "pixels": 0
+        },
+        {
+          "x": 60,
+          "stamps": 3,
+          "pixels": 125
+        },
+        {
+          "x": 120,
+          "stamps": 5,
+          "pixels": 0
+        }
+      ],
+      "center": [
+        57.597171599358504,
+        57.597171599358504,
+        61.597171599358504
+      ]
+    }
+  ],
+  "passed": true
+}

@@ -92,73 +92,85 @@ def reserve_entry_space(target):
             note['y'] += 1100
 
 
-def shorten_new_block_ids(target, original_ids, *, compact_sprite=False):
-    """Shorten builder-only IDs the way the native editor does on save.
+def compact_ids(target, original_ids, document, *, studio):
+    """Compact generated graph references without changing public bindings.
 
-    Keep existing Studio IDs and all public calls/definition/argument IDs.
-    In the reusable sprite also shorten older generated private block IDs to
-    leave space for the receiving project. The native VM reassigns local IDs
-    when adding a sprite to a host. Never rewrite user text or list values.
+    Scratch's serializer assigns short strings to native blocks. Reserve
+    every existing ID across all targets and use a shared allocator for new
+    blocks, private procedure sockets and local generated storage. A public
+    block or a monitor may refer to an old ID directly, so keep those intact.
     """
+    import itertools
+    targets=document.get('targets',[target])
     blocks=target['blocks']
-    reserved=original_ids | set(blocks) | set(target['variables']) | set(target['lists']) | set(target['comments'])
-    alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
-    next_id=0
+    reserved={ident for t in targets for table in ('variables','lists','blocks','comments','broadcasts')
+              for ident in t.get(table,{})}
+    protected={m['id'] for m in document.get('monitors',[]) if 'id' in m}
+    private={}
+    for block in blocks.values():
+        if isinstance(block,list):
+            if block[0] in (12,13):protected.add(block[2])
+            continue
+        m=block.get('mutation',{})
+        if 'argumentids' not in m:continue
+        code=m['proccode']
+        args=json.loads(m['argumentids'])
+        reserved.update(args)
+        if code.startswith(('LG ','UI ')):
+            private[code]=args
+        else:
+            for binding in block['inputs'].values():
+                for ref in binding[1:]:
+                    if isinstance(ref,str):protected.add(ref)
+                    if isinstance(ref,list) and ref[0] in (12,13):protected.add(ref[2])
+
+    def identifiers():
+        alphabet='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+        for width in itertools.count(1):
+            for seq in itertools.product(alphabet,repeat=width):
+                ident=''.join(seq)
+                if not ident.isdigit() and ident not in reserved:
+                    yield ident
+    candidates=identifiers()
+    storage={}
+    for table in ('variables','lists'):
+        for ident in target[table]:
+            if ident not in protected and ident.startswith(('lgframe','m~')):
+                storage[ident]=next(candidates)
+    sockets={code:{key:next(candidates) for key in args}
+             for code,args in private.items()}
     ids={}
-    for key in blocks:
-        if not key.startswith('lgpresent'):continue
+    for key, block in blocks.items():
+        if key in protected or not isinstance(block,dict):continue
+        generated=key.startswith('lgpresent')
         if key in original_ids:
-            b=blocks[key]
-            if not compact_sprite or not isinstance(b,dict) or b.get('topLevel') or b.get('comment') or b['opcode'].startswith('procedures_'):continue
-        while True:
-            i=next_id; next_id+=1
-            s=alphabet[i%62]; i//=62
-            while i:
-                s=alphabet[i%62]+s; i//=62
-            candidate='~'+s
-            if candidate not in reserved:break
-        ids[key]=candidate
+            if studio or block.get('topLevel') or block.get('comment') or block['opcode'].startswith('procedures_'):
+                continue
+            generated=generated or (key.startswith('b') and key[1:].isdigit())
+        if generated and len(key)>3:
+            ids[key]=next(candidates)
     for b in blocks.values():
         if not isinstance(b,dict):continue
+        m=b.get('mutation',{})
+        if m.get('proccode') in sockets:
+            rename=sockets[m['proccode']]
+            m['argumentids']=json.dumps(list(rename.values()),separators=(',',':'))
+            b['inputs']={rename[key]:value for key,value in b['inputs'].items()}
         for edge in ('next','parent'):
             if b.get(edge) in ids:b[edge]=ids[b[edge]]
+        for key,value in b.get('fields',{}).items():
+            if key in ('VARIABLE','LIST') and len(value)>=2 and value[1] in storage:
+                value[1]=storage[value[1]]
         for binding in b.get('inputs',{}).values():
-            for j,val in enumerate(binding[1:],1):
-                if isinstance(val,str) and val in ids:binding[j]=ids[val]
+            for j,ref in enumerate(binding[1:],1):
+                if isinstance(ref,str) and ref in ids:binding[j]=ids[ref]
+                if isinstance(ref,list) and ref[0] in (12,13) and ref[2] in storage:
+                    ref[2]=storage[ref[2]]
     for note in target['comments'].values():
         if note.get('blockId') in ids:note['blockId']=ids[note['blockId']]
     target['blocks']={ids.get(k,k):v for k,v in blocks.items()}
-
-
-def shorten_new_storage_ids(target, original_ids, document):
-    """Keep the new sprite import small without removing pixel or editing data.
-
-    Native scalar/list reporters repeat their storage ID at every use. Give
-    new private storage compact IDs. The imported sprite can also compact
-    earlier generated local storage since it has no stage monitors. Visible
-    names and values stay intact.
-    """
-    targets=document.get('targets',[target])
-    reserved={ident for t in targets for table in ('variables','lists','blocks','comments','broadcasts')
-              for ident in t.get(table,{})}
-    ids={}
-    j=0
     for table in ('variables','lists'):
-        for ident in target[table]:
-            if ident in original_ids or not ident.startswith('lgframe'):continue
-            while True:
-                j+=1; new='m~'+format(j,'x')
-                if new not in reserved:break
-            ids[ident]=new
-    for b in target['blocks'].values():
-        if not isinstance(b,dict):continue
-        for key,value in b.get('fields',{}).items():
-            if key in ('VARIABLE','LIST') and len(value)>=2 and value[1] in ids:value[1]=ids[value[1]]
-        for binding in b['inputs'].values():
-            for ref in binding[1:]:
-                if isinstance(ref,list) and ref[0] in (12,13) and ref[2] in ids:ref[2]=ids[ref[2]]
-    for table in ('variables','lists'):
-        target[table]={ids.get(k,k):v for k,v in target[table].items()}
+        target[table]={storage.get(k,k):v for k,v in target[table].items()}
 
 
 def install_050(target, assets, document, studio):
@@ -214,7 +226,6 @@ def add_ui(target, assets, document, studio):
     from .reversible_grip import TRACK, apply_reversible_grip
     from .ink_sample_textures import apply_ink_sample_textures
     original_ids = set(target['blocks'])
-    original_storage = set(target['variables']) | set(target['lists'])
     codes={b['mutation']['proccode'] for b in target['blocks'].values()
            if isinstance(b,dict) and b['opcode']=='procedures_prototype'}
     if 'LG expand grid for editing' not in codes:
@@ -250,8 +261,7 @@ def add_ui(target, assets, document, studio):
         apply_safe_geometry(target,studio=studio)
         apply_system_controls(target,studio=studio)
     compact_ui(target,document,studio)
-    shorten_new_block_ids(target,original_ids,compact_sprite=not studio)
-    shorten_new_storage_ids(target,original_storage if studio else set(),document)
+    compact_ids(target,original_ids,document,studio=studio)
 
 
 def build(source, output, json_output=None, overwrite=False):

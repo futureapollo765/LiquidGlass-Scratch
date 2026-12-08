@@ -22,11 +22,10 @@ async function scene(compiler,{filename=file,bounce}={}){
     ]){
         const proto=all.find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode.startsWith(kind+' %s '));
         const names=JSON.parse(proto.mutation.argumentnames),ids=JSON.parse(proto.mutation.argumentids);
-        const calls=all.filter(b=>b.opcode==='procedures_call'&&b.mutation.proccode===proto.mutation.proccode);
-        assert.equal(calls.length,1,'Expected a configurable Studio '+kind+' example');
+        const call=H.classicExample(target.blocks,kind);
         for(const [name,val] of Object.entries(args)){
             const id=ids[names.indexOf(name)];assert.ok(id,'Missing '+kind+' '+name);
-            calls[0].inputs[id]=kind==='Button'&&name==='shape'?
+            call.inputs[id]=kind==='Button'&&name==='shape'?
                 [3,[12,shapeVariable,shapeVariable],[10,'capsule']]:[1,[10,String(val)]];
         }
     }
@@ -53,7 +52,9 @@ async function scene(compiler,{filename=file,bounce}={}){
         const limit=Date.now()+90000;
         for(let i=0;i<n;i++){
             const before=Number(get('Frames'));current=[];
-            do{ms+=stepMilliseconds;vm.runtime._step();if(Date.now()>limit)throw Error('Native frame timed out');}
+            // Interpreter yields within an optical pass are not extra display frames.
+            ms+=stepMilliseconds;
+            do{vm.runtime._step();if(Date.now()>limit)throw Error('Native frame timed out');}
             while(Number(get('Frames'))===before);
             if(current.length)lastPaint=current;
         }
@@ -65,7 +66,7 @@ async function scene(compiler,{filename=file,bounce}={}){
         near(first,p.left,5.25);near(last,p.right,5.25);
         return [first,last];
     }
-    mouse(220,-158,false);vm.greenFlag();frame(5);
+    mouse(220,-158,false);H.startClassic(vm,frame);frame(5);
     return {vm,mouse,frame,pose,painted,get,shape(v){variable(shapeVariable).value=v;}};
 }
 function sweep(s,id,axis,sign,deltas,inspectPen){

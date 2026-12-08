@@ -1,0 +1,23 @@
+{
+  "compiler": false,
+  "suite": "smoke",
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "9f62952e2591eebbf6f476b1590787b6d4e3f2d36a4aecd0126ce72e8884db06",
+      "checks": [
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Interpreter delivers live drag events and shares the switch binding across layouts"
+      ]
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "407926b234d116be37792232325275af2d20b8197214db78ae4d79d543ac2ce0",
+      "checks": [
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Interpreter delivers live drag events and shares the switch binding across layouts"
+      ]
+    }
+  ],
+  "passed": true
+}

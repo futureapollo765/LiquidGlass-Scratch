@@ -14,6 +14,17 @@ const report = {compiler, suite: compiler ? 'full' : 'smoke', runs: []};
 const spriteName = 'Liquid Glass';
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
+// Independent damped oscillator reference for the shared Menu/Button spring.
+function springPosition(p, v, target, period, bounce, t) {
+    const omega = 2 * Math.PI / period, loss = (1 - bounce) * omega;
+    const f = Math.sqrt(omega * omega - loss * loss);
+    const d = p - target, transient = (v + loss * d) * (f ? Math.sin(f*t) / f : t);
+    return target + Math.exp(-loss*t) * (d * Math.cos(f*t) + transient);
+}
+function checkSpring(name, actual, expected) {
+    assert.ok(Math.abs(actual - expected) < .00066, name + ' deviated from the shared spring by ' + (actual-expected));
+}
+
 // Measured in Scratch stage units at the default switch scale. Spring state
 // can retain a subpixel residual, so compare only after the motion settles.
 function expectThumb(s, x, held) {
@@ -189,9 +200,9 @@ async function exercise(imported) {
     }
     const classic = () => assert.deepEqual(get('UI kind').slice(0, 3), ['Background', 'Button', 'Menu']);
     try {
-        check('Green flag starts in the classic scene and N opens the system demo', () => {
+        check('The classic shortcut after the green flag leads to the N system demo', () => {
             mouse(220, -174, false);
-            vm.greenFlag();
+            H.startClassic(vm,frame);
             frame(compiler ? 4 : 1);
             classic();
             key('n');
@@ -238,7 +249,13 @@ async function exercise(imported) {
             assert.equal(num('UI knob span'), 37, 'Hover lifted an idle thumb');
             pressSlider(3, 0, 58);
             const track = (x) => {
+                const p = slot('UI lens pull',3), v = slot('UI pull speed',3), center = slot('UI indicator',3);
                 point(x, 58, true);
+                const dt = num('UI motion dt');
+                const speed = (slot('UI indicator',3)-center) * num('UI track span') / dt;
+                const drive = Math.min(5.7, Math.max(-5.7, .08 * .095 * speed));
+                checkSpring('Signed pull', slot('UI lens pull',3),
+                    springPosition(p,v,drive,.18,slot('UI bounce',3),dt));
                 const width = num('UI knob span'), height = num('UI knob size');
                 assert.ok(Math.abs(width * height - 57 * 38) < .001, 'Reciprocal scale changed');
                 assert.ok(width >= 57 && width < 65 && height > 33);
@@ -265,10 +282,16 @@ async function exercise(imported) {
             point(112,2,false);
             frame(2);
             const tap = {position:slot('UI indicator',4), dye:slot('UI dye',4), lift:slot('UI lift',4)};
-            assert.ok(tap.lift > .95 && tap.position > .4 && tap.position < .7);
+            const bounce = slot('UI bounce',4);
+            checkSpring('Switch lift',tap.lift,springPosition(0,0,1,.27,bounce,4/30));
+            checkSpring('Switch travel',tap.position,springPosition(0,0,1,.36,bounce,3/30));
+            checkSpring('Switch dye',tap.dye,springPosition(0,0,1,.34*1.25,bounce,3/30));
             assert.ok(tap.dye > 0 && tap.dye < tap.position);
             assert.equal(value(4), 1);
-            frame(18);
+            frame(2);
+            tap.peak = slot('UI lift',4);
+            assert.ok(tap.peak > 1 && tap.peak < 1.05, 'Expected a small spring overshoot before settling');
+            frame(16);
             expectThumb(s,134,false);
             point(134,2,true);
             point(30,2,true);
@@ -452,7 +475,7 @@ async function exercise(imported) {
             point(0, 58, true);
             assert.equal(num('UI pressed id'), 3);
             mouse(220, -174, false);
-            vm.greenFlag();
+            H.startClassic(vm,frame);
             frame(4);
             classic();
             assert.equal(num('UI pressed id'), 0);
@@ -483,13 +506,13 @@ function exerciseAPI(vm, s) {
     }
     // Exercise the public blocks apart from the sample scene. Feed back the last
     // reported value, as an application receiving the UI activated event would.
-    let setting = 10;
+    let setting = 10, response = .34;
     function sample(x, y, down) {
         mouse(x, y, down);
         call('UI begin');
         control('Slider', {id: 3, x: 0, y: 0, width: 244, height: 62, label: 'Offset',
             value: setting, minimum: -10, maximum: 30, step: 5, continuous: 0,
-            axis: 'horizontal', enabled: 1});
+            axis: 'horizontal', enabled: 1, response});
         control('Toggle', {id: 4, x: 0, y: -82, width: 200, height: 48, label: 'Locked',
             value: 1, enabled: 0});
         control('Toggle', {id: 8, x: -42, y: 84, label: '', style: 'capsule',
@@ -541,6 +564,15 @@ function exerciseAPI(vm, s) {
     assert.equal(value(8), 1);
     assert.equal(get('UI action'), 'Toggle');
     assert.equal(events(), before + 2);
+    response = 0;
+    sample(-75,-10,true);
+    sample(25,-10,true);
+    assert.equal(s.slot('UI indicator',3),.625, 'Zero response should move immediately');
+    assert.equal(s.slot('UI lift',3),1);
+    assert.equal(s.slot('UI lens pull',3),0);
+    assert.equal(s.slot('UI pull speed',3),0);
+    sample(25,-10,false);
+    assert.equal(s.slot('UI lift',3),0);
 }
 
 async function main() {

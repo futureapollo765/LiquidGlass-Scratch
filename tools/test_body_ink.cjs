@@ -55,7 +55,7 @@ async function run(){
     const tick=(n=1)=>{for(let i=0;i<n;i++){ticks++;vm.runtime._step();}};
     const mouse=(x,y,isDown)=>vm.postIOData('mouse',{x:x+240,y:180-y,canvasWidth:480,canvasHeight:360,isDown});
     const click=(x,y)=>{mouse(x,y,true);tick(2);mouse(x,y,false);tick(26)};
-    mouse(210,-152,false);vm.greenFlag();tick(5);
+    mouse(210,-152,false);H.startClassic(vm,tick);tick(5);
     assert.ok(events.some(e=>e.art==='UI icon more'&&e.opacity>.99));
     assert.ok(!events.some(e=>e.art==='UI glyph [O]'||e.art==='UI icon down'));
     report.checks.push('A circular closed launcher displays its own ellipsis.');

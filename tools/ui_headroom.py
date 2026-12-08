@@ -75,6 +75,7 @@ def compact_ui(target, document, studio):
     """Migrate either the Studio or the importable component before shortening IDs."""
     n = UIProgram(target, exporting=not studio)
     lists = {name: values for name, values in target['lists'].values()}
+    compact_grid(n, lists)
     if READ in n.procs:
         logical_photo(lists)
         return
@@ -128,3 +129,89 @@ def compact_ui(target, document, studio):
     n.attach(n.sequence(rebuild)[-1], [iff(eq(arg('background'), 1), [n.call(PACK)])], None)
     init = n.definition('LG initialize')
     n.attach(n.sequence(init)[-1], [n.set(BUSY, 0)], None)
+
+# A calibration grid consists of column red/blue, row green and two
+# bright line colors shared by both axes. Store the actual axis samples,
+# never a regenerated color ramp. Preserve custom images in their previous
+# representation if even a single sample would differ.
+LINE_MIN = 10_000_000
+
+
+def logical_grid(lists):
+    """Expand full, row-deduplicated or separable calibration data exactly."""
+    from .grid_rows import SOURCE, PIXELS, ROWS
+    if len(lists[SOURCE]) == COUNT:
+        return list(map(int, lists[SOURCE]))
+    rows, pixels = lists[ROWS], lists[PIXELS]
+    if len(rows) == H:
+        return [p for row in rows for p in pixels[(row-1)*W:row*W]]
+    if len(rows) != 2 * H or len(pixels) < W or len(pixels) % W:
+        raise ValueError('Invalid calibration data')
+    result = []
+    for row in rows[:H]:
+        if row < 0:
+            result.extend(pixels[-row:-row+W])
+        else:
+            result.extend(max(c,row) if max(c,row)>LINE_MIN else c+row for c in pixels[:W])
+    if len(result) != COUNT:
+        raise ValueError('Invalid grid row patch')
+    return result
+
+
+def compact_grid(n, lists):
+    from .grid_rows import SOURCE, PIXELS, ROWS, READ, EXPAND, PACK
+    from .menu_layers import replace_body
+    from .ui_components import gt, maximum, OR
+    if len(lists[ROWS]) != H or lists[SOURCE]:
+        return
+    original = logical_grid(lists)
+    # Both coordinates 2 are between the grid lines in the original artwork.
+    mask = lambda rgb, bits: rgb if rgb > LINE_MIN else rgb & bits
+    columns = [mask(c,0xff00ff) for c in original[2*W:3*W]]
+    rows = [mask(c,0xff00) for c in original[2::W]]
+    packed = {SOURCE:[], PIXELS:columns, ROWS:rows*2}
+    if logical_grid(packed) != original:
+        return
+    for name in (PIXELS, ROWS):
+        n.target['lists'][n.storage(name, True)[1]][1] = packed[name]
+
+    # During repacking, the full editor list stays authoritative. A negative
+    # row entry points to a replacement scanline after the column table.
+    # The second half of ROWS retains the unedited row samples, so restoring
+    # a row later reclaims the storage used by its patch.
+    v=n.v
+    col, row, scan, busy = 'LG grid column', 'LG grid channel', 'LG grid index', 'LG grid working'
+    idx, y = v(scan), v('LG expand row')
+    patch = 'LG grid changed'
+    x = add(1,mod(sub(arg('index'),1),W))
+    def combine(column, line, dest):
+        return [n.set(col,n.item(PIXELS,column)),
+                iff(OR(gt(v(col),LINE_MIN),gt(line,LINE_MIN)),
+                    [n.set(dest,maximum(v(col),line))],
+                    [n.set(dest,add(v(col),line))])]
+    replace_body(n,READ,[iff(eq(n.length(SOURCE),COUNT),[
+        n.set('color',n.item(SOURCE,arg('index')))],[
+        n.set(row,n.item(ROWS,add(1,floor(div(sub(arg('index'),1),W))))),
+        iff(lt(v(row),0),[n.set('color',n.item(PIXELS,sub(x,v(row))))],
+            combine(x,v(row),'color'))])])
+    replace_body(n,EXPAND,[iff(AND(eq(v(busy),0),lt(n.length(SOURCE),COUNT)),[
+        n.set(busy,1),n.clear(SOURCE),n.set(scan,1),
+        repeat(COUNT,[n.call(READ,idx),n.add(SOURCE,v('color')),n.change(scan,1)]),
+        n.set(busy,0)])])
+    # Only the editor's pack helper scans all pixels. Rendering is O(1).
+    replace_body(n,PACK,[iff(AND(eq(v(busy),0),eq(n.length(SOURCE),COUNT)),[
+        n.set(busy,1),
+        repeat(sub(n.length(PIXELS),W),[n.list_op('data_deleteoflist',PIXELS,INDEX='last')]),
+        n.set('LG expand row',1),n.set(scan,1),
+        repeat(H,[
+            n.set(row,n.item(ROWS,add(y,H))),n.set(patch,0),n.set('LG grid copy',idx),
+            n.set('LG expand pixel',1),
+            repeat(W,[*combine(v('LG expand pixel'),v(row),'LG grid original'),
+                      iff(NOT(eq(v('LG grid original'),n.item(SOURCE,idx))),[n.set(patch,1)]),
+                      n.change(scan,1),n.change('LG expand pixel',1)]),
+            iff(eq(v(patch),1),[
+                n.replace(ROWS,y,sub(0,n.length(PIXELS))),
+                repeat(W,[n.add(PIXELS,n.item(SOURCE,v('LG grid copy'))),n.change('LG grid copy',1)])],
+                [n.replace(ROWS,y,v(row))]),
+            n.change('LG expand row',1)]),
+        n.clear(SOURCE),n.set(busy,0)])])

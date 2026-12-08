@@ -40,7 +40,7 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
         report.saves.push({state,projectJsonBytes:bytes});
         return json;
     }
-    mouse(234,-162,false);vm.greenFlag();tick(6);save('running, launcher closed');
+    mouse(234,-162,false);H.startClassic(vm,tick,()=>save('presentation home'));tick(6);save('running, launcher closed');
     const launcher=()=>[Number(get('x')[2]),Number(get('y')[2])];
     report.launcherCenter=launcher();
     const sidebarBlur=Number(get('matBlur')[0]);
@@ -52,7 +52,7 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
     const Zip=H.libraries().JSZip;const zip=await Zip.loadAsync(fs.readFileSync(file));
     zip.file('project.json',final);
     await vm.loadProject(await zip.generateAsync({type:'nodebuffer'}));
-    vm.greenFlag();tick(4);
+    H.startClassic(vm,tick);tick(4);
     assert.equal(Number(get('UI open')[2]),0);
     assert.equal(get('UI label')[2],'Options');
     // Drive a visible demo finish all the way from its root row into its child.
@@ -80,7 +80,7 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
         const detail=save('vertical slider and progress view');
         vm.stopAll();zip.file('project.json',detail);
         await vm.loadProject(await zip.generateAsync({type:'nodebuffer'}));
-        vm.greenFlag();tick(4);
+        H.startClassic(vm,tick);tick(4);
         assert.equal(get('UI kind')[2],'Menu');
         assert.equal(Number(get('UI pressed id')),0);
     }

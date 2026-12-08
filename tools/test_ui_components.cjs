@@ -136,17 +136,17 @@ async function testStudioControls() {
     const {vm, tick, mouse, click, value, slot} = scene;
     const zip = await H.libraries().JSZip.loadAsync(fs.readFileSync(projectFile));
     const saved = JSON.parse(await zip.file('project.json').async('string'));
-    const blocks = Object.values(saved.targets.find(t=>t.name===spriteName).blocks);
-    const menu = blocks.find(b=>b.opcode==='procedures_call' && b.mutation.proccode.startsWith('Menu %s '));
-    const proto = blocks.find(b=>b.opcode==='procedures_prototype' && b.mutation.proccode===menu.mutation.proccode);
+    const blocks = saved.targets.find(t=>t.name===spriteName).blocks;
+    const menu = H.classicExample(blocks, 'Menu');
+    const proto = Object.values(blocks).find(b=>b.opcode==='procedures_prototype' && b.mutation.proccode===menu.mutation.proccode);
     const fields = JSON.parse(proto.mutation.argumentnames), ids = JSON.parse(proto.mutation.argumentids);
     const input = key=>menu.inputs[ids[fields.indexOf(key)]][1][1];
     const anchor = [Number(input('x')),Number(input('y'))];
     const actions = () => Number(value('UI event number'));
     mouse(214, -153, false);
-    vm.greenFlag();
+    H.startClassic(vm,tick);
     tick(4);
-    check('The default Studio scene creates a sidebar, fixed button and compact menu', () => {
+    check('The classic Studio scene creates a sidebar, fixed button and compact menu', () => {
         assert.deepEqual(value('active').slice(0, 3).map(Number), [1, 1, 1]);
         for (const [id, x, y, w, h] of [[1,-169,0,112,286], [2,67,-96,158,42], [3,...anchor,34,34]]) {
             closeTo(slot('x', id), x); closeTo(slot('y', id), y);
@@ -297,6 +297,7 @@ async function testBusyFrameClick() {
     const scene = await startScene(false);
     const {vm, sprite, tick, mouse, value, slot} = scene;
     const runtime = vm.runtime;
+    const app = Object.values(sprite.variables).find(v => v.name === 'App running');
     const trace = new Map();
     let ordinal = 0, sent = false, clicksBefore = 0, stageClickHats = 0;
     const startHats = runtime.startHats.bind(runtime);
@@ -312,12 +313,13 @@ async function testBusyFrameClick() {
     const penDown = runtime._primitives.pen_penDown;
     runtime._primitives.pen_penDown = (args, util) => {
         const name = sprite.sprite.costumes[sprite.currentCostume]?.name || '';
-        if (name.startsWith('LG strip ')) frame().lastStroke = ++ordinal;
+        if (Number(app?.value) !== 1 && name.startsWith('LG strip ')) frame().lastStroke = ++ordinal;
         return penDown(args, util);
     };
     const stamp = runtime._primitives.pen_stamp;
     runtime._primitives.pen_stamp = (args, util) => {
         const result = stamp(args, util);
+        if (Number(app?.value) === 1) return result;
         const costume = sprite.sprite.costumes[sprite.currentCostume]?.name || '';
         const group = frame();
         ordinal++;
@@ -339,7 +341,7 @@ async function testBusyFrameClick() {
         return result;
     };
     mouse(215, -152, false);
-    vm.greenFlag();
+    H.startClassic(vm,tick);
     tick();
     tickUntil(scene, () => sent && Number(value('UI event number')) > clicksBefore,
         'a short click delivered during native Pen presentation', 800);
@@ -481,7 +483,7 @@ async function testSpriteImport(compiler) {
         tickUntil(scene, () => Number(scene.value('UI pressed id')) === 0, 'released component');
     }
     scene.mouse(215, -151, false);
-    vm.greenFlag(); scene.tick();
+    H.startClassic(vm,scene.tick); scene.tick();
     tickUntil(scene, () => Number(scene.value('Frames')) >= 1, 'first complete host frame');
     check(`A native sprite import delivers Button and nested Menu broadcasts to another sprite (${mode})`, () => {
         assert.deepEqual(scene.value('UI kind').slice(0, 3), ['Background', 'Button', 'Menu']);

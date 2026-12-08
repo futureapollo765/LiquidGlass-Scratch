@@ -18,7 +18,7 @@ async function fixture(){
     const doc=JSON.parse(await zip.file('project.json').async('string')),sprite=doc.targets.find(t=>t.name==='Liquid Glass');
     const all=Object.values(sprite.blocks);
     const proto=all.find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode.startsWith('Menu %s '));
-    const call=all.find(b=>b.opcode==='procedures_call'&&b.mutation.proccode===proto.mutation.proccode);
+    const call=H.classicExample(sprite.blocks,'Menu');
     const names=JSON.parse(proto.mutation.argumentnames),ids=JSON.parse(proto.mutation.argumentids);
     const setInput=(name,value)=>{const i=names.indexOf(name);assert.ok(i>=0,'Missing public socket '+name);call.inputs[ids[i]]=value;};
     for(const [k,v] of Object.entries({x:-110,y:115,width:42,height:38,launcher:'capsule',alignment:'custom',
@@ -104,7 +104,7 @@ async function fixture(){
     }
     function back(path){const l=layer(path);click(header(l));assert.equal(layer(path)?.goal,0,'Back must retire exactly the selected layer');}
     function reset(times){
-        bounds.clear();alphas.clear();times.forEach((v,i)=>{vars.get('test submenu '+timing[i]).value=v;});outside();vm.greenFlag();spin(5);
+        bounds.clear();alphas.clear();times.forEach((v,i)=>{vars.get('test submenu '+timing[i]).value=v;});outside();H.startClassic(vm,tick);spin(5);
         vars.get('Quality').value=4;click([slot('x'),slot('y')]);spin(90);assert.equal(slot('UI open'),1);
     }
     function collection(path,n){const a=[];for(let i=0;i<n;i++){tick();a.push(layer(path));}return a;}

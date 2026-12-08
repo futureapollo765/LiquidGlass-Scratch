@@ -16,7 +16,7 @@ async function scene(atEdge){
     const inset=Object.values(sprite.blocks).some(b=>b.opcode==='procedures_prototype'
         &&b.mutation.proccode.startsWith('UI inset menu highlight x '));
     if(atEdge){
-        const call=Object.values(sprite.blocks).find(b=>b.opcode==='procedures_call'&&b.mutation.proccode.startsWith('Menu %s '));assert.ok(call);
+        const call=H.classicExample(sprite.blocks,'Menu');assert.ok(call);
         const proto=Object.values(sprite.blocks).find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode===call.mutation.proccode);
         const names=JSON.parse(proto.mutation.argumentnames),ids=JSON.parse(proto.mutation.argumentids);
         for(const [k,value] of [['x',211],['y',-148],['alignment','bottom right']])call.inputs[ids[names.indexOf(k)]]=[1,[typeof value==='number'?4:10,String(value)]];
@@ -62,7 +62,7 @@ async function scene(atEdge){
         return {x:Number(get('x')[2])-(inset?sx:0),y:Number(get('y')[2])+sh/2-(idx+.5)*pitch*sy,
                 w:sw-10*sx,h:(pitch-(inset?8:4))*sy,sx,sy};
     }
-    mouse(-220,176,false);vm.greenFlag();settle(4);
+    mouse(-220,176,false);H.startClassic(vm,tick);settle(4);
     vars.get('Quality').value=4;
     click(Number(get('x')[2]),Number(get('y')[2]));settle(65);const initial=row();
     mouse(initial.x,initial.y,true);settle(2);

@@ -2,7 +2,38 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## System controls in 0.8.1
+## Studio 0.9.2
+
+Click the green flag. The three circles at the lower left expand in place into **About**, **Settings** and **More**, from top to bottom.
+
+- **About** shows the version. Click outside a popover to dismiss it.
+- **Settings** opens a dark, blurred sidebar beside a flat pane. Switch sections to adjust the material, lighting, motion, demo and menus. Drag a slider, tap or drag a switch, or click a choice like **Quality** to expand a checked list. **Reset** restores only the current section.
+- **More → Background** selects Photo or Grid. **More → Demo view** opens three draggable shapes. Join them, pull them apart or change the first shape with **1**, **2** and **3**. Use the top-left arrow to return.
+- **H** returns to the launcher with the presentation settings preserved. **R** restores defaults in the current mode. **N** opens the separate controls gallery, **C** opens the original menu demo and **G** switches to the raw renderer. The gallery and classic examples have their own settings.
+
+![Settings on the photo background](versions/0.9.2/validation/settings.png)
+
+[Watch the three home menus open and close in TurboWarp](versions/0.9.2/validation/menus.mp4) · [Quality picker](versions/0.9.2/validation/quality.png) · [Controls gallery](versions/0.9.2/validation/gallery.png)
+
+### Editing the presentation
+
+On the Liquid Glass sprite, follow **when green flag clicked → App layout → Home menus**. Edit the call in **App layout** to override all three circles together. The default call reads live settings. **App defaults** copies the **App defaults** list into **App values** at startup. Change a list item to set its initial value.
+
+| Home menus input | Starting value |
+| --- | --- |
+| Diameter and centers | 40 at x −204 and y −38, −91, −144 |
+| Reflection, distortion, edge and highlight | 0.5, 1, 1, 1 |
+| Light angle, tint and color | −30°, 0.05, `#364254` |
+| Transparency, brightness and blur | 64%, 0, 6 |
+| Quality and bounce | 2 (Balanced), 0.30 |
+
+About, Settings and More keep slots 5, 1 and 7 from their circular state through expansion and back. The two higher circles rise together while More is open. The Settings detail pane slides independently. Inside Settings, the sidebar uses a 20-unit corner with a 9-unit inset and an 11-unit row corner. Nested badges use a further 6-unit inset and a 5-unit corner. The detail pane and its rows use 20 and 10 with a 10-unit inset. An open choice list has a 23-unit corner, an 8.5-unit inset and a 14.5-unit highlight radius at rest. The list recomputes these radii as it expands.
+
+**Rectangle** paints an opaque rounded panel from its center, dimensions, radius and color. **Picker** expands a list of choices separated by `|` from a row. Its selected index is one-based. **App show choices**, **App actions** and **App paint choices** manage the open picker. Settings choices use slot 8. The settings use flat rectangles under the controls, so a lifted lens refracts its own track over the row color. Popovers use the selected photo or grid as their sampled source.
+
+The **Studio** includes the presentation and shape demo. The **Component** keeps its original example on startup and includes Rectangle and the updated control blocks. Import it to use the controls separately.
+
+## System controls gallery
 
 Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N** again to return to the original menu demo. Both demos also work after importing **LiquidGlass_Component.sprite3**.
 
@@ -17,9 +48,9 @@ Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N
 
 Drag **Brightness** slowly, sweep it quickly, reverse direction, then hold still without releasing. The thumb lifts from white to glass, stretches along its track with speed, and recovers its held size as you stop. **More** demonstrates the same behavior vertically. The fill stays within three stage units of the moving thumb during a drag.
 
-Tap a switch quickly to see the capsule lift, travel and settle while the track changes color. Pull beyond either end to feel resistance. Hold a tab or segment and slide across the labels to preview a selection. Text grows in place as the lens passes over it. Release to commit.
+Tap a switch quickly to see the capsule lift, travel and settle while the track changes color. Pull beyond either end to feel resistance. Hold a tab or segment and slide across the labels to preview a selection. Only the portions of letters under the lens magnify. A letter crossing the rim uses the pixel mask and can look softer at high zoom. Release to commit.
 
-The controls use the velocity filter and reciprocal axis scaling from the 0.7.4 renderer. The pull is limited to 13.5% for sliders and selections and 8.5% for switches. A still press leaves the glass raised without sustained stretch. The original Button and Menu gestures are unchanged.
+The controls use the same spring solver as Menu and Button for travel, lift, stretch and switch color. Drag speed drives the reciprocal axis scaling from the 0.7.4 renderer. The pull is limited to 13.5% for sliders and selections and 8.5% for switches. A still press leaves the glass raised without sustained stretch. The original Button and Menu gestures are unchanged.
 
 [Fast slider sweep](versions/0.8.1/validation/sweep.png) · [Switch tap](versions/0.8.1/validation/tap.png) · [Between segments](versions/0.8.1/validation/between.png) · [Held tab](versions/0.8.1/validation/held-tab.png)
 
@@ -44,7 +75,7 @@ The starting dimensions use one logical Scratch stage unit per design point. Act
 | Standalone switch hit area | 64 × 44 |
 | Slider | 6-unit track with a 37 × 24 resting thumb and 57 × 38 pressed thumb |
 
-The horizontal [tab group](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/tab-bars.md) is 346 × 62. The [segmented control](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/segmented-controls.md) uses the 48-unit height. The labeled rows, navigation and sidebar adapt to the 480 × 360 stage. The demo positions and widths can be edited.
+The tab and segment end selections share their outer capsule’s arc center with a 6-unit inset at rest. The gallery sidebar uses the same inset on its first and last rows. The horizontal [tab group](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/tab-bars.md) is 346 × 62. The [segmented control](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/segmented-controls.md) uses the 48-unit height. The labeled rows, navigation and sidebar adapt to the 480 × 360 stage. The demo positions and widths can be edited.
 
 The switch uses the original EffOnly displacement profile from `LG shade`. Each sample moves inward along the rounded capsule normal by `max(0, band + signed distance)² × distortion / 10`. The same material sampler reads the photo or grid with the requested blur. The projected track is clipped to the lens and shaded separately. Run `node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json` to check the live source coordinates on the sides, curves and center for four distortion settings.
 
@@ -72,7 +103,7 @@ Apple’s [navigation bar](https://developer.apple.com/documentation/uikit/uinav
 
 ## Original UI demo
 
-Open Studio and click the green flag. The circular **…** launcher opens **Options**. Choose **Background → Grid** to change the wallpaper. **Switch background** toggles it directly. Press and pull either control to feel it follow your pointer, then release to watch it settle back to its configured position. Press **G** to switch between the UI and the original three-shape renderer demo.
+Open Studio, click the green flag and press **C**. The circular **…** launcher opens **Options**. Choose **Background → Grid** to change the wallpaper. **Switch background** toggles it directly. Press and pull either control to feel it follow your pointer, then release to watch it settle back to its configured position. Press **G** to switch between the UI and the original three-shape renderer demo.
 
 In **0.7.4**, hold **Switch background**, **Options**, or an open menu panel. Drag right to stretch it, move halfway back for a smaller stretch, then return to where you pressed. The control settles to its original pressed size without a release. Keep dragging left and it stretches left. The same works vertically and diagonally, even when the press starts near an edge.
 
@@ -262,7 +293,7 @@ Anchored **Button** and **Menu** controls measure each pull from the point where
 - The current background is a static 480×360 RGB image paired with a matching costume: the source photo or the calibration grid. The renderer does not capture arbitrary live sprites, pen drawings or video behind it. Replacing only a costume or stage backdrop does not update the refraction data; a new background needs matching RGB data as well.
 - The included photo and grid each have four prefiltered sizes. The native blur block interpolates within and between them at the refracted position, including fractional radii. If you edit the source RGB list, run **LG rebuild blur (1)** for the photo or **(2)** for the grid once after editing, not inside the forever loop. It keeps the old lookup available until the replacement is ready.
 - The photo uses 4×4 tiles and exact per-pixel differences. `Original RGB` is normally empty. Run **LG expand photo for editing** to populate the full list. Run **LG rebuild blur (1)** after editing to refresh the blur and repack the data before saving. The expanded list temporarily adds about 1.37 MB. Large replacements can exceed the Scratch upload limit, so check the saved JSON size.
-- The grid's 360 scanlines contain 102 different rows. Studio and the reusable sprite store each unique row once and recover all 172,800 original pixels exactly. To edit the conventional full `Grid RGB` list, run **LG expand grid for editing**. When done, **LG rebuild blur (2)** refreshes the blur and packs the edited rows for saving.
+- The calibration grid uses a 480-sample horizontal profile and a 360-entry vertical profile. Edited rows are stored separately. This recovers all 172,800 original pixels exactly. To edit the conventional full `Grid RGB` list, run **LG expand grid for editing**. When done, **LG rebuild blur (2)** refreshes the blur and packs the edited rows for saving.
 - Pen is one shared canvas. The renderer replaces affected horizontal strips; other Pen drawings in those strips can be overwritten. Paint overlays after the glass updates or use an ordinary foreground sprite. When replacing a sampled background, regenerate its strip costumes as well as its RGB list.
 - Rendered shapes are clipped by the 480×360 stage. The demo drag area is x −220…220 and y −150…125; large shapes can still extend offscreen. Programmatic target positions use the supplied x/y values.
 - Eight slots are available. Rendering cost increases with covered area, active components and connections. TurboWarp's compiler is recommended; native Scratch execution is slower. Pixel steps 2–3 are useful for interaction, while step 1 is best for detailed inspection. Results depend on the machine and scene; no fixed frame rate is promised.
@@ -328,6 +359,14 @@ To sync a completed update, review the changes and run `sh tools/sync_github.sh 
 Before every sync, the helper verifies that the destination is the public Liquid Glass repository. For a new release, finish the numbered local snapshot, validation, and both update logs before syncing. Pushing the new `VERSION` starts **Publish Scratch release**, which verifies the Studio and component against the snapshot manifest and attaches them to the matching GitHub release. A later editor save stays in Git alongside the original release download.
 
 **Verification status**
+
+For **0.9.2**, Studio’s `project.json` is **4,801,499 bytes** and the component’s `sprite.json` is **4,573,033 bytes**. The [validation folder](versions/0.9.2/validation/) includes the measured menu positions and test results. Run the following from the project root with TurboWarp Desktop available.
+
+```sh
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.2
+node tools/test_lens_ink.cjs LiquidGlass_Studio.sb3 lens.json
+node tools/test_grid_pixels.cjs LiquidGlass_Studio.sb3 grid.json
+```
 
 For **0.8.1**, Studio’s `project.json` is **4,852,655 bytes** and the component’s `sprite.json` is **4,956,972 bytes**. The native save checks cover both demos, including a slider held during a drag. Use `node tools/test_system_controls.cjs LiquidGlass_Studio.sb3 controls.json LiquidGlass_Component.sprite3` to exercise the live controls. Append `--interpreted` to disable the compiler. The signed-width and spring tests run with `node tools/test_safe_geometry.cjs LiquidGlass_Studio.sb3 geometry.json`.
 

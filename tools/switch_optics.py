@@ -54,8 +54,8 @@ def draw(n):
                     n.call(TEXT,get('label'),cx,add(cy,add(mul(.69,h),12)),maximum(112,add(w,20)),'center')])]),
             n.set('UI glass lift',v('UI raised')),n.set('UI dye mix',get('dye')),*n.clip('UI dye mix',0,1),
             n.set(CT,add(cx,mul(mul(22/64,w),sub(p,.5)))),
-            n.set(WT,mul(mul(w,add(38/64,mul(20/64,lift))),strain)),
-            n.set(HT,div(mul(w,add(24/64,mul(14/64,lift))),strain)),
+            n.set(WT,mul(mul(w,add(38/64,mul(20/64,v('UI lift size')))),strain)),
+            n.set(HT,div(mul(w,add(24/64,mul(14/64,v('UI lift size')))),strain)),
             n.call(LINE,cx,cy,w,h,0xA6B3C2,32),
             iff(gt(dye,0),[n.call(LINE,cx,cy,w,h,accent,sub(100,mul(100,dye)))]),
             n.set('UI optical color',accent),
@@ -143,15 +143,15 @@ def slider_lens(n):
                 n.set('UI row stride',1),
                 iff(slider,[
                     n.call(LINE,x,y,w,h,0x0D1E31,24),
-                    n.call(LINE,x,add(y,.25),sub(w,1.6),sub(h,1.6),0xF2FAFF,17),
+                    n.call(LINE,x,add(y,.25),sub(w,1.6),sub(h,1.6),0xF2FAFF,90),
                     n.set('UI lens mode',1),n.set('UI rail origin',v('UI cx')),
                     iff(gt(h,w),[n.set('UI lens mode',2),n.set(CT,y),n.set(YS,x),n.set(WT,h),n.set(HT,w),
                                  n.set('UI rail origin',v('UI cy'))]),
                     n.change('UI rail origin',div(v('UI track span'),-2))],[
                     n.set('UI row stride',1.5),n.set('UI ink opacity',mul(v('UI ink opacity'),lift)),
                     n.call(LINE,x,sub(y,1.4),add(w,2),add(h,2),0x06172A,88),
-                    n.call(LINE,x,add(y,.35),w,h,0xF2FAFF,70),
-                    n.call(LINE,x,sub(y,.15),sub(w,2),sub(h,2),0x102237,78),
+                    n.call(LINE,x,add(y,.35),w,h,0xF2FAFF,91),
+                    n.call(LINE,x,sub(y,.15),sub(w,2),sub(h,2),0x102237,92),
                     n.set('UI rim opacity',mul(.074,v('UI ink opacity')))]),
                 n.set('UI optical strength',n.item('distortion',i)),
                 n.set('UI optical band',mul(div(v(HT),2),n.item('reflection',i))),
@@ -172,7 +172,7 @@ def slider_lens(n):
                         [n.call(STRIP,sub(tx,half),add(tx,half))]),
                     n.change('UI chord y',stride)]),
                 n.set('UI lens mode',0),*[n.set(name,v('saved '+name)) for name in saved]]),
-            iff(slider,[n.call(LINE,x,y,w,h,0xFCFDFF,mul(98,lift))])]
+            iff(slider,[n.call(LINE,x,y,w,h,0xFCFDFF,mul(100,lift))])]
 
 
 def slider_rail(n):
@@ -215,8 +215,14 @@ def transmit(n):
             n.set('UI switch nx',div(dx,v('UI normal scale'))),n.set('UI switch ny',div(dy,v('UI normal scale'))),
             n.set('UI switch offset',effonly_offset(v('UI optical band'),sub(d,radius),v('UI optical strength'))),
             n.set('UI projected x',sub(x,mul(nx,offset))),n.set('UI projected y',sub(y,mul(ny,offset))),
-            iff(vertical,[n.call(SAMPLE,z,u,v('UI optical blur'))],[n.call(SAMPLE,u,z,v('UI optical blur'))]),
-            n.call(COMPOSITE,add(.12,mul(.42,div(d,radius))),mul(27,square(ny)),0,0,0,0,.08),
+            # A static row is the visible substrate. Never transmit wallpaper
+            # through an opaque setting. Keep the lifted slider clear except
+            # for a narrow grazing highlight near the rounded edge.
+            iff(eq(v('App flat'),1),[n.set('R',57),n.set('G',57),n.set('B',61)],[
+                iff(vertical,[n.call(SAMPLE,z,u,v('UI optical blur'))],[n.call(SAMPLE,u,z,v('UI optical blur'))])]),
+            iff(eq(v('UI lens mode'),0),[
+                n.call(COMPOSITE,add(.12,mul(.42,div(d,radius))),mul(27,square(ny)),0,0,0,0,.08)],[
+                n.call(COMPOSITE,0,mul(19,square(square(div(d,radius)))),0,0,0,0,0)]),
             iff(gt(v('UI lens mode'),0),slider_rail(n)),
             # Fade the refracted edge continuously into the unmodified center.
             # Limit partially transparent Pen overlaps on the inside contour.
@@ -229,6 +235,8 @@ def transmit(n):
 
 
 def install(n):
+    from .lens_ink import install as install_ink
+    install_ink(n)
     n.declare(STRIP,('from','to'))
     n.define(STRIP,transmit(n),(259000,29000))
     n.declare(REFRACT,())

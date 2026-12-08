@@ -1,0 +1,23 @@
+{
+  "runs": [
+    {
+      "compiler": true,
+      "poses": 42,
+      "points": 84,
+      "springPeak": 1.3723261049265865,
+      "rootRadius": 2,
+      "layoutWidth": 170,
+      "childRadius": 2
+    },
+    {
+      "compiler": false,
+      "poses": 42,
+      "points": 84,
+      "springPeak": 1.3723261049265865,
+      "rootRadius": 2,
+      "layoutWidth": 170,
+      "childRadius": 2
+    }
+  ],
+  "passed": true
+}

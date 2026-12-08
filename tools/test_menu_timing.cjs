@@ -13,7 +13,7 @@ async function fixture(){
     const argumentNames=JSON.parse(proto.mutation.argumentnames), ids=JSON.parse(proto.mutation.argumentids);
     const firstTiming=argumentNames.indexOf('open travel');
     assert.deepEqual(argumentNames.slice(firstTiming,firstTiming+inputs.length),inputs);
-    const call=Object.values(t.blocks).find(b=>b.opcode==='procedures_call'&&b.mutation.proccode===proto.mutation.proccode);
+    const call=H.classicExample(t.blocks,'Menu');
     // Four timings are plugged into ordinary variable reporters so they can
     // change live without touching the private state of the animation.
     for(const [name,value] of Object.entries({x:-45,y:40,width:42,height:42,launcher:'circle','panel width':180,
@@ -36,7 +36,7 @@ async function fixture(){
     const mouse=(x,y,isDown)=>vm.postIOData('mouse',{x:x+240,y:180-y,canvasWidth:480,canvasHeight:360,isDown});
     const pose=()=>({x:Number(get('x').value[2]),y:Number(get('y').value[2]),w:Number(get('w').value[2]),h:Number(get('h').value[2]),
         move:(Number(get('x').value[2])+45)/105,grow:(Number(get('h').value[2])-42)/78});
-    function reset(values){set(values);mouse(230,-155,false);vm.greenFlag();for(let i=0;i<5;i++)step();}
+    function reset(values){set(values);mouse(230,-155,false);H.startClassic(vm,step);for(let i=0;i<5;i++)step();}
     function toggle(open){const [x,y]=open?[-45,40]:[224,-156];mouse(x,y,true);step();mouse(x,y,false);step();mouse(230,-155,false);
         assert.equal(Number(get('UI open').value[2]),open?1:0);}
     return {vm,set,step,pose,reset,toggle};

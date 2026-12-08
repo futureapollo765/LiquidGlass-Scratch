@@ -12,7 +12,7 @@ async function fixture(){
     const {VM,Storage,JSZip}=H.libraries();
     const zip=await JSZip.loadAsync(fs.readFileSync(file)),doc=JSON.parse(await zip.file('project.json').async('string'));
     const sprite=doc.targets.find(t=>t.name==='Liquid Glass');
-    const menu=Object.values(sprite.blocks).find(b=>b.opcode==='procedures_call'&&b.mutation.proccode.startsWith('Menu %s '));
+    const menu=H.classicExample(sprite.blocks,'Menu');
     const proto=Object.values(sprite.blocks).find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode===menu.mutation.proccode);
     const names=JSON.parse(proto.mutation.argumentnames),ids=JSON.parse(proto.mutation.argumentids);
     // Clamp near the lower stage edge to give the shared text measurable travel.
@@ -62,7 +62,7 @@ async function fixture(){
     function force(){state.get('displayedScene').value='capture title';return tick();}
     function open(path){click(...row(path));spin(85);assert.equal(layer(path)?.goal,1);near(layer(path).ip,1);return layer(path);}
     function startBack(path){const l=layer(path);return click(l.x,l.y+l.h/2-.5*l.h/(l.rows+1));}
-    mouse(-225,156,false);vm.greenFlag();spin(6);state.get('Quality').value=4;click(Number(get('x')[2]),Number(get('y')[2]));spin(75);
+    mouse(-225,156,false);H.startClassic(vm,tick);spin(6);state.get('Quality').value=4;click(Number(get('x')[2]),Number(get('y')[2]));spin(75);
     return {vm,tick,spin,force,row,open,startBack,click,layer,get,mouse};
 }
 

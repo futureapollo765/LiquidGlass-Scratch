@@ -24,20 +24,14 @@ async function makeScene() {
     const proto = Object.values(source.blocks).find(b=>b?.opcode==='procedures_prototype'&&b.mutation.proccode.startsWith('Menu %s '));
     const argNames=JSON.parse(proto.mutation.argumentnames), ids=JSON.parse(proto.mutation.argumentids);
     const choices=ids[argNames.indexOf('items')];
-    let substitutions=0;
-    for(const block of Object.values(source.blocks)) {
-        if(block?.opcode==='procedures_call' && block.mutation.proccode===proto.mutation.proccode) {
-            const binding=block.inputs[choices];
-            if(binding?.[0]===1 && binding[1]?.[0]===10 && String(binding[1][1]).includes('Background>Photo')) {
-                binding[1][1]=items;
-                // The optical probes below are at fixed stage coordinates.
-                for (const [name,value] of [['x',60],['y',102],['alignment','bottom center']])
-                    block.inputs[ids[argNames.indexOf(name)]]=[1,[typeof value==='number'?4:10,String(value)]];
-                substitutions++;
-            }
-        }
-    }
-    assert.equal(substitutions,1,'Expected a single configurable menu in the demo');
+    const menu=H.classicExample(source.blocks,'Menu');
+    const binding=menu.inputs[choices];
+    assert.ok(binding?.[0]===1 && binding[1]?.[0]===10 && String(binding[1][1]).includes('Background>Photo'),
+        'Expected the classic menu options input');
+    binding[1][1]=items;
+    // The optical probes below are at fixed stage coordinates.
+    for (const [name,value] of [['x',60],['y',102],['alignment','bottom center']])
+        menu.inputs[ids[argNames.indexOf(name)]]=[1,[typeof value==='number'?4:10,String(value)]];
     function removeOwnedInput(id) {
         const b=source.blocks[id]; if(!b) return;
         for(const input of Object.values(b.inputs||{})) for(const child of input.slice(1)) {
@@ -45,14 +39,19 @@ async function makeScene() {
         }
         delete source.blocks[id];
     }
-    let removed=0;
-    for(const [id,b] of Object.entries(source.blocks)) {
-        if(b?.opcode!=='procedures_call' || !/^(Background|Button) %s /.test(b.mutation.proccode)) continue;
-        if(!b.parent || !b.next || source.blocks[b.parent]?.next!==id) continue;
-        source.blocks[b.parent].next=b.next; source.blocks[b.next].parent=b.parent;
-        removeOwnedInput(id); removed++;
+    // The classic stack can start a branch or continue its parent's chain.
+    const buttonId=menu.parent, backgroundId=source.blocks[buttonId].parent;
+    const parentId=source.blocks[backgroundId].parent, parent=source.blocks[parentId];
+    const menuId=source.blocks[buttonId].next;
+    if(parent.next===backgroundId) parent.next=menuId;
+    else {
+        const input=Object.values(parent.inputs).find(binding=>binding[1]===backgroundId);
+        assert.ok(input,'Expected a stack containing the classic controls');
+        input[1]=menuId;
     }
-    assert.equal(removed,2);
+    menu.parent=parentId;
+    removeOwnedInput(backgroundId);
+    removeOwnedInput(buttonId);
     zip.file('project.json',JSON.stringify(doc));
     const vm=new VM(); vm.attachStorage(new Storage());
     await vm.loadProject(await zip.generateAsync({type:'nodebuffer'}));
@@ -176,7 +175,7 @@ function observe(scene, path, hit, direction) {
 
 async function main() {
     const s=await makeScene();
-    s.mouse(215,-150,false); s.vm.greenFlag(); s.tick();
+    s.mouse(215,-150,false); H.startClassic(s.vm,s.tick); s.tick();
     s.until(()=>Number(s.get('Frames'))>=1,'first UI frame');
     s.set('Quality',4);
     const initialEvents=Number(s.get('UI event number'));

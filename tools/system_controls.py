@@ -1,7 +1,7 @@
 """Emit editable Scratch controls using the existing glass, pointer and spring passes."""
 from .stable_pen import Node, arg, iff, go, transparency
 from .ui_components import (UIProgram, AND, NOT, OR, abs_, add, div, eq, gt, join, length,
-                            letter, lt, math, maximum, minimum, mul, repeat, rnd, signature, sub)
+                            letter, lt, maximum, minimum, mul, repeat, rnd, signature, sub)
 from .menu_layers import insert_before, procs
 from .menu_timing import SOLVE
 
@@ -46,13 +46,19 @@ WASH = 'UI wash x %s y %s width %s height %s tone %s'
 SLOTS = ('control', 'value', 'preview', 'initial', 'identity', 'minimum', 'maximum', 'step',
          'axis', 'continuous', 'enabled', 'first choice', 'choices', 'leading', 'trailing',
          'indicator', 'momentum', 'lift', 'lift speed', 'bounce', 'stretch', 'fresh', 'response', 'accent', 'capsule', 'rail', 'rail x',
-         'dye', 'dye speed', 'lift time', 'lens pull')
+         'dye', 'dye speed', 'lift time', 'lens pull', 'pull speed', 'scrubbing')
 HELPERS = {REGISTER: ('kind','slot'), PARSE: ('items',), STEP: (), INPUT: ('slot',),
            PAINT: ('slot',), LENS: ('x','y','width','height'), LINE: ('x','y','width','height','color','transparency'),
            DRAW_ITEMS: ('slot',), DRAW_SLIDER: ('slot',), DRAW_NAV: ('slot',), MOTION: ('slot',)}
 
 def slot_ops(n, i):
     return (lambda key: n.item('UI '+key,i), lambda key,v: n.replace('UI '+key,i,v))
+
+
+def sidebar_diameter(height,count):
+    # A 24 px outer corner surrounds an 18 px end cap with 6 px padding.
+    # A crowded sidebar reduces both radii by the same amount.
+    return minimum(36,div(sub(height,12),maximum(1,count)))
 
 
 def reset(n):
@@ -83,8 +89,8 @@ def wrapper(n,kind):
           *n.clip('UI span w', {SWITCH:88,NAV:152,SIDE:72}.get(kind,60),440),
           *n.clip('UI span h', 52 if kind in (SLIDE,METER) else 44,300),
           *(prepare(n,i) if kind==SWITCH else []),
-          n.call(glass,i,a('x'),a('y'),v('UI span w'),v('UI span h'),2 if kind==SWITCH else 1,
-                 {SIDE:24,SLIDE:22,METER:22,SEG:16}.get(kind,32),.5,a('distortion'),1,.92,
+          n.call(glass,i,a('x'),a('y'),v('UI span w'),v('UI span h'),2 if kind in (SWITCH,TABS,SEG) else 1,
+                 {SIDE:24,SLIDE:22,METER:22}.get(kind,32),.5,a('distortion'),1,.92,
                  -30,.055,0,0,0,18,.85,0,0,a('quality'),a('tint color'),a('transparency'),
                  a('brightness'),a('blur')),
           put('label',a(label)),put('enabled',a('enabled') if kind!=METER else 0),
@@ -96,6 +102,8 @@ def wrapper(n,kind):
         body += [put('first choice',n.length('UI choice labels')),n.call(PARSE,a('items')),
                  put('choices',sub(n.length('UI choice labels'),get('first choice'))),
                  put('minimum',1),put('maximum',maximum(1,get('choices')))]
+        if kind==SIDE:
+            body += [n.replace('tr',i,add(6,div(sidebar_diameter(n.item('th',i),get('choices')),2)))]
     elif kind == NAV:
         body += [put('leading',a('leading')),put('trailing',a('trailing')),put('minimum',0),put('maximum',2)]
     elif kind in (SLIDE,METER):
@@ -121,7 +129,7 @@ def register(n):
             iff(NOT(eq(get('identity'),v('UI family'))),[
                 put('fresh',1),put('identity',v('UI family')),put('momentum',0),
                 put('lift',0),put('lift speed',0),put('stretch',0),put('lift time',0),
-                put('dye speed',0),put('lens pull',0)]),
+                put('dye speed',0),put('lens pull',0),put('pull speed',0),put('scrubbing',0)]),
             iff(OR(eq(get('fresh'),1),OR(eq(k,METER),NOT(eq(get('initial'),v('UI supplied'))))),
                 [put('initial',v('UI supplied')),put('value',v('UI supplied'))])]
 
@@ -133,7 +141,7 @@ def tracking(n):
     return [n.set('UI motion now',Node('sensing_timer')),
             n.set('UI motion dt',sub(v('UI motion now'),v('UI motion clock'))),
             n.set('UI motion clock',v('UI motion now')),
-            *n.clip('UI motion dt',0,.10),
+            iff(lt(v('UI motion dt'),0),[n.set('UI motion dt',0)]),
             n.set('UI control id',1),n.set('UI control paint',''),
             repeat(8,[iff(NOT(eq(get('control'),'')),[
                 n.call(INPUT,i),
@@ -160,8 +168,9 @@ def track(n):
         iff(switch,[n.set('UI axis point',sub(x,get('rail x'))),n.set('UI runway',mul(22/64,get('rail')))]),
         iff(AND(NOT(slider),NOT(switch)),[
             n.set('UI runway',sub(w,12)),
-            iff(eq(k,SIDE),[n.set('UI runway',sub(h,12)),n.set('UI axis point',sub(cy,y))]),
-            n.set('UI runway',mul(span,div(rng,add(rng,1))))]),
+            iff(eq(k,SIDE),[n.set('UI runway',sub(sub(h,12),sidebar_diameter(h,get('choices')))),
+                            n.set('UI axis point',sub(cy,y))],
+                [n.set('UI runway',mul(span,div(rng,add(rng,1))))])]),
         n.set('UI runway',maximum(1,span)),
         iff(start,[n.set('UI grab inset',0),
                    n.set('UI contact delta',sub(axis,mul(sub(pos,.5),span))),
@@ -217,22 +226,25 @@ def track(n):
             n.call(MOTION,i)]
 
 
+# At the default .34 s response, use Button's surface, grip and return
+# periods. The pointer position of a slider settles in half a grip period.
+SURFACE_TIME, GRIP_TIME, RETURN_TIME = (.27 / FINISH[-1], .18 / FINISH[-1], .36 / FINISH[-1])
+
+
 def animate(n):
-    # Tap, scrub and release have separate time scales. The lifted surface
-    # stays up for a minimum interval measured from contact, even on a tap.
+    # Every visible channel carries its own velocity into the same solution
+    # as Menu and Button. A tap's timer only selects the lift target.
     v=n.v; i=arg('slot'); get,put=slot_ops(n,i)
     k=get('control'); switch=eq(k,SWITCH); slider=eq(k,SLIDE)
     choice=OR(eq(k,TABS),eq(k,SEG))
     down=AND(eq(v('UI held'),1),NOT(eq(v('UI edge'),0)))
-    moving=eq(v('UI moved'),1)
     pos=get('indicator'); target=v('UI destination'); response=get('response')
     dt=v('UI motion dt'); duration=v('UI duration')
-    def spring(field,rate,goal,seconds,bounce):
-        return [n.call(SOLVE,get(field),get(rate),goal,seconds,bounce,dt),
+    def spring(field,rate,goal,seconds):
+        return [n.call(SOLVE,get(field),get(rate),goal,seconds,get('bounce'),dt),
                 put(field,v('UI spring p')),put(rate,v('UI spring v'))]
     return [
         n.set('UI pressure',0),n.set('UI duration',response),
-        n.set('UI motion bounce',get('bounce')),
         iff(AND(eq(v('UI hover id'),i),AND(eq(get('enabled'),1),eq(k,SIDE))),
             [n.set('UI pressure',.26)]),
         iff(AND(down,eq(v('UI edge'),1)),[
@@ -240,26 +252,28 @@ def animate(n):
         iff(OR(down,gt(get('lift time'),0)),[n.set('UI pressure',1)]),
         iff(gt(get('lift time'),0),[put('lift time',sub(get('lift time'),dt))]),
         iff(NOT(gt(response,0)),[put('lift time',0),iff(NOT(down),[n.set('UI pressure',0)])]),
-        *spring('lift','lift speed',v('UI pressure'),mul(.55,response),mul(.95,get('bounce'))),
+        *spring('lift','lift speed',v('UI pressure'),mul(SURFACE_TIME,response)),
         iff(switch,[
-            # Color follows the detent being previewed, independently of the
-            # lens's excursion and the value ultimately committed on release.
-            *spring('dye','dye speed',get('preview'),mul(1.25,response),.025),
-            n.set('UI duration',mul(1.1,response)),n.set('UI motion bounce',mul(.35,get('bounce'))),
+            # The track changes state at the detent, even during overtravel.
+            *spring('dye','dye speed',get('preview'),mul(1.25,response)),
+            n.set('UI duration',mul(RETURN_TIME,response)),
             iff(down,[n.change('UI destination',v('UI flex'))])]),
-        iff(AND(down,OR(slider,moving)),[
-            n.set('UI duration',mul(.34,response)),
-            iff(slider,[n.set('UI duration',mul(.21,response))])]),
+        iff(AND(down,eq(v('UI moved'),1)),[n.set('UI duration',mul(GRIP_TIME,response))]),
+        # Keep the same stiffness on the slider's final approach. Switching
+        # to a slower spring at lift-off can fling it beyond the release point.
+        iff(slider,[
+            iff(down,[put('scrubbing',1)]),
+            iff(eq(get('scrubbing'),1),[n.set('UI duration',mul(GRIP_TIME/2,response))])]),
         n.set('UI last center',pos),
-        *spring('indicator','momentum',target,duration,v('UI motion bounce')),
+        *spring('indicator','momentum',target,duration),
+        iff(AND(NOT(down),AND(eq(pos,target),eq(get('momentum'),0))),[put('scrubbing',0)]),
         iff(OR(OR(slider,switch),OR(choice,eq(k,SIDE))),lens_pull(n))]
 
 
 def lens_pull(n):
-    # LG advance (0.7.4), restricted to the track's single travel axis.
-    # Feed the actual signed stage velocity to the .08 s lead and 14/s
-    # filter. Take the magnitude AFTER filtering so reversal unwinds the pull.
-    # Width and height use reciprocal scale, leaving the fixed rail untouched.
+    # Keep 0.7.4's signed speed input and reciprocal axis scale. Use the
+    # shared grip spring in place of the old exponential catch-up. Convert
+    # to a magnitude only after integration so reversing unwinds the pull.
     v=n.v; i=arg('slot'); get,put=slot_ops(n,i)
     k=get('control'); span=v('UI motion span'); base=v('UI lens length')
     pull=get('lens pull'); drive=v('UI lens drive'); dt=v('UI motion dt')
@@ -273,8 +287,13 @@ def lens_pull(n):
                     n.set('UI motion span',mul(base,sub(get('choices'),1)))])]),
             n.set('UI motion speed',div(mul(sub(get('indicator'),v('UI last center')),span),maximum(.001,dt))),
             n.set('UI lens drive',mul(mul(.08,.095),v('UI motion speed'))),
-            put('lens pull',add(pull,mul(sub(drive,pull),sub(1,math('e ^',mul(-14,dt)))))),
-            iff(OR(lt(abs_(pull),.018),NOT(gt(get('response'),0))),[put('lens pull',0)]),
+            *n.clip('UI lens drive',mul(-.10,base),mul(.10,base)),
+            # A resumed frame can jump all the way to rest. Its displacement
+            # took place before the pause and must not start another stretch.
+            iff(OR(NOT(gt(get('response'),0)),gt(dt,mul(RETURN_TIME,get('response')))),
+                [n.set('UI lens drive',0)]),
+            n.call(SOLVE,pull,get('pull speed'),drive,mul(GRIP_TIME,get('response')),get('bounce'),dt),
+            put('lens pull',v('UI spring p')),put('pull speed',v('UI spring v')),
             n.set('UI strain',div(abs_(pull),maximum(4,div(base,2)))),
             *n.clip('UI strain',0,.135),
             iff(AND(eq(k,SWITCH),gt(v('UI strain'),.085)),[n.set('UI strain',.085)]),
@@ -306,6 +325,8 @@ def install(n,studio):
     n.attach(parent,[iff(NOT(eq(n.item('UI control',n.v('UI art id')),'')),
                          [n.call(PAINT,n.v('UI art id'))])],n.blocks[parent]['next'])
     install_demo(n,studio)
+    from .presentation import install_presentation
+    install_presentation(n,studio)
 
 
 def apply_system_controls(target,studio):

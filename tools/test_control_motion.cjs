@@ -13,15 +13,14 @@ async function scene(){
     const blocks=Object.values(t.blocks);
     function configure(kind,fields){
         const proto=blocks.find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode.startsWith(kind+' %s '));
-        const calls=blocks.filter(b=>b.opcode==='procedures_call'&&b.mutation.proccode===proto.mutation.proccode);
-        assert.equal(calls.length,1);
+        const call=H.classicExample(t.blocks,kind);
         const keys=JSON.parse(proto.mutation.argumentids),names=JSON.parse(proto.mutation.argumentnames);
         for(const [name,val] of Object.entries(fields)){
             assert.ok(names.includes(name),'Missing '+kind+' '+name);const id=keys[names.indexOf(name)];
             if(typeof val==='object'){
                 const vid='fixture-input-'+name;
-                t.variables[vid]=[vid,val.initial];calls[0].inputs[id]=[3,[12,vid,vid],[10,'']];
-            }else calls[0].inputs[id]=[1,[10,String(val)]];
+                t.variables[vid]=[vid,val.initial];call.inputs[id]=[3,[12,vid,vid],[10,'']];
+            }else call.inputs[id]=[1,[10,String(val)]];
         }
     }
     configure('Button',{x:button[0],y:button[1],shape:'capsule',width:140,height:46,label:'HH',pull:1,quality:4});
@@ -107,7 +106,7 @@ function normalized(p,end){
 }
 async function main(){
     const s=await scene();
-    s.mouse(224,-155,false);s.vm.greenFlag();s.tick(5);
+    s.mouse(224,-155,false);H.startClassic(s.vm,s.tick);s.tick(5);
     const canonical=s.ink().filter(e=>e.stamp);
     for(const [id,at] of [[2,button],[3,anchor]]){
         const ref=canonical.filter(e=>e.owner===id&&e.art==='UI glyph [H]').sort((a,b)=>a.x-b.x);assert.equal(ref.length,2);

@@ -51,3 +51,12 @@ Add navigation bars, tabs, sidebars, sliders, capsule toggles, segmented control
 
 0.8.1 - 120826
 Refine slider, switch, tab and segment animations with speed-based stretch, spring release and refracted glass. Fix leftover edges after dragging past the ends.
+
+0.9.0 - 120826
+Add the three-button home screen, animated settings pages and expandable choices. Unify control springs, clear the raised slider lens and limit text distortion to the glass.
+
+0.9.1 - 120826
+Expand About, Settings and More from the original circles and fold each menu back into its launcher.
+
+0.9.2 - 120826
+Align nested corners in menus, settings, tabs and segmented controls. Includes the new home menus, settings pages, shared springs and lens-only text distortion.

@@ -2,6 +2,24 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.9.2 — concentric corners
+
+- Derive the highlighted row and outer menu arcs from the same moving row height. Match the corners of the Settings sidebar, badges, flat rows, Reset and detail pane.
+- Align both end positions of the tab bar, segmented control and gallery sidebar with their outer glass. Keep the switch’s existing concentric thumb and the raised lens motion.
+- Include the 0.9.0 and 0.9.1 development snapshots alongside this release.
+
+## 0.9.1 — expanding home menus
+
+- Keep the same rendering slot throughout each menu transition. Settings becomes the sidebar while More moves its neighbors clear of the expanded list.
+
+## 0.9.0 — presentation, settings and shared springs
+
+- Start Studio with three glass circles for About, Settings and More. Choose a background or open the three-shape demo and return with the back arrow.
+- Add six settings pages with a blurred sidebar, flat Rectangle rows, glass thumbs and checked lists that expand from their rows. Reset one page at a time.
+- Use the Menu and Button spring solver for the new controls and view transitions. Remove the white wash on raised sliders and magnify only the parts of letters inside moving selection lenses.
+- Accept early demo drags, ignore hidden options during transitions and prevent popover dismissals from activating underlying controls. Preserve presentation preferences when returning with H.
+- Keep the standalone sprite’s original startup and add Rectangle. Compact the calibration grid and private block references, preserving editable scanlines, original pixels and public bindings.
+
 ## 0.8.1 — motion during taps, scrubs and reversals
 
 - Adapt the 0.7.4 velocity filter and reciprocal axis scaling to moving glass. Fast drags stretch along the track. Reversing or stopping relaxes the lens before release.

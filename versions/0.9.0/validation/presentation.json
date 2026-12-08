@@ -1,0 +1,114 @@
+{
+  "sha256": "52f5fdee8c3701e775e2d4bbd79fc3b56fc30cb8a5cb22f6c45a348653ae819d",
+  "checks": [
+    "Green flag shows the three circular controls at lower left",
+    "About expands to a single version row and dismisses without opening Settings",
+    "More opens the three-shape demo and Back returns to the dock",
+    "Settings uses a blurred sidebar, flat rows and a modal quality picker",
+    "Switch, signed slider reversal and page-local Reset update the renderer",
+    "Motion controls support immediate mode and restore spring timing",
+    "Menu finish updates its material and can be reset independently",
+    "Demo preferences, mutually exclusive effects and the second demo entry work",
+    "Reopening More → Background keeps Grid until Photo is selected",
+    "Settings Back preserves the displayed configuration",
+    "Keyboard routes leave no popup or held pointer on the home screen",
+    "Shortcuts, hidden rows and interrupted transitions preserve settings"
+  ],
+  "pages": [
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    },
+    {
+      "name": "Glass",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Lighting",
+      "rows": [
+        "slide",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Menus",
+      "rows": [
+        "pick",
+        "slide",
+        "slide",
+        "slide",
+        "pick"
+      ]
+    },
+    {
+      "name": "Demo",
+      "rows": [
+        "pick",
+        "toggle",
+        "toggle",
+        "toggle",
+        "action"
+      ]
+    },
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    }
+  ],
+  "home": [
+    {
+      "x": -204,
+      "y": -38,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "x": -204,
+      "y": -91,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "x": -204,
+      "y": -144,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    }
+  ],
+  "about": "Version 0.9.0",
+  "passed": true
+}

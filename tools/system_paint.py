@@ -3,7 +3,7 @@ from .stable_pen import Node, arg, iff, go, transparency
 from .ui_components import AND, NOT, OR, abs_, add, div, eq, gt, length, lt, maximum, minimum, mul, repeat, rnd, sub
 from .menu_layers import ghost
 from .system_controls import (DRAW_ITEMS, DRAW_NAV, DRAW_SLIDER, LENS, LINE, METER, NAV, SEG, SIDE, SLIDE,
-                              SWITCH, TEXT, WASH, slot_ops)
+                              SWITCH, TABS, TEXT, WASH, sidebar_diameter, slot_ops)
 
 
 def capsule(n):
@@ -35,7 +35,9 @@ def paint(n):
     switch=[n.call(SWITCH_FACE,i)]
     return [n.set('UI draw layer',0),n.call('UI artwork face %s','background'),
             n.set('UI right',add(left,w)),n.set('UI fraction',get('indicator')),
-            iff(eq(k,SWITCH),n.clip('UI fraction',-.49,1.49),n.clip('UI fraction',0,1)),
+            iff(eq(k,SWITCH),n.clip('UI fraction',-.49,1.49),[
+                iff(OR(eq(k,SEG),eq(k,TABS)),n.clip('UI fraction',-.05,1.05),n.clip('UI fraction',0,1))]),
+            n.set('UI lift size',get('lift')),*n.clip('UI lift size',0,1.085),
             n.set('UI raised',get('lift')),*n.clip('UI raised',0,1),
             n.set('UI ink opacity',1),
             iff(AND(eq(get('enabled'),0),NOT(eq(k,METER))),[n.set('UI ink opacity',.46)]),
@@ -66,46 +68,46 @@ def draw_items(n):
     x=v('UI cx'); y=v('UI cy'); w=v('UI width'); h=v('UI height'); p=v('UI fraction')
     count=get('choices'); pitch=v('UI pitch'); index=v('UI option number')
     loc=v('UI mark'); long=v('UI mark width'); short=v('UI mark height')
-    top=sub(v('UI top'),6); left=add(v('UI left'),6)
-    lift=v('UI raised'); scale=add(1,get('stretch')); seg=eq(k,SEG)
-    center=v('UI selection x'); gain=v('UI emphasis'); ink=v('UI ink scale x')
-    brightness=lambda amount:Node('looks_seteffectto',{'VALUE':amount},{'EFFECT':['BRIGHTNESS',None]})
-    # The frosted fill clears while the selection lifts. Keep each label
-    # registered to its own cell as the moving lens magnifies it.
+    top=v('UI side origin'); left=add(v('UI left'),6)
+    lift=v('UI lift size'); scale=add(1,get('stretch')); seg=eq(k,SEG)
+    center=v('UI selection x')
+    from .lens_ink import setup
+    # At rest each end cap shares the outer capsule's center. Interpolate
+    # from that exact inset to the original lifted dimensions. Narrow cells
+    # stop at a circle instead of inverting the spine used by the ink mask.
     horizontal=[
         n.set('UI selection x',add(left,loc)),
-        n.set('UI mark width',mul(pitch,add(.99,mul(.29,lift)))),
-        n.set('UI mark height',mul(h,add(.83,mul(.20,lift)))),
-        iff(seg,[n.set('UI mark width',mul(pitch,add(.96,mul(.21,lift)))),
-                 n.set('UI mark height',mul(h,add(.65,mul(.37,lift))))]),
+        n.set('UI mark width',mul(pitch,add(1,mul(.28,lift)))),
+        n.set('UI mark height',add(sub(h,12),mul(add(12,mul(.03,h)),lift))),
+        iff(seg,[n.set('UI mark width',mul(pitch,add(1,mul(.17,lift)))),
+                 n.set('UI mark height',add(sub(h,12),mul(add(12,mul(.02,h)),lift)))]),
         n.set('UI mark width',mul(long,scale)),
-        n.set('UI mark height',div(short,scale)),
-        *n.clip('UI mark height',0,minimum(74,long)),
+        n.set('UI mark height',minimum(long,div(short,scale))),
         iff(AND(gt(lift,.005),gt(short,6)),[n.call(LENS,center,y,long,short)]),
-        iff(seg,[n.call(LINE,center,y,long,short,0xFBFDFF,mul(95,lift))],
-                [n.call(LINE,center,y,long,short,0x78BEFF,add(54,mul(38,lift)))])]
+        iff(seg,[n.call(LINE,center,y,long,short,0xFBFDFF,mul(100,v('UI raised')))],
+                [n.call(LINE,center,y,long,short,0x78BEFF,add(54,mul(46,v('UI raised'))))]),
+        *setup(n,seg)]
     label=[n.set('UI cx',add(left,loc)),
-           n.set('UI emphasis',sub(1,div(abs_(sub(x,center)),mul(.82,pitch)))),
-           *n.clip('UI emphasis',0,1),
-           n.set('UI ink scale x',add(1,mul(.16,mul(lift,gain)))),
-           n.set('UI ink scale y',ink),
-           iff(seg,[brightness(mul(-84,mul(gain,sub(1,lift))))]),
-           n.call(TEXT,v('UI item text'),x,y,div(sub(pitch,10),ink),'center'),
-           brightness(0),n.set('UI ink scale x',1),n.set('UI ink scale y',1)]
+           n.call(TEXT,v('UI item text'),x,y,sub(pitch,10),'center')]
     return [iff(gt(count,0),[
         n.set('UI choice origin',x),
-        n.set('UI pitch',div(sub(w,12),count)),iff(side,[n.set('UI pitch',div(sub(h,12),count))]),
+        n.set('UI pitch',div(sub(w,12),count)),
+        iff(side,[
+            n.set('UI mark height',sidebar_diameter(h,count)),
+            n.set('UI pitch',div(sub(sub(h,12),short),maximum(1,sub(count,1)))),
+            n.set('UI side origin',add(y,div(mul(count,pitch),2)))]),
         n.set('UI mark',mul(pitch,add(.5,mul(p,sub(count,1))))),
         iff(side,[
-            n.set('UI mark width',sub(w,15)),
-            n.set('UI mark height',minimum(sub(pitch,1),add(39,add(mul(6,lift),mul(88,get('stretch')))))),
+            n.set('UI mark width',sub(w,12)),
+            n.set('UI mark height',minimum(div(sub(h,12),count),
+                 add(short,minimum(10,add(mul(6,lift),mul(88,get('stretch'))))))),
             n.call(LINE,x,sub(top,loc),long,short,0x91C9FF,59)],horizontal),
         n.set('UI option number',1),repeat(count,[
             n.set('UI mark',mul(pitch,sub(index,.5))),
             n.set('UI item text',n.item('UI choice labels',add(get('first choice'),index))),
             iff(side,[n.call(TEXT,v('UI item text'),x,sub(top,loc),sub(w,24),'center')],label),
             n.change('UI option number',1)]),
-        n.set('UI cx',v('UI choice origin'))])]
+        n.set('UI lens ink',0),n.set('UI cx',v('UI choice origin'))])]
 
 
 def draw_slider(n):
@@ -113,8 +115,8 @@ def draw_slider(n):
     p=v('UI fraction'); vertical=eq(get('axis'),'vertical'); slider=eq(get('control'),SLIDE)
     radius=v('UI knob size'); wide=v('UI knob span')
     scale=add(1,mul(v('UI raised'),get('stretch')))
-    body=[n.set('UI knob size',div(add(24,mul(14,v('UI raised'))),scale)),
-          n.set('UI knob span',mul(add(37,mul(20,v('UI raised'))),scale))]
+    body=[n.set('UI knob size',div(add(24,mul(14,v('UI lift size'))),scale)),
+          n.set('UI knob span',mul(add(37,mul(20,v('UI lift size'))),scale))]
     def axis(up):
         span=v('UI track span'); fill=v('UI filled'); center=v('UI track center')
         def stroke(z,a,b,color,alpha):

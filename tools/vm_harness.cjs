@@ -79,6 +79,40 @@ function getVariable(vm, spriteName, variableName) {
   return variable;
 }
 
+// Historical Studio builds opened directly on the classic examples. From
+// 0.9 on, follow the same keyboard route as a user after the first home frame.
+function startClassic(vm, tick, onHome) {
+  vm.greenFlag();
+  const sprite = vm.runtime.targets.find(t => t.isOriginal && t.getName() === 'Liquid Glass');
+  const app = Object.values(sprite.variables).find(v => v.name === 'App running');
+  if (!app) return;
+  const frames = getVariable(vm, 'Liquid Glass', 'Frames');
+  const kinds = getVariable(vm, 'Liquid Glass', 'UI kind');
+  function waitFor(scene, ready) {
+    const deadline = Date.now() + 90000;
+    do {
+      tick();
+      if (Date.now() > deadline) throw Error('Timed out opening ' + scene);
+    } while (Number(frames.value) < 1 || !ready());
+  }
+  waitFor('home', () => Number(app.value) === 1);
+  if (onHome) onHome();
+  vm.postIOData('keyboard', {key: 'c', isDown: true});
+  vm.postIOData('keyboard', {key: 'c', isDown: false});
+  waitFor('classic examples', () => Number(app.value) === 0 && kinds.value[2] === 'Menu');
+}
+
+// Other scenes may contain calls to these same three public procedures.
+// Only edit the consecutive examples in the classic branch of the flag loop.
+function classicExample(blocks, kind) {
+  const is = (b, type) => b?.opcode === 'procedures_call' && b.mutation.proccode.startsWith(type + ' %s ');
+  const examples = Object.values(blocks).filter(b =>
+    is(b, 'Background') && is(blocks[b.next], 'Button') && is(blocks[blocks[b.next].next], 'Menu'));
+  if (examples.length !== 1) throw Error('Expected one classic Background, Button, Menu stack');
+  const Background = examples[0], Button = blocks[Background.next], Menu = blocks[Button.next];
+  return {Background, Button, Menu}[kind];
+}
+
 function stepFrames(vm, count, {maxMilliseconds = 10000} = {}) {
   const start = Date.now();
   for (let i = 0; i < count; i++) {
@@ -134,7 +168,7 @@ function inkStampCenter(target) {
           target.y + scale * (costume.rotationCenterY / resolution - 4)];
 }
 
-module.exports = {libraries, loadProject, snapshot, getVariable, stepFrames, invoke, inkStampCenter};
+module.exports = {libraries, loadProject, snapshot, getVariable, stepFrames, invoke, inkStampCenter, startClassic, classicExample};
 
 if (require.main === module) {
   (async () => {

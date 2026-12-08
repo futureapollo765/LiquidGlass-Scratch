@@ -1,0 +1,55 @@
+{
+  "sha256": "9f62952e2591eebbf6f476b1590787b6d4e3f2d36a4aecd0126ce72e8884db06",
+  "saves": [
+    {
+      "state": "presentation home",
+      "projectJsonBytes": 4763906
+    },
+    {
+      "state": "running, launcher closed",
+      "projectJsonBytes": 4764775
+    },
+    {
+      "state": "root menu open",
+      "projectJsonBytes": 4765445
+    },
+    {
+      "state": "child menu open, parent retained",
+      "projectJsonBytes": 4765961
+    },
+    {
+      "state": "slider held during adjustment",
+      "projectJsonBytes": 4767498
+    },
+    {
+      "state": "sidebar with active settings",
+      "projectJsonBytes": 4767128
+    },
+    {
+      "state": "vertical slider and progress view",
+      "projectJsonBytes": 4767507
+    }
+  ],
+  "gridStoredRows": 1,
+  "placementInputs": [
+    "alignment",
+    "expanded x",
+    "expanded y",
+    "open travel",
+    "open growth",
+    "close travel",
+    "close growth",
+    "bounce",
+    "submenu curve"
+  ],
+  "launcherCenter": [
+    120,
+    102
+  ],
+  "demoFinishes": [
+    "Smoked",
+    "Clear"
+  ],
+  "photoPixelsRoundTripped": 172800,
+  "passed": true
+}
