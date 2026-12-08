@@ -11,6 +11,11 @@ SOURCE_LINEAR='LG blend source texels'
 SOURCE_TAP='LG source texel %s weight %s'
 
 
+def effonly_offset(band, distance, distortion, gain=1):
+    """Original scalar displacement used for both the field and capsule lenses."""
+    return mul(mul(div(square(maximum(0,add(band,distance))),10),distortion),gain)
+
+
 def public_field(n):
     v=n.v
     cell=arg('cell')
@@ -37,8 +42,7 @@ def public_field(n):
                  n.set('UI normal divisor',maximum(.00001,v('normalLen'))),
                  n.set('normalX',div(v('normalX'),v('UI normal divisor'))),
                  n.set('normalY',div(v('normalY'),v('UI normal divisor'))),
-                 n.set('refraction',mul(mul(div(square(maximum(0,add(v('band'),v('D')))),10),
-                                            v('shadeDistortion')),v('opticalGain')))])
+                 n.set('refraction',effonly_offset(v('band'),v('D'),v('shadeDistortion'),v('opticalGain')))])
     return body
 
 

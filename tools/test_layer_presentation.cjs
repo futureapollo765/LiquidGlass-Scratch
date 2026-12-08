@@ -5,6 +5,7 @@
  * scheduler can present any state in which multiple separated strips went blank.
  */
 const assert=require('node:assert/strict');
+const {logicalPhoto}=require('./test_grid_pixels.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
@@ -24,7 +25,7 @@ async function main(){
     const varObj=name=>H.getVariable(vm,lg,name), get=name=>varObj(name).value, set=(name,x)=>{varObj(name).value=x;};
     const call=(code,...args)=>H.invoke(vm,lg,code,args,{maxMilliseconds:240000});
     const probes=Array.from({length:9},(_,i)=>({x:105.5,y:64.5-i*16,color:[0,0,0]}));
-    const pixels=get('Original RGB');
+    const pixels=logicalPhoto(get);
     for(const p of probes)p.wallpaper=unpack(Number(pixels[(179-Math.floor(p.y))*480+Math.floor(p.x)+240]));
     let track=false,stall=false,stamps=0,lines=0,maxIntermediate=0,everMissing=false,phase='first',ticks=[];
     const missing=()=>probes.reduce((n,p)=>n+Number(deviation(p.color,p.finished)>20),0);

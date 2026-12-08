@@ -1,0 +1,23 @@
+{
+  "compiler": false,
+  "suite": "smoke",
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "720dab95e4799f83f0279c3da4f9946bf2caebe99ab961fa98ed62fb14d24315",
+      "checks": [
+        "Green flag starts in the classic scene and N opens the system demo",
+        "Interpreter delivers live drag events and shares the switch binding across layouts"
+      ]
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "2ec6623278ccb916c17480751f8fd3c58d0dd974369bf42c692f5ce07617770b",
+      "checks": [
+        "Green flag starts in the classic scene and N opens the system demo",
+        "Interpreter delivers live drag events and shares the switch binding across layouts"
+      ]
+    }
+  ],
+  "passed": true
+}

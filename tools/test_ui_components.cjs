@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const H = require('./vm_harness.cjs');
-const {logicalGrid} = require('./test_grid_pixels.cjs');
+const {logicalGrid, logicalPhoto} = require('./test_grid_pixels.cjs');
 
 const [projectFile, reportFile, componentFile] = process.argv.slice(2);
 const importOnly = process.argv.includes('--import-only');
@@ -69,7 +69,7 @@ function assertBackgroundSamples(scene) {
     const {value, set, call} = scene;
     for (const [mode, list] of [[1, 'Original RGB'], [2, 'Grid RGB']]) {
         set('Background', mode);
-        const colors = list === 'Grid RGB' ? logicalGrid(value(list), () => value('LG grid rows'), () => value('LG grid pixels')) : value(list);
+        const colors = list === 'Grid RGB' ? logicalGrid(value(list), () => value('LG grid rows'), () => value('LG grid pixels')) : logicalPhoto(value);
         assert.equal(colors.length, 480 * 360);
         for (const [x, y] of [[-400, 400], [400, -400], [16, 24], [-17, -11]]) {
             call('LG background %s %s', x, y);

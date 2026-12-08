@@ -57,6 +57,8 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
         files[str(published)] = f'inputs/Studio_{old}_as_released.sb3'
     if (ROOT / 'CHANGELOG.md').is_file():
         files['CHANGELOG.md'] = 'CHANGELOG.md'
+    if (ROOT / 'UPDATE_LOG.txt').is_file():
+        files['UPDATE_LOG.txt'] = 'UPDATE_LOG.txt'
     if (ROOT / 'tools/compact_project.py').is_file():
         files['tools/compact_project.py'] = 'tools/compact_project.py'
     for name in ('build_ui.py', 'ui_components.py', 'ui_labels.py', 'test_ui_components.cjs',
@@ -73,7 +75,9 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
                  'button_feedback.py', 'gesture_spring.py', 'handoff_settle.py', 'ink_opacity.py', 'menu_padding.py',
                  'test_gesture_spring.cjs', 'test_handoff_settle.cjs', 'test_ink_opacity.cjs',
                  'submenu_timing.py', 'test_submenu_timing.cjs', 'ink_sample_textures.py',
-                 'test_ink_sample_textures.py', 'submenu_curve.py', 'reversible_grip.py', 'test_menu_drag_return.cjs'):
+                 'test_ink_sample_textures.py', 'submenu_curve.py', 'reversible_grip.py', 'test_menu_drag_return.cjs',
+                 'system_controls.py', 'system_paint.py', 'switch_optics.py', 'system_demo.py', 'ui_headroom.py',
+                 'safe_geometry.py', 'test_safe_geometry.cjs', 'test_switch_refraction.cjs', 'test_system_controls.cjs'):
         source = 'tools/' + name
         if (ROOT / source).is_file():
             files[source] = source

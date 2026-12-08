@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from .check_material_upgrade import load
+from .ui_headroom import logical_photo
 from .menu_timing import TIMING_SUFFIX
 from .submenu_curve import SUFFIX as SUBMENU_CURVE_SUFFIX
 
@@ -21,7 +22,8 @@ def compare(before,after):
     assert all(new_assets.get(k)==v for k,v in old_assets.items() if k not in retired)
     old_lists={v[0]:v[1] for v in old['lists'].values()}
     new_lists={v[0]:v[1] for v in new['lists'].values()}
-    for name in ('Original RGB','Grid RGB','LG grid rows','LG grid pixels','matBlurPhoto','matBlurGrid','UI artwork paths'):
+    assert logical_photo(old_lists)==logical_photo(new_lists), 'Original RGB'
+    for name in ('Grid RGB','LG grid rows','LG grid pixels','matBlurPhoto','matBlurGrid','UI artwork paths'):
         assert old_lists[name]==new_lists[name],name
     examples=[]
     for key,b in old['blocks'].items():

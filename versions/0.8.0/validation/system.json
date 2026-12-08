@@ -1,0 +1,158 @@
+{
+  "compiler": true,
+  "suite": "full",
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "720dab95e4799f83f0279c3da4f9946bf2caebe99ab961fa98ed62fb14d24315",
+      "checks": [
+        "Green flag starts in the classic scene and N opens the system demo",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press",
+        "Custom stepped range, release-only reporting, disabled switch and blank-label capsule"
+      ],
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "2ec6623278ccb916c17480751f8fd3c58d0dd974369bf42c692f5ce07617770b",
+      "checks": [
+        "Green flag starts in the classic scene and N opens the system demo",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press"
+      ],
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

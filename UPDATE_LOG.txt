@@ -45,3 +45,6 @@ Add a submenu curve input to adjust travel and growth timing separately for open
 
 0.7.4 - 110626
 Fix button and menu stretch so it eases back to the original size at the press point and grows again on the opposite side
+
+0.8.0 - 120826
+Add navigation bars, tabs, sidebars, sliders, capsule toggles, segmented controls and progress views. Press N to try them. Fix rounded ends during drag reversals and spring overshoot.

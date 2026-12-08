@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const H = require('./vm_harness.cjs');
-const {gridPixel, logicalGrid} = require('./test_grid_pixels.cjs');
+const {gridPixel, logicalGrid, photoReader} = require('./test_grid_pixels.cjs');
 
 const [previousFile, currentFile, outputFile] = process.argv.slice(2);
 if (!outputFile) throw new Error('Usage: node test_materials.cjs previous.sb3 current.sb3 report.json');
@@ -72,7 +72,7 @@ function originalColor(s,bg,x,y) {
     const clampedX = Math.max(-240,Math.min(239,Math.round(x)));
     const clampedY = Math.max(-180,Math.min(179,Math.round(y)));
     const index = (179-clampedY)*480+clampedX+241;
-    return rgb(Number(bg === 2 ? gridPixel(s.get('Grid RGB'),()=>s.get('LG grid rows'),index,()=>s.get('LG grid pixels')) : s.get('Original RGB')[index-1]));
+    return rgb(Number(bg === 2 ? gridPixel(s.get('Grid RGB'),()=>s.get('LG grid rows'),index,()=>s.get('LG grid pixels')) : photoReader(s.get)(index)));
 }
 
 function neutralAndTint(previous,current) {

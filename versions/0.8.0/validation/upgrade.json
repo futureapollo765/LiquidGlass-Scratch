@@ -1,0 +1,32 @@
+[
+  {
+    "inputSHA256": "a3958118bba220af2f8ec4c667d96f44d913219030b81b38da0f519e4f259009",
+    "resultSHA256": "720dab95e4799f83f0279c3da4f9946bf2caebe99ab961fa98ed62fb14d24315",
+    "originalAssets": 342,
+    "allOriginalArtworkAndBackgroundsUnchanged": true,
+    "retiredGeneratedSampleTextures": 0,
+    "publicCallsWithPriorBindings": [
+      "Background",
+      "Button",
+      "Menu",
+      "Glass",
+      "Glass",
+      "Glass"
+    ],
+    "jsonBytes": 4718969
+  },
+  {
+    "inputSHA256": "57928fddfa3b2e5743775c7ba2a1836e42668cca36077c695ebae6e851103ac2",
+    "resultSHA256": "2ec6623278ccb916c17480751f8fd3c58d0dd974369bf42c692f5ce07617770b",
+    "originalAssets": 342,
+    "allOriginalArtworkAndBackgroundsUnchanged": true,
+    "retiredGeneratedSampleTextures": 0,
+    "publicCallsWithPriorBindings": [
+      "Glass",
+      "Background",
+      "Button",
+      "Menu"
+    ],
+    "jsonBytes": 4867725
+  }
+]

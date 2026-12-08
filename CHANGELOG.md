@@ -2,6 +2,16 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.8.0 — system controls and safe drag geometry
+
+- Add Navigation Bar, Tab Bar, Sidebar, Segmented Control, Slider, Toggle and Progress View as seven native Scratch custom blocks. Press **N** to open the settings example in Studio or the imported sprite.
+- Keep each section’s settings and detail page when switching between tabs and the sidebar. Add live and release-only slider events, stepped ranges, both axes, switch dragging and passive progress.
+- Add row and standalone capsule styles to Toggle. Hold to lift the lens and see the refracted track. Drag away vertically to cancel. Customize the on color, spring response and bounce.
+- Match iOS 27 kit measurements for the switch and slider thumbs. Apply the renderer’s original EffOnly refraction to the lifted capsule and keep a 44-unit-high standalone switch target.
+- Preserve thumb offsets during a drag and keep the ends rounded when the pointer crosses zero or reverses. Normalize signed menu widths and limit corner interpolation independently of spring travel.
+- Store all 172,800 source photo pixels losslessly in smaller lists. Keep the original artwork and editable photo workflow.
+- Preserve the 0.7.4 editor save, its custom menu timings and the original published Studio archive separately.
+
 ## 0.7.4 — reversible button and menu stretch
 
 - Buttons, menu launchers, open menus, and submenus now relax as the pointer moves back toward the press point. Crossing it stretches the control in the opposite direction during the same press. Horizontal and vertical stretch respond independently, and the existing spring carries the motion through release.

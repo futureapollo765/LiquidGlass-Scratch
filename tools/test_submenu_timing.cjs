@@ -24,6 +24,9 @@ async function fixture(){
     for(const [k,v] of Object.entries({x:-110,y:115,width:42,height:38,launcher:'capsule',alignment:'custom',
         'expanded x':-28,'expanded y':50,'panel width':178,'row height':27,items:'Top|Tools>Data>Quartz|Tools>Data>Jade|Tools>Xray|Tools>Leaf|Exit',
         quality:4,drag:0,mode:'toggle'}))setInput(k,[1,[10,String(v)]]);
+    // This fixture varies the four root timings to verify inheritance. An
+    // editor save can legitimately retain its own explicit submenu override.
+    if(names.includes('submenu curve'))setInput('submenu curve',[1,[10,'inherit']]);
     for(const [i,key] of timing.entries()){
         const id='test submenu '+key;sprite.variables[id]=[id,normal[i]];
         setInput(key,[3,[12,id,id],[10,String(normal[i])]]);

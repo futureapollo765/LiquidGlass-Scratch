@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const H = require('./vm_harness.cjs');
-const {gridPixel} = require('./test_grid_pixels.cjs');
+const {gridPixel, photoReader} = require('./test_grid_pixels.cjs');
 let API, inputNames;
 const defaults = {id:1,x:0,y:0,width:80,height:80,shape:3,radius:20,reflection:.5,distortion:1,edge:1,highlight:1,light:-30,tint:.05,join:24,group:1,transition:.45,spring:18,damping:.85,pull:.9,drag:1,quality:2};
 const result = {project: path.resolve(process.argv[2] || 'LiquidGlass_Studio.sb3'), tests:[], timing:{}, errors:[]};
@@ -172,7 +172,7 @@ async function run(compiler) {
     for(const bg of [1,2]){
       set('Background',bg);const name=bg===1?'Original RGB':'Grid RGB';
       for(const [x,y,index] of [[-999,999,1],[999,999,480],[-999,-999,172321],[999,-999,172800],[0,0,86161]]){
-        const expected=bg===2?gridPixel(list(name),()=>list('LG grid rows'),index,()=>list('LG grid pixels')):list(name)[index-1];
+        const expected=bg===2?gridPixel(list(name),()=>list('LG grid rows'),index,()=>list('LG grid pixels')):photoReader(list)(index);
         invoke('LG background %s %s',x,y);near(get('sampleIndex'),index);near(Number(get('color')),Number(expected));
       }
     }
@@ -181,7 +181,7 @@ async function run(compiler) {
     reset();glass({reflection:1,distortion:3,highlight:3,tint:.75,edge:6});set('q',2);set('cols',3);set('D',0);set('field',[0,0,0,-2,0,2,0,0,0]);setOpticsFixture();
     invoke('LG shade %s %s %s',239,179,5);near(get('refraction'),get('shadeBand')**2*get('shadeDistortion')/10);for(const c of ['R','G','B'])assert.ok(get(c)>=0&&get(c)<=255);near(get('sampleY'),179);assert.ok(get('sampleX')>=-240&&get('sampleX')<=239);
     const pen=vm.runtime.targets.find(t=>t.getName()===sprite)._customState['Scratch.pen'];near(pen.transparency,50);assert.ok(pen.penAttributes.color4f.every(v=>v>=0&&v<=1));
-    put('distortion',1,0);put('tint',1,0);put('highlight',1,0);setOpticsFixture();invoke('LG shade %s %s %s',50,-35,5);near(get('refraction'),0);near(get('sampleX'),50);near(get('sampleY'),-35);const expected=Number(list('Original RGB')[(179+35)*480+50+240]);near(get('R')*65536+get('G')*256+get('B'),expected);
+    put('distortion',1,0);put('tint',1,0);put('highlight',1,0);setOpticsFixture();invoke('LG shade %s %s %s',50,-35,5);near(get('refraction'),0);near(get('sampleX'),50);near(get('sampleY'),-35);const expected=Number(photoReader(list)((179+35)*480+50+241));near(get('R')*65536+get('G')*256+get('B'),expected);
   });
   test('Optics fade smoothly where merged gradients cancel while preserving ordinary edge refraction',()=>{
     reset();glass({width:80,shape:3,reflection:.5,distortion:1,highlight:0,tint:0});set('q',1);set('cols',3);set('D',-10);setOpticsFixture();
@@ -273,8 +273,10 @@ async function validatePackaging(){
       assert.equal(code(setup[1]),API);
       assert.deepEqual(loop.map(b=>code(b)||b.opcode),['LG advance','LG render','control_wait']);
     }
-    assert.ok(Object.values(blocks).filter(b=>b.opcode==='event_whenkeypressed')
-      .every(b=>['g','r'].includes(b.fields.KEY_OPTION[0])));
+    const keys=Object.values(blocks).filter(b=>b.opcode==='event_whenkeypressed').map(b=>b.fields.KEY_OPTION[0]);
+    const system=Object.values(blocks).some(b=>code(b)==='UI track controls');
+    assert.ok(keys.every(k=>(system?['g','n','r']:['g','r']).includes(k)));
+    if(system) assert.ok(keys.includes('n'),'Missing system controls shortcut');
     assert.ok(!Object.values(blocks).some(b=>b.mutation&&['LG demo','LG demo targets'].includes(b.mutation.proccode)));
   });
   const stage=project.targets.find(t=>t.isStage),bare=new JSZip();

@@ -27,4 +27,25 @@ function logicalGrid(stored, rows, compact) {
     }
     return full;
 }
-module.exports = {gridPixel, logicalGrid};
+// The photo can be an expanded editor list, or a tile base plus a signed
+// dictionary delta. Negative indices encode individual pixel edits.
+function photoReader(get) {
+    const full = get('Original RGB');
+    if (full.length === width * height) return index => full[index - 1];
+    const bases = get('LG photo bases'), deltas = get('LG photo deltas'), codes = get('LG photo indices');
+    assert.equal(bases.length, width * height / 16);
+    assert.equal(codes.length, width * height);
+    return index => {
+        const i = index - 1, code = Number(codes[i]);
+        if (code < 0) return -1 - code;
+        const x = i % width, y = Math.floor(i / width);
+        const tile = Math.floor(y / 4) * (width / 4) + Math.floor(x / 4);
+        return Number(bases[tile]) + Number(deltas[code - 1]);
+    };
+}
+
+function logicalPhoto(get) {
+    const read = photoReader(get);
+    return Array.from({length:width * height}, (_, i) => read(i + 1));
+}
+module.exports = {gridPixel, logicalGrid, photoReader, logicalPhoto};

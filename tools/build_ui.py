@@ -241,6 +241,13 @@ def add_ui(target, assets, document, studio):
         apply_submenu_curve(target,studio=studio)
     if TRACK not in codes:
         apply_reversible_grip(target,studio=studio)
+    from .ui_headroom import compact_ui
+    from .safe_geometry import apply_safe_geometry
+    from .system_controls import apply_system_controls
+    if 'UI track controls' not in codes:
+        apply_safe_geometry(target,studio=studio)
+        apply_system_controls(target,studio=studio)
+    compact_ui(target,document,studio)
     shorten_new_block_ids(target,original_ids,compact_sprite=not studio)
     shorten_new_storage_ids(target,original_storage,document)
 

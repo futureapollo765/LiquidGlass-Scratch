@@ -1,8 +1,66 @@
 # Liquid Glass for Scratch
 
-An editable Scratch 3 UI kit with a glass menu, button and sidebar background. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
+An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-**Run the UI demo**
+## System controls in 0.8.0
+
+Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N** again to return to the original menu demo. Both demos also work after importing **LiquidGlass_Component.sprite3**.
+
+![The Glass section in the sidebar layout with a slider, switch and segmented control](versions/0.8.0/validation/sidebar.png)
+
+- **Display** changes the brightness of the glass, switches the grid on or off, and selects a tint.
+- **Glass** changes tint transparency, refraction and blur.
+- **Motion** adjusts bounce, enables or disables indicator motion, and sets the response speed.
+- Choose **Sidebar** or **Tabs** to change layouts. Each section remembers its own settings and detail page. **More** opens a vertical slider, a read-only progress view and a standalone capsule switch for the same setting. **Reset** restores that level to 50. **Back** returns to the section.
+
+### Try the capsule switch
+
+Press **N**, choose **Glass → More**, then press and hold the white **Refraction** thumb. A raised capsule reveals a narrower, refracted image of the green track. Drag left or right to preview the state. Release to commit, or move vertically away by more than the track height before releasing to cancel. The same control appears in the settings row after **Back**.
+
+![Refraction switch lifted during a press in TurboWarp](versions/0.8.0/validation/capsule-held.png)
+
+On **Toggle**, choose `row` for a labeled settings row or `capsule` for an independent switch with a caption above it. An empty label gives you only the switch. The standalone example sits at (−46, −60). Set `switch scale` to 100 for the standard size, or increase the percentage and the available width and height for a larger switch. The default `on color` is the light system green `#34C759`. The thumb expands on contact and retains its velocity when you reverse direction. Track color and position both show the state.
+
+Apple’s [WWDC26 design update](https://developer.apple.com/videos/play/wwdc2026/102/?id=503) describes stronger edge contrast and brighter highlights in iOS 27. The example follows Apple’s [motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion) and [interactive spring model](https://developer.apple.com/documentation/swiftui/animation/interactivespring). Each new block exposes `response` in seconds and `bounce` from 0 to 0.70. The default response is 0.34 seconds. Drag tracking uses a shorter response and carries its velocity into release. Zero response applies the new pose immediately. The timings are tuned for Scratch. Apple does not specify exact switch animation constants in the cited material.
+
+### Default sizes and optical behavior
+
+The starting dimensions use one logical Scratch stage unit per design point. Actual screen size varies with stage zoom. [Apple Design Resources](https://developer.apple.com/design/resources/) links to the iOS and iPadOS 27 kit. The following dimensions use [measurements of its toggle components](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/toggles.md) and [slider components](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/sliders.md). The standalone switch gets a taller touch target following [Apple’s accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility).
+
+| Part | Default size in stage units |
+| --- | --- |
+| Switch track | 64 × 28 with 2 units of padding |
+| Switch thumb | 38 × 24 at rest, 58 × 38 held, 22 units of travel |
+| Standalone switch hit area | 64 × 44 |
+| Slider | 6-unit track with a 37 × 24 resting thumb and 57 × 38 pressed thumb |
+
+The horizontal [tab group](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/tab-bars.md) is 346 × 62. The [segmented control](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/segmented-controls.md) uses the 48-unit height. The labeled rows, navigation and sidebar adapt to the 480 × 360 stage. The demo positions and widths can be edited.
+
+The switch uses the original EffOnly displacement profile from `LG shade`. Each sample moves inward along the rounded capsule normal by `max(0, band + signed distance)² × distortion / 10`. The same material sampler reads the photo or grid with the requested blur. The projected track is clipped to the lens and shaded separately. Run `node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json` to check the live source coordinates on the sides, curves and center for four distortion settings.
+
+### Using the blocks
+
+Select the **Liquid Glass** sprite and open **Code**. The system examples are in the green-flag loop between `UI begin` and `UI input`. Duplicate a call and give it an unused ID from 1 to 8. Each control, including its thumb or selection indicator, uses one ID. Keep the frame, input and rendering calls in place. `UI system layout` and `UI system actions` supply the demo’s settings and navigation. Replace those sample bindings with your own variables when building an app.
+
+| Custom block | Behavior and inputs |
+| --- | --- |
+| **Navigation Bar** | Set a centered title and a leading and trailing action. Leave an action blank to hide it. A press must finish on the same action to activate it. The label `Back` includes a chevron. |
+| **Tab Bar** | Supply top-level destinations separated by `\|`. Tap a tab or drag the indicator and release to select the nearest tab. Selection starts at 1. |
+| **Sidebar** | Use the same items and ID as the alternate tab bar to preserve selection. Rows run from top to bottom. Render one layout at a time. |
+| **Segmented Control** | Choose one of several related options. The indicator follows a horizontal drag and settles on release. |
+| **Slider** | Set a label, value, minimum, maximum, step and axis. Use `horizontal` for left to right or `vertical` for bottom to top. A zero step allows fractional changes. Set `continuous` to 1 for live events or 0 to commit on release. |
+| **Toggle** | Tap the labeled row or drag the switch. It snaps to 0 or 1 and fires once when the state changes. |
+| **Progress View** | Supply the measured value, range and axis. The display follows the value and takes no pointer input. |
+
+For example, enter `Display|Glass|Motion` as the items and `2` as the value to select **Glass**. A value input sets the initial state. Changing the supplied value updates the control. A constant input leaves subsequent user changes in place. Read item `id` of **UI value** for the current committed state or **UI preview** for the live drag value. Set `enabled` to 0 to dim an interactive control and exclude it from input. All seven blocks expose position, dimensions, distortion, tint color, transparency, brightness, blur, quality and bounce.
+
+On **UI activated**, **UI source** identifies the control. **UI action** holds the selected label or the name of the slider or toggle. **UI path** carries the numeric value, the one-based selection, or 1 for the leading navigation action and 2 for the trailing action. Update the matching variable in your own receiver to store the result. The navigation bar provides actions. The example maintains a separate detail page for each section in **System pages**.
+
+The controls adapt UIEngine 2.4’s axis tracking, switch, tab selection and progress behavior to the Scratch glass renderer. The glass housing stays anchored. Dragging lifts and stretches its indicator along the track. Axis direction, length and cap diameter are calculated separately. Reversing through zero cannot turn a round end inside out. A zero fill draws no colored stroke.
+
+Apple’s [navigation bar](https://developer.apple.com/documentation/uikit/uinavigationbar), [tab bar](https://developer.apple.com/design/human-interface-guidelines/tab-bars) and [sidebar](https://developer.apple.com/design/human-interface-guidelines/sidebars) guidance informed the navigation model. The settings follow the interaction patterns for [sliders](https://developer.apple.com/documentation/uikit/uislider), [toggles](https://developer.apple.com/design/human-interface-guidelines/toggles), [segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) and [progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators). These are editable Scratch implementations using the Pen extension.
+
+## Original UI demo
 
 Open Studio and click the green flag. The circular **…** launcher opens **Options**. Choose **Background → Grid** to change the wallpaper. **Switch background** toggles it directly. Press and pull either control to feel it follow your pointer, then release to watch it settle back to its configured position. Press **G** to switch between the UI and the original three-shape renderer demo.
 
@@ -31,7 +89,7 @@ The timing inputs at the end of the **Menu** custom block control the springs.
 
 Each duration accepts **0–4 seconds**. Zero moves that property immediately. These are perceptual durations, so a small settling motion can continue past the specified time. Bounce accepts **0–0.70**. Tune duration first and bounce second. [Apple’s *Animate with springs*](https://developer.apple.com/videos/play/wwdc2023/10158/)
 
-The defaults above apply to a new block. The saved Studio example places **Options** at (120, 102), aligns it to **bottom left**, and uses **0.40 / 0.60 / 0.60 / 0.40** seconds for the four durations.
+The defaults above apply to a new block. The saved Studio example places **Options** at (120, 102), aligns it to **bottom left**, and uses **0.30 / 0.60 / 0.60 / 0.30** seconds for the four durations. The saved submenu override is **0.5,0.5,0.5,0.5**.
 
 Click **… → Menu finish** to see the submenu exception. Its highlighted row becomes the child panel. The same label moves into the header, and its right chevron turns down through 90 degrees. Click the header to fold the panel back into the row using its Back timings. Press at either end of **Switch background**, drag across it and reverse while holding. The button stretches with the gesture and returns to its anchor and resting dimensions on release.
 
@@ -45,7 +103,7 @@ In **0.5.0**, try **Options → Menu finish → Smoked**, then reopen Options. C
 | `Button` | Set its ID, fixed position, label, action, shape and dimensions. `auto` chooses a circle for a single character, a capsule for a short caption and a rounded rectangle for a longer caption. Width `0` sizes the button from the label. |
 | `Background` | Set its ID, fixed position, dimensions, corner radius and optional caption. Separate caption lines with `|`, for example `Workspace|Photo|Balanced`. The panel takes no pointer input. |
 
-Each block exposes reflection, distortion, edge, highlight, light angle, tint, quality and four material inputs. Interactive components also expose pull and connection settings. Give each instance its own ID from 1 through 8. Edit the three filled-in calls under the main green flag, or duplicate a call and assign another ID. Submenus share their owner's material and do not take another public ID.
+Each of these three blocks exposes reflection, distortion, edge, highlight, light angle, tint, quality and four material inputs. Interactive components also expose pull and connection settings. Give each instance its own ID from 1 through 8. Edit the three filled-in calls under the main green flag, or duplicate a call and assign another ID. Submenus share their owner's material and do not take another public ID.
 
 | Material input on `Glass`, `Menu`, `Button` and `Background` | What it changes |
 | --- | --- |
@@ -193,6 +251,7 @@ Anchored **Button** and **Menu** controls measure each pull from the point where
 
 - The current background is a static 480×360 RGB image paired with a matching costume: the source photo or the calibration grid. The renderer does not capture arbitrary live sprites, pen drawings or video behind it. Replacing only a costume or stage backdrop does not update the refraction data; a new background needs matching RGB data as well.
 - The included photo and grid each have four prefiltered sizes. The native blur block interpolates within and between them at the refracted position, including fractional radii. If you edit the source RGB list, run **LG rebuild blur (1)** for the photo or **(2)** for the grid once after editing, not inside the forever loop. It keeps the old lookup available until the replacement is ready.
+- The photo uses 4×4 tiles and exact per-pixel differences. `Original RGB` is normally empty. Run **LG expand photo for editing** to populate the full list. Run **LG rebuild blur (1)** after editing to refresh the blur and repack the data before saving. The expanded list temporarily adds about 1.37 MB. Large replacements can exceed the Scratch upload limit, so check the saved JSON size.
 - The grid's 360 scanlines contain 102 different rows. Studio and the reusable sprite store each unique row once and recover all 172,800 original pixels exactly. To edit the conventional full `Grid RGB` list, run **LG expand grid for editing**. When done, **LG rebuild blur (2)** refreshes the blur and packs the edited rows for saving.
 - Pen is one shared canvas. The renderer replaces affected horizontal strips; other Pen drawings in those strips can be overwritten. Paint overlays after the glass updates or use an ordinary foreground sprite. When replacing a sampled background, regenerate its strip costumes as well as its RGB list.
 - Rendered shapes are clipped by the 480×360 stage. The demo drag area is x −220…220 and y −150…125; large shapes can still extend offscreen. Programmatic target positions use the supplied x/y values.
@@ -259,6 +318,8 @@ To sync a completed update, review the changes and run `sh tools/sync_github.sh 
 Before every sync, the helper verifies that the destination is the public Liquid Glass repository. For a new release, finish the numbered local snapshot, validation, and both update logs before syncing. Pushing the new `VERSION` starts **Publish Scratch release**, which verifies the Studio and component against the snapshot manifest and attaches them to the matching GitHub release. A later editor save stays in Git alongside the original release download.
 
 **Verification status**
+
+For **0.8.0**, Studio’s `project.json` is **4,718,969 bytes** and the component’s `sprite.json` is **4,867,725 bytes**. The native save checks cover both demos, including a slider held during a drag. Use `node tools/test_system_controls.cjs LiquidGlass_Studio.sb3 controls.json LiquidGlass_Component.sprite3` to exercise the live controls. Append `--interpreted` to disable the compiler. The signed-width and spring tests run with `node tools/test_safe_geometry.cjs LiquidGlass_Studio.sb3 geometry.json`.
 
 For **0.7.4**, Studio's `project.json` is **4,842,816 bytes**, and the component's `sprite.json` is **4,982,363 bytes**. Saving in the native runtime with a submenu open produces a **4,842,375-byte** project JSON. The Studio retains the submenu timing values from the last editor save.
 
