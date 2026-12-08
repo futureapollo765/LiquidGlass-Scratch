@@ -1,0 +1,381 @@
+{
+  "sha256": "f22ac3d333398dc3533184359602717bee59855847420471c4f235bd191a492d",
+  "checks": [
+    "Green flag shows the three circular controls at lower left",
+    "About expands to a single version row and dismisses without opening Settings",
+    "More expands in place, moves both neighbors and returns to the same circle",
+    "More opens the three-shape demo and Back returns to the dock",
+    "Settings uses a blurred sidebar, flat rows and a modal quality picker",
+    "The inline value owns the full picker and the new selection returns with it",
+    "Switch, signed slider reversal and page-local Reset update the renderer",
+    "Motion controls support immediate mode and restore spring timing",
+    "Menu finish updates its material and can be reset independently",
+    "Demo preferences, mutually exclusive effects and the second demo entry work",
+    "Reopening More → Background keeps Grid until Photo is selected",
+    "Settings Back preserves the displayed configuration",
+    "Keyboard routes leave no popup or held pointer on the home screen",
+    "Shortcuts, hidden rows and interrupted transitions preserve settings"
+  ],
+  "pages": [
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    },
+    {
+      "name": "Glass",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Lighting",
+      "rows": [
+        "slide",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Menus",
+      "rows": [
+        "pick",
+        "slide",
+        "slide",
+        "slide",
+        "pick"
+      ]
+    },
+    {
+      "name": "Demo",
+      "rows": [
+        "pick",
+        "toggle",
+        "toggle",
+        "toggle",
+        "action"
+      ]
+    },
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    }
+  ],
+  "home": [
+    {
+      "id": 5,
+      "x": -204,
+      "y": -38,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "id": 1,
+      "x": -204,
+      "y": -91,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "id": 7,
+      "x": -204,
+      "y": -144,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    }
+  ],
+  "morphs": [
+    {
+      "name": "About",
+      "slot": 5,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.14091789357793083,
+        "x": -194.98125481101243,
+        "y": -38,
+        "w": 58.03749037797513,
+        "h": 40.84550736146758
+      },
+      "middle": {
+        "p": 0.41209380448524524,
+        "x": -177.6259965129443,
+        "y": -38,
+        "w": 92.74800697411138,
+        "h": 42.472562826911485
+      },
+      "last": {
+        "p": 1,
+        "x": -140,
+        "y": -38,
+        "w": 168,
+        "h": 46
+      }
+    },
+    {
+      "name": "About",
+      "slot": 5,
+      "opening": false,
+      "frames": 6,
+      "first": {
+        "p": 0.8590821064220695,
+        "x": -149.01874518898757,
+        "y": -38,
+        "w": 149.96250962202487,
+        "h": 45.15449263853242
+      },
+      "middle": {
+        "p": 0.5879061955147549,
+        "x": -166.3740034870557,
+        "y": -38,
+        "w": 115.25199302588862,
+        "h": 43.527437173088515
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -38,
+        "w": 39.999999999999986,
+        "h": 39.999999999999986
+      }
+    },
+    {
+      "name": "More",
+      "slot": 7,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.14091789357793172,
+        "x": -194.98125481101238,
+        "y": -141.46347791559722,
+        "w": 58.037490377975246,
+        "h": 45.63671574311728
+      },
+      "middle": {
+        "p": 0.41209380448524524,
+        "x": -177.6259965129443,
+        "y": -136.58231151926557,
+        "w": 92.74800697411138,
+        "h": 56.483752179409805
+      },
+      "last": {
+        "p": 1,
+        "x": -140,
+        "y": -126,
+        "w": 168,
+        "h": 80
+      }
+    },
+    {
+      "name": "More",
+      "slot": 7,
+      "opening": false,
+      "frames": 6,
+      "first": {
+        "p": 0.8590821064220658,
+        "x": -149.0187451889878,
+        "y": -128.5365220844028,
+        "w": 149.9625096220244,
+        "h": 74.36328425688265
+      },
+      "middle": {
+        "p": 0.5879061955147531,
+        "x": -166.3740034870558,
+        "y": -133.41768848073445,
+        "w": 115.2519930258884,
+        "h": 63.51624782059014
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -144,
+        "w": 39.999999999999986,
+        "h": 39.999999999999986
+      }
+    },
+    {
+      "name": "Settings",
+      "slot": 1,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.1409178935779294,
+        "x": -197.37685900183732,
+        "y": -78.17647168440843,
+        "w": 54.37362514494879,
+        "h": 76.63865233026162
+      },
+      "middle": {
+        "p": 0.4120938044852437,
+        "x": -184.63159118919356,
+        "y": -53.49946379184282,
+        "w": 82.03356805749488,
+        "h": 147.14438916616336
+      },
+      "last": {
+        "p": 1,
+        "x": -157,
+        "y": 0,
+        "w": 142,
+        "h": 300
+      }
+    },
+    {
+      "name": "Settings",
+      "slot": 1,
+      "opening": false,
+      "frames": 6,
+      "first": {
+        "p": 0.8590821064220905,
+        "x": -163.62314099816174,
+        "y": -12.823528315589769,
+        "w": 127.6263748550532,
+        "h": 263.3613476697435
+      },
+      "middle": {
+        "p": 0.5879061955147835,
+        "x": -176.36840881080516,
+        "y": -37.5005362081547,
+        "w": 99.96643194250794,
+        "h": 192.85561083384368
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -91,
+        "w": 40.00000000000002,
+        "h": 40.00000000000002
+      }
+    }
+  ],
+  "about": "Version 0.9.3",
+  "neighborLift": 34,
+  "handoff": {
+    "entering": [
+      {
+        "p": 0.14091789357794904,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 121.59795581255892,
+        "y": -108.26309059816715
+      },
+      {
+        "p": 0.4120938044852571,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 112.25513215406944,
+        "y": -91.45018412191406
+      },
+      {
+        "p": 0.6714371142374658,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 103.3199771031766,
+        "y": -75.37089891727712
+      },
+      {
+        "p": 0.8618801603365017,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 96.75864283592651,
+        "y": -63.563430059136884
+      },
+      {
+        "p": 0.9763097215425955,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 92.81620116369297,
+        "y": -56.46879726435907
+      },
+      {
+        "p": 1.030453550981701,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.95078380802745,
+        "y": -53.111879839134545
+      },
+      {
+        "p": 1.04,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.62188,
+        "y": -52.51999999999999
+      },
+      {
+        "p": 1.04,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.62188,
+        "y": -52.51999999999999
+      }
+    ],
+    "leaving": [
+      {
+        "p": 0.8590821064220706,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 99.03701685160107,
+        "y": -34.528117783481214
+      },
+      {
+        "p": 0.5879061955147563,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 112.57872831457962,
+        "y": -60.56100523058339
+      },
+      {
+        "p": 0.32856288576254167,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 125.52955517367596,
+        "y": -85.457962966796
+      },
+      {
+        "p": 0.1381198396635014,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 135.03970956672373,
+        "y": -103.74049539230387
+      },
+      {
+        "p": 0.023690278457404474,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 140.7539785646726,
+        "y": -114.72573326808917
+      }
+    ]
+  },
+  "passed": true
+}

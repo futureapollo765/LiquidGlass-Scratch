@@ -60,3 +60,6 @@ Expand About, Settings and More from the original circles and fold each menu bac
 
 0.9.2 - 120826
 Align nested corners in menus, settings, tabs and segmented controls. Includes the new home menus, settings pages, shared springs and lens-only text distortion.
+
+0.9.3 - 120826
+Unify button and Settings springs. Expand from the current value and arrows, carry the chosen word back and refract the Settings panel beneath the menu.

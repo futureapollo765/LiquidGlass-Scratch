@@ -45,6 +45,7 @@ async function run() {
     }
     // Inspect the actual lens every frame. A duplicate floating panel, a
     // missing frame, or a button that teleports to its final size must fail.
+    const curves={};
     function morph(id,opening) {
         const {name,y,expanded}=controls[id];
         const channel=id===1?'phase':'amount';
@@ -64,6 +65,10 @@ async function run() {
             }
             samples.push({p,x:cx,y:cy,w,h});
             if(opening ? p===1 : p===0)break;
+        }
+        if(opening) {
+            curves[id]=samples.map(s=>Math.min(1.04,s.p));
+            if(id!==5) curves[id].slice(0,8).forEach((p,i)=>near(p,curves[5][i],.00001));
         }
         const middle=samples.find(s=>s.p>.25 && s.p<.75);
         assert.ok(middle && middle.w>40 && middle.w<expanded[2] &&
@@ -234,6 +239,43 @@ async function run() {
             assert.equal(setting(5),4);
             picker(3);choose(3);closed();
             assert.equal(app('tint'),app('colors')[2]);
+        });
+        check('The inline value owns the full picker and the new selection returns with it',()=>{
+            reset();
+            const sample=()=>{
+                const p=Number(app('size')), origin=Number(app('origin x')), y=Number(app('origin y'));
+                const selected=Number(app('selected')), count=Number(app('count'));
+                const rowY=Number(app('target y'))+34*((count+1)/2-selected);
+                const left=origin-.49*Number(app('measured')), width=origin+72-left;
+                const mix=(a,b)=>a+(b-a)*p;
+                near(app('text left'),left);near(app('source w'),width);
+                near(app('pop w'),mix(width,154));near(app('pop h'),mix(30,12+count*34));
+                near(app('carry x'),mix(left,origin-64));near(app('carry y'),mix(y,rowY));
+                near(Number(app('pop x'))+app('pop w')/2,mix(origin+62,origin+60));
+                assert.equal(app('word'),app('options').split('|')[selected-1]);
+                assert.ok(width>75 && app('carry x')>app('pop x')-app('pop w')/2);
+                assert.ok(Math.abs(app('carry y')-app('pop y'))+7<app('pop h')/2);
+                return {p,word:app('word'),width,x:app('carry x'),y:app('carry y')};
+            };
+            click(156,-117);
+            const entering=[],leaving=[];
+            for(let i=0;i<8;i++) {
+                step();entering.push(sample()); near(app('size'),curves[5][i],.00001);
+            }
+            open(5);
+            assert.equal(sample().word,'Balanced');
+            choose(1); sample();  // the layout and ink must agree even on mouse-up
+            for(let i=0;i<10;i++) {
+                step();if(+app('popup')===0)break;
+                leaving.push(sample());assert.equal(app('word'),'Fine');
+            }
+            closed();
+            assert.ok(entering[0].width>leaving[0].width+10);
+            assert.ok(leaving.length>=3 && leaving.at(-1).y< -110);
+            report.handoff={entering,leaving};
+            picker(4);choose(2);closed();picker(5);sample();click(0,150);closed();
+            reset();picker(5);choose(4);closed();
+            picker(3);choose(3);closed();
         });
         check('Switch, signed slider reversal and page-local Reset update the renderer',()=>{
             page(2);toggle(6);assert.equal(Number(app('power')),0);

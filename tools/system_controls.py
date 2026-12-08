@@ -4,12 +4,13 @@ from .ui_components import (UIProgram, AND, NOT, OR, abs_, add, div, eq, gt, joi
                             letter, lt, maximum, minimum, mul, repeat, rnd, signature, sub)
 from .menu_layers import insert_before, procs
 from .menu_timing import SOLVE
+from .shared_motion import RESPONSE, TRACK, install as install_motion
 
 NAV, TABS, SIDE, SEG = 'Navigation Bar', 'Tab Bar', 'Sidebar', 'Segmented Control'
 SLIDE, SWITCH, METER = 'Slider', 'Toggle', 'Progress View'
 CHOICES = (TABS, SIDE, SEG)
 MATERIAL = ('distortion', 'tint color', 'transparency', 'brightness', 'blur', 'quality', 'bounce', 'response')
-FINISH = (1, '#324965', 56, 1, 6, 2, .23, .34)
+FINISH = (1, '#324965', 56, 1, 6, 2, .23, RESPONSE)
 RECT = ('id', 'x', 'y', 'width', 'height')
 FIELDS = {
     NAV: ('title', 'leading', 'trailing'),
@@ -125,6 +126,8 @@ def register(n):
             n.replace('x',i,n.item('tx',i)),n.replace('y',i,n.item('ty',i)),
             n.replace('vx',i,0),n.replace('vy',i,0),
             n.set('UI family',k),iff(eq(k,SIDE),[n.set('UI family',TABS)]),
+            *([] if n.exporting else [iff(eq(v('App flat'),1),[
+                n.set('UI family',join(v('UI family'),v('App section')))])]),
             put('fresh',0),
             iff(NOT(eq(get('identity'),v('UI family'))),[
                 put('fresh',1),put('identity',v('UI family')),put('momentum',0),
@@ -145,7 +148,8 @@ def tracking(n):
             n.set('UI control id',1),n.set('UI control paint',''),
             repeat(8,[iff(NOT(eq(get('control'),'')),[
                 n.call(INPUT,i),
-                *[n.set('UI control paint',join(v('UI control paint'),join('/',get(f)))) for f in fields]]),
+                *[n.set('UI control paint',join(v('UI control paint'),join('/',get(f)))) for f in fields]],
+                [n.replace('UI identity',i,'')]),
                 n.change('UI control id',1)])]
 
 
@@ -226,11 +230,6 @@ def track(n):
             n.call(MOTION,i)]
 
 
-# At the default .34 s response, use Button's surface, grip and return
-# periods. The pointer position of a slider settles in half a grip period.
-SURFACE_TIME, GRIP_TIME, RETURN_TIME = (.27 / FINISH[-1], .18 / FINISH[-1], .36 / FINISH[-1])
-
-
 def animate(n):
     # Every visible channel carries its own velocity into the same solution
     # as Menu and Button. A tap's timer only selects the lift target.
@@ -252,18 +251,17 @@ def animate(n):
         iff(OR(down,gt(get('lift time'),0)),[n.set('UI pressure',1)]),
         iff(gt(get('lift time'),0),[put('lift time',sub(get('lift time'),dt))]),
         iff(NOT(gt(response,0)),[put('lift time',0),iff(NOT(down),[n.set('UI pressure',0)])]),
-        *spring('lift','lift speed',v('UI pressure'),mul(SURFACE_TIME,response)),
+        *spring('lift','lift speed',v('UI pressure'),response),
         iff(switch,[
             # The track changes state at the detent, even during overtravel.
-            *spring('dye','dye speed',get('preview'),mul(1.25,response)),
-            n.set('UI duration',mul(RETURN_TIME,response)),
+            *spring('dye','dye speed',get('preview'),response),
             iff(down,[n.change('UI destination',v('UI flex'))])]),
-        iff(AND(down,eq(v('UI moved'),1)),[n.set('UI duration',mul(GRIP_TIME,response))]),
+        iff(AND(down,eq(v('UI moved'),1)),[n.set('UI duration',mul(TRACK,response))]),
         # Keep the same stiffness on the slider's final approach. Switching
         # to a slower spring at lift-off can fling it beyond the release point.
         iff(slider,[
             iff(down,[put('scrubbing',1)]),
-            iff(eq(get('scrubbing'),1),[n.set('UI duration',mul(GRIP_TIME/2,response))])]),
+            iff(eq(get('scrubbing'),1),[n.set('UI duration',mul(TRACK/2,response))])]),
         n.set('UI last center',pos),
         *spring('indicator','momentum',target,duration),
         iff(AND(NOT(down),AND(eq(pos,target),eq(get('momentum'),0))),[put('scrubbing',0)]),
@@ -290,9 +288,9 @@ def lens_pull(n):
             *n.clip('UI lens drive',mul(-.10,base),mul(.10,base)),
             # A resumed frame can jump all the way to rest. Its displacement
             # took place before the pause and must not start another stretch.
-            iff(OR(NOT(gt(get('response'),0)),gt(dt,mul(RETURN_TIME,get('response')))),
+            iff(OR(NOT(gt(get('response'),0)),gt(dt,get('response'))),
                 [n.set('UI lens drive',0)]),
-            n.call(SOLVE,pull,get('pull speed'),drive,mul(GRIP_TIME,get('response')),get('bounce'),dt),
+            n.call(SOLVE,pull,get('pull speed'),drive,mul(TRACK,get('response')),get('bounce'),dt),
             put('lens pull',v('UI spring p')),put('pull speed',v('UI spring v')),
             n.set('UI strain',div(abs_(pull),maximum(4,div(base,2)))),
             *n.clip('UI strain',0,.135),
@@ -327,6 +325,7 @@ def install(n,studio):
     install_demo(n,studio)
     from .presentation import install_presentation
     install_presentation(n,studio)
+    install_motion(n,studio)
 
 
 def apply_system_controls(target,studio):

@@ -1,0 +1,225 @@
+{
+  "compiler": true,
+  "suite": "full",
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "f22ac3d333398dc3533184359602717bee59855847420471c4f235bd191a492d",
+      "checks": [
+        "Home and back respond this frame, including with Animations off",
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Lens stretch follows signed speed and settles during the same drag",
+        "Quick switch tap lifts fully, color matches travel and dragging has bounded overrun",
+        "Tab and segment lift, scrub between cells, then settle without duplicate actions",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press",
+        "Button anchor, size and radius use one response and forget an absent slot",
+        "Custom stepped range, release-only reporting, disabled switch and blank-label capsule"
+      ],
+      "velocity": {
+        "slow": {
+          "width": 57.77852738205065,
+          "height": 37.48797517246666,
+          "pull": 0.38926369102532615
+        },
+        "fast": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": 3.996984515164679
+        },
+        "turn": {
+          "width": 60.32043037456563,
+          "height": 35.90823186356613,
+          "pull": 1.660215187282819
+        },
+        "reverse": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": -4.874523894724746
+        }
+      },
+      "tap": {
+        "position": 0.6427194707821742,
+        "dye": 0.6427194707821742,
+        "lift": 0.8238632483274232,
+        "peak": 1.020089942920978,
+        "overrun": 8.52584070993349
+      },
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "e598cd4a9ff188872879a5087516d40ebcab78bc6b800eb7c05ca8d8f0de2dd2",
+      "checks": [
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Lens stretch follows signed speed and settles during the same drag",
+        "Quick switch tap lifts fully, color matches travel and dragging has bounded overrun",
+        "Tab and segment lift, scrub between cells, then settle without duplicate actions",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press",
+        "Button anchor, size and radius use one response and forget an absent slot"
+      ],
+      "velocity": {
+        "slow": {
+          "width": 57.77852738205065,
+          "height": 37.48797517246666,
+          "pull": 0.3892636910253236
+        },
+        "fast": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": 3.996984515164654
+        },
+        "turn": {
+          "width": 60.32043037456556,
+          "height": 35.90823186356618,
+          "pull": 1.66021518728278
+        },
+        "reverse": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": -4.874523894724709
+        }
+      },
+      "tap": {
+        "position": 0.642719470782181,
+        "dye": 0.642719470782181,
+        "lift": 0.8238632483274275,
+        "peak": 1.0200899429209769,
+        "overrun": 8.525840709933476
+      },
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

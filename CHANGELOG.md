@@ -2,6 +2,12 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.9.3 — shared springs and settings glass
+
+- Use the same spring response for button feedback, Settings, page changes and pickers. Start hover and press feedback on the input frame and clear stale movement when a control slot changes pages.
+- Open a picker from the measured value and both chevrons. Carry the word into the checked row and return the newly chosen value to the same place without a missing or duplicate frame.
+- Refract the dark Settings pane, rows, adjacent controls and built-in choice labels under the picker. Keep the home menus and sidebar on the selected wallpaper.
+
 ## 0.9.2 — concentric corners
 
 - Derive the highlighted row and outer menu arcs from the same moving row height. Match the corners of the Settings sidebar, badges, flat rows, Reset and detail pane.

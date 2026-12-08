@@ -42,15 +42,15 @@ function verifyThrow(s,id,track){
     let time=0;
     for(const p of frames.slice(0,12)){
         time+=p.dt;
-        const [center,velocity]=spring(release.contact,release.velocity,.36,release.bounce,time);
-        const [reach,stretchVelocity]=spring(release.reach,release.stretchVelocity,.36,release.bounce,time);
+        const [center,velocity]=spring(release.contact,release.velocity,.34,release.bounce,time);
+        const [reach,stretchVelocity]=spring(release.reach,release.stretchVelocity,.34,release.bounce,time);
         near(p.contact,center,.002);near(p.velocity,velocity,.015);
         near(p.reach,reach,.002);near(p.stretchVelocity,stretchVelocity,.015);
         near(p.x,center,.02);
         // The public shape's actual width contains both the pose lift and signed extension.
         near(p.w,Number(s.get('UI resting width')[id-1])*(1+p.lift)+1.35*p.reach,.08);
     }
-    assert.ok(frames.some(f=>f.x<-.3&&f.sx<.995),'Expected visible spring overshoot in the center and contour');
+    assert.ok(frames.some(f=>f.x<-.3&&f.w*(1/f.sx-1)>.5),'Expected visible spring overshoot in the center and contour');
     assert.ok(frames.some(f=>f.x>0&&f.velocity<0),'Expected the center to turn back toward its anchor');
     const observed=frames.map(f=>f.x);
     return {heldX:held.x,releaseX:release.x,releaseVelocity:release.velocity,minX:Math.min(...observed),

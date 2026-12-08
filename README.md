@@ -2,7 +2,7 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## Studio 0.9.2
+## Studio 0.9.3
 
 Click the green flag. The three circles at the lower left expand in place into **About**, **Settings** and **More**, from top to bottom.
 
@@ -11,9 +11,9 @@ Click the green flag. The three circles at the lower left expand in place into *
 - **More → Background** selects Photo or Grid. **More → Demo view** opens three draggable shapes. Join them, pull them apart or change the first shape with **1**, **2** and **3**. Use the top-left arrow to return.
 - **H** returns to the launcher with the presentation settings preserved. **R** restores defaults in the current mode. **N** opens the separate controls gallery, **C** opens the original menu demo and **G** switches to the raw renderer. The gallery and classic examples have their own settings.
 
-![Settings on the photo background](versions/0.9.2/validation/settings.png)
+![Settings on the photo background](versions/0.9.3/validation/settings.png)
 
-[Watch the three home menus open and close in TurboWarp](versions/0.9.2/validation/menus.mp4) · [Quality picker](versions/0.9.2/validation/quality.png) · [Controls gallery](versions/0.9.2/validation/gallery.png)
+[Watch a settings value expand and return](versions/0.9.3/validation/picker.mp4) · [Home menus in TurboWarp](versions/0.9.3/validation/menus.mp4) · [Quality picker](versions/0.9.3/validation/quality.png) · [Controls gallery](versions/0.9.3/validation/gallery.png)
 
 ### Editing the presentation
 
@@ -29,7 +29,11 @@ On the Liquid Glass sprite, follow **when green flag clicked → App layout → 
 
 About, Settings and More keep slots 5, 1 and 7 from their circular state through expansion and back. The two higher circles rise together while More is open. The Settings detail pane slides independently. Inside Settings, the sidebar uses a 20-unit corner with a 9-unit inset and an 11-unit row corner. Nested badges use a further 6-unit inset and a 5-unit corner. The detail pane and its rows use 20 and 10 with a 10-unit inset. An open choice list has a 23-unit corner, an 8.5-unit inset and a 14.5-unit highlight radius at rest. The list recomputes these radii as it expands.
 
-**Rectangle** paints an opaque rounded panel from its center, dimensions, radius and color. **Picker** expands a list of choices separated by `|` from a row. Its selected index is one-based. **App show choices**, **App actions** and **App paint choices** manage the open picker. Settings choices use slot 8. The settings use flat rectangles under the controls, so a lifted lens refracts its own track over the row color. Popovers use the selected photo or grid as their sampled source.
+**Rectangle** paints an opaque rounded panel from its center, dimensions, radius and color. **Picker** expands a list of choices separated by `|` from a row. Its selected index is one-based. **App show choices**, **App actions** and **App paint choices** manage the open picker. Settings choices use slot 8. The settings use flat rectangles under the controls, so a lifted lens refracts its own track over the row color. The picker measures the current value with the same glyph widths used to draw it. The opening capsule spans the word and both chevrons. One copy of the label moves into the checked row, and the chosen word travels back when the list closes.
+
+**Settings sample glass** uses the renderer’s displaced sample coordinates to reconstruct the dark panel, rounded rows, adjacent controls and built-in value text beneath the picker. Scratch Pen cannot read an arbitrary finished frame. The built-in masks cover the supplied choices and Reset. Rebuild the masks when adding new choice names if you want those names to show through nearby glass. Home menus and the sidebar still sample Photo or Grid.
+
+Use **Settings → Motion** to tune the shared response (0.34 seconds) and bounce (0.30). The same spring drives button lift and return, settings entry, page changes, pickers and controls. Turning Animations off removes the settling motion. Tracking a held pointer uses a shorter response to keep up with the drag. The standalone Menu block keeps its independent travel and growth inputs.
 
 The **Studio** includes the presentation and shape demo. The **Component** keeps its original example on startup and includes Rectangle and the updated control blocks. Import it to use the controls separately.
 
@@ -50,7 +54,7 @@ Drag **Brightness** slowly, sweep it quickly, reverse direction, then hold still
 
 Tap a switch quickly to see the capsule lift, travel and settle while the track changes color. Pull beyond either end to feel resistance. Hold a tab or segment and slide across the labels to preview a selection. Only the portions of letters under the lens magnify. A letter crossing the rim uses the pixel mask and can look softer at high zoom. Release to commit.
 
-The controls use the same spring solver as Menu and Button for travel, lift, stretch and switch color. Drag speed drives the reciprocal axis scaling from the 0.7.4 renderer. The pull is limited to 13.5% for sliders and selections and 8.5% for switches. A still press leaves the glass raised without sustained stretch. The original Button and Menu gestures are unchanged.
+The controls use the same spring solver as Menu and Button for travel, lift, stretch and switch color. Drag speed drives the reciprocal axis scaling from the 0.7.4 renderer. The pull is limited to 13.5% for sliders and selections and 8.5% for switches. A still press leaves the glass raised without sustained stretch. Button and Menu keep the original drag direction and use the common release timing.
 
 [Fast slider sweep](versions/0.8.1/validation/sweep.png) · [Switch tap](versions/0.8.1/validation/tap.png) · [Between segments](versions/0.8.1/validation/between.png) · [Held tab](versions/0.8.1/validation/held-tab.png)
 
@@ -360,10 +364,11 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
-For **0.9.2**, Studio’s `project.json` is **4,801,499 bytes** and the component’s `sprite.json` is **4,573,033 bytes**. The [validation folder](versions/0.9.2/validation/) includes the measured menu positions and test results. Run the following from the project root with TurboWarp Desktop available.
+For **0.9.3**, Studio’s `project.json` is **4,934,168 bytes** and the component’s `sprite.json` is **4,587,853 bytes**. The [validation folder](versions/0.9.3/validation/) includes the measured menu positions and test results. Run the following from the project root with TurboWarp Desktop available.
 
 ```sh
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.2
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.3
+node tools/test_settings_optics.cjs LiquidGlass_Studio.sb3 settings_optics.json
 node tools/test_lens_ink.cjs LiquidGlass_Studio.sb3 lens.json
 node tools/test_grid_pixels.cjs LiquidGlass_Studio.sb3 grid.json
 ```

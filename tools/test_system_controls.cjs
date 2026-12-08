@@ -200,6 +200,38 @@ async function exercise(imported) {
     }
     const classic = () => assert.deepEqual(get('UI kind').slice(0, 3), ['Background', 'Button', 'Menu']);
     try {
+        if (compiler && !imported) check('Home and back respond this frame, including with Animations off', () => {
+            vm.greenFlag();
+            frame(4);
+            for (let i=1;i<=4;i++) {
+                point(-204,-38,false);
+                checkSpring('Home hover',slot('UI surface lift',5),
+                    springPosition(0,0,.05,num('App time'),num('App spring'),i/30));
+            }
+            function tap(x,y) { point(x,y,true); point(x,y,false); }
+            tap(-204,-91); frame(25);
+            tap(-157,-48); frame(27);
+            assert.equal(num('App section'),4);
+            tap(slot('UI rail x',2),slot('y',2)); frame(3);
+            assert.equal(num('App time'),0);
+            tap(-157,-87); frame(4);
+            tap(160,-124); frame(4);
+            assert.equal(num('App screen'),2);
+            for (const [id,x,y] of [[4,-205,146],[5,-204,-38]]) {
+                if (id===5) key('h');
+                point(x,y,false);
+                assert.equal(slot('UI surface lift',id),.05);
+                point(x,y,true);
+                assert.equal(slot('UI surface lift',id),.16);
+                point(x+50,y,true);
+                assert.ok(slot('x',id)>x+10);
+                point(x+50,y,false);
+                assert.equal(slot('x',id),x);
+                for (const lane of ['surface lift','surface velocity','contact velocity x','grip reach x']) {
+                    assert.equal(slot('UI '+lane,id),0);
+                }
+            }
+        });
         check('The classic shortcut after the green flag leads to the N system demo', () => {
             mouse(220, -174, false);
             H.startClassic(vm,frame);
@@ -277,18 +309,18 @@ async function exercise(imported) {
             assert.deepEqual([num('UI knob span'),num('UI knob size')],[37,24]);
             run.velocity = {slow,fast,turn,reverse};
         });
-        check('Quick switch tap lifts fully, color trails travel and dragging has bounded overrun', () => {
+        check('Quick switch tap lifts fully, color matches travel and dragging has bounded overrun', () => {
             point(112,2,true);
             point(112,2,false);
             frame(2);
             const tap = {position:slot('UI indicator',4), dye:slot('UI dye',4), lift:slot('UI lift',4)};
             const bounce = slot('UI bounce',4);
-            checkSpring('Switch lift',tap.lift,springPosition(0,0,1,.27,bounce,4/30));
-            checkSpring('Switch travel',tap.position,springPosition(0,0,1,.36,bounce,3/30));
-            checkSpring('Switch dye',tap.dye,springPosition(0,0,1,.34*1.25,bounce,3/30));
-            assert.ok(tap.dye > 0 && tap.dye < tap.position);
+            checkSpring('Switch lift',tap.lift,springPosition(0,0,1,.34,bounce,4/30));
+            checkSpring('Switch travel',tap.position,springPosition(0,0,1,.34,bounce,3/30));
+            checkSpring('Switch dye',tap.dye,springPosition(0,0,1,.34,bounce,3/30));
+            assert.ok(tap.dye > 0 && tap.dye === tap.position);
             assert.equal(value(4), 1);
-            frame(2);
+            frame(3);
             tap.peak = slot('UI lift',4);
             assert.ok(tap.peak > 1 && tap.peak < 1.05, 'Expected a small spring overshoot before settling');
             frame(16);
@@ -482,6 +514,8 @@ async function exercise(imported) {
             assert.equal(events(), 0);
         });
         // Direct invocations stop the flag loop, so run them last.
+        if (compiler) check('Button anchor, size and radius use one response and forget an absent slot',
+            () => exerciseButton(vm,s));
         if (!imported) check('Custom stepped range, release-only reporting, disabled switch and blank-label capsule',
             () => exerciseAPI(vm, s));
         assert.deepEqual(s.errors, []);
@@ -489,6 +523,43 @@ async function exercise(imported) {
     } finally {
         vm.stopAll();
     }
+}
+
+function exerciseButton(vm, s) {
+    const clock = vm.runtime.ioDevices.clock._projectTimer;
+    let ms = clock.nowObj.now();
+    clock.nowObj = {now: () => ms};
+    const target = vm.runtime.targets.find(t => t.getName() === spriteName);
+    const proto = Object.values(target.blocks._blocks).find(b =>
+        b.opcode === 'procedures_prototype' && b.mutation.proccode.startsWith('Button %s x '));
+    const call = (code, ...args) => H.invoke(vm, spriteName, code, args);
+    const initial = [0,0,100,44,14], end = [48,75,180,64,22];
+    const pose = () => ['x','y','w','h','r'].map(key => s.slot(key,1));
+    function sample(values) {
+        ms += 1000/30;
+        call('UI begin');
+        if (values) {
+            const [x,y,width,height,radius] = values;
+            const args = {id:1, x, y, width, height, radius, shape:'rectangle', label:'', pull:1, bounce:.30};
+            call(proto.mutation.proccode, ...JSON.parse(proto.mutation.argumentnames).map(name => args[name] ?? 0));
+        }
+        call('UI input');
+        call('LG advance');
+        call('UI settle');
+    }
+    call('LG initialize');
+    s.mouse(220,-158,false);
+    sample(initial);
+    assert.deepEqual(pose(),initial);
+    for (let frame=1; frame<=7; frame++) {
+        sample(end);
+        pose().forEach((p,j) => checkSpring('Button '+j,p,springPosition(initial[j],0,end[j],.34,.30,frame/30)));
+    }
+    assert.ok(pose()[2]>end[2], 'Button did not overshoot the target');
+    sample(null);
+    sample(initial);
+    assert.deepEqual(pose(),initial);
+    for (const dim of 'xywhr') assert.equal(s.slot('UI button velocity '+dim,1),0);
 }
 
 function exerciseAPI(vm, s) {
