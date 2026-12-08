@@ -2,6 +2,14 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.8.1 — motion during taps, scrubs and reversals
+
+- Adapt the 0.7.4 velocity filter and reciprocal axis scaling to moving glass. Fast drags stretch along the track. Reversing or stopping relaxes the lens before release.
+- Lift horizontal and vertical slider thumbs into clear glass, refract the fill and keep its rounded end close to the thumb.
+- Give quick switch taps a full lift. Ease the track color independently and allow a resisted pull past either endpoint without changing the committed value.
+- Glide tab and segment lenses between cells, magnify the anchored labels and settle on release. Keep existing custom block inputs and the original menu and button gestures.
+- Redraw the full area of raised controls so the edges clear on release. Compact generated local identifiers in the sprite to keep the editable files below 5 MB.
+
 ## 0.8.0 — system controls and safe drag geometry
 
 - Add Navigation Bar, Tab Bar, Sidebar, Segmented Control, Slider, Toggle and Progress View as seven native Scratch custom blocks. Press **N** to open the settings example in Studio or the imported sprite.

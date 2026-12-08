@@ -2,7 +2,7 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## System controls in 0.8.0
+## System controls in 0.8.1
 
 Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N** again to return to the original menu demo. Both demos also work after importing **LiquidGlass_Component.sprite3**.
 
@@ -12,6 +12,16 @@ Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N
 - **Glass** changes tint transparency, refraction and blur.
 - **Motion** adjusts bounce, enables or disables indicator motion, and sets the response speed.
 - Choose **Sidebar** or **Tabs** to change layouts. Each section remembers its own settings and detail page. **More** opens a vertical slider, a read-only progress view and a standalone capsule switch for the same setting. **Reset** restores that level to 50. **Back** returns to the section.
+
+### Try the moving glass
+
+Drag **Brightness** slowly, sweep it quickly, reverse direction, then hold still without releasing. The thumb lifts from white to glass, stretches along its track with speed, and recovers its held size as you stop. **More** demonstrates the same behavior vertically. The fill stays within three stage units of the moving thumb during a drag.
+
+Tap a switch quickly to see the capsule lift, travel and settle while the track changes color. Pull beyond either end to feel resistance. Hold a tab or segment and slide across the labels to preview a selection. Text grows in place as the lens passes over it. Release to commit.
+
+The controls use the velocity filter and reciprocal axis scaling from the 0.7.4 renderer. The pull is limited to 13.5% for sliders and selections and 8.5% for switches. A still press leaves the glass raised without sustained stretch. The original Button and Menu gestures are unchanged.
+
+[Fast slider sweep](versions/0.8.1/validation/sweep.png) · [Switch tap](versions/0.8.1/validation/tap.png) · [Between segments](versions/0.8.1/validation/between.png) · [Held tab](versions/0.8.1/validation/held-tab.png)
 
 ### Try the capsule switch
 
@@ -319,7 +329,7 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
-For **0.8.0**, Studio’s `project.json` is **4,718,969 bytes** and the component’s `sprite.json` is **4,867,725 bytes**. The native save checks cover both demos, including a slider held during a drag. Use `node tools/test_system_controls.cjs LiquidGlass_Studio.sb3 controls.json LiquidGlass_Component.sprite3` to exercise the live controls. Append `--interpreted` to disable the compiler. The signed-width and spring tests run with `node tools/test_safe_geometry.cjs LiquidGlass_Studio.sb3 geometry.json`.
+For **0.8.1**, Studio’s `project.json` is **4,852,655 bytes** and the component’s `sprite.json` is **4,956,972 bytes**. The native save checks cover both demos, including a slider held during a drag. Use `node tools/test_system_controls.cjs LiquidGlass_Studio.sb3 controls.json LiquidGlass_Component.sprite3` to exercise the live controls. Append `--interpreted` to disable the compiler. The signed-width and spring tests run with `node tools/test_safe_geometry.cjs LiquidGlass_Studio.sb3 geometry.json`.
 
 For **0.7.4**, Studio's `project.json` is **4,842,816 bytes**, and the component's `sprite.json` is **4,982,363 bytes**. Saving in the native runtime with a submenu open produces a **4,842,375-byte** project JSON. The Studio retains the submenu timing values from the last editor save.
 

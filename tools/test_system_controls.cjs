@@ -232,6 +232,74 @@ async function exercise(imported) {
             assert.equal(digest(file), run.sha256);
             return;
         }
+        check('Lens stretch follows signed speed and settles during the same drag', () => {
+            point(0, 58, false);
+            frame(9);
+            assert.equal(num('UI knob span'), 37, 'Hover lifted an idle thumb');
+            pressSlider(3, 0, 58);
+            const track = (x) => {
+                point(x, 58, true);
+                const width = num('UI knob span'), height = num('UI knob size');
+                assert.ok(Math.abs(width * height - 57 * 38) < .001, 'Reciprocal scale changed');
+                assert.ok(width >= 57 && width < 65 && height > 33);
+                return {width, height, pull: slot('UI lens pull', 3)};
+            };
+            let slow, fast, reverse;
+            for (let x=2; x<=12; x+=2) slow = track(x);
+            for (let x=30; x<=120; x+=18) fast = track(x);
+            assert.ok(fast.width > slow.width + 4 && slow.width > 57 && fast.pull > 0);
+            const turn = track(102);
+            assert.ok(turn.width < fast.width, 'Pull did not unwind on reversal');
+            for (let x=84; x>=0; x-=21) reverse = track(x);
+            assert.ok(reverse.pull < 0 && reverse.width > 61);
+            frame(17);
+            assert.deepEqual([num('UI knob span'), num('UI knob size')], [57,38]);
+            assert.equal(num('UI pressed id'), 3);
+            point(0,58,false);
+            frame(16);
+            assert.deepEqual([num('UI knob span'),num('UI knob size')],[37,24]);
+            run.velocity = {slow,fast,turn,reverse};
+        });
+        check('Quick switch tap lifts fully, color trails travel and dragging has bounded overrun', () => {
+            point(112,2,true);
+            point(112,2,false);
+            frame(2);
+            const tap = {position:slot('UI indicator',4), dye:slot('UI dye',4), lift:slot('UI lift',4)};
+            assert.ok(tap.lift > .95 && tap.position > .4 && tap.position < .7);
+            assert.ok(tap.dye > 0 && tap.dye < tap.position);
+            assert.equal(value(4), 1);
+            frame(18);
+            expectThumb(s,134,false);
+            point(134,2,true);
+            point(30,2,true);
+            frame(5);
+            const beyond = num('UI thumb x');
+            assert.ok(beyond > 101 && beyond < 108);
+            assert.equal(value(4),1);
+            assert.equal(slot('UI preview',4),0);
+            point(30,2,false);
+            frame(20);
+            assert.equal(value(4),0);
+            expectThumb(s,112,false);
+            run.tap = {...tap, overrun:112-beyond};
+        });
+        check('Tab and segment lift, scrub between cells, then settle without duplicate actions', () => {
+            for (const [id,x,y] of [[1,-111,-140],[5,-107,-56]]) {
+                const before=events();
+                point(x,y,true);
+                frame(4);
+                point(x+42,y,true);
+                frame(3);
+                assert.ok(slot('UI lift',id)>.95);
+                assert.ok(slot('UI indicator',id)>.14 && slot('UI indicator',id)<.24);
+                assert.equal(value(id),1);
+                point(x,y,false);
+                frame(20);
+                assert.equal(slot('UI lift',id),0);
+                assert.equal(slot('UI indicator',id),0);
+                assert.equal(events(),before);
+            }
+        });
         check('Slider follows a continuous scrub, reverses, clamps off-track and releases capture', () => {
             const before = events();
             pressSlider(3, 0, 58);

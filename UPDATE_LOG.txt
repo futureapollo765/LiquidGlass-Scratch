@@ -48,3 +48,6 @@ Fix button and menu stretch so it eases back to the original size at the press p
 
 0.8.0 - 120826
 Add navigation bars, tabs, sidebars, sliders, capsule toggles, segmented controls and progress views. Press N to try them. Fix rounded ends during drag reversals and spring overshoot.
+
+0.8.1 - 120826
+Refine slider, switch, tab and segment animations with speed-based stretch, spring release and refracted glass. Fix leftover edges after dragging past the ends.

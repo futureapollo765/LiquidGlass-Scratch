@@ -1,0 +1,1472 @@
+{
+  "sha256": "c1898640bb6fe6aab2a99a9eb5e982bab96085063270ce8101e343fe6b2b9bcd",
+  "observations": [
+    {
+      "step": {
+        "frames": 2
+      },
+      "Frames": 2,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 0,
+      "UI knob span": 0,
+      "UI thumb width": 0,
+      "UI thumb height": 0,
+      "UI value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333333
+    },
+    {
+      "step": {
+        "key": "n",
+        "frames": 3,
+        "save": "home"
+      },
+      "Frames": 3,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        50,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333334
+    },
+    {
+      "step": {
+        "point": [
+          0,
+          58,
+          true
+        ],
+        "frames": 4
+      },
+      "Frames": 7,
+      "UI pressed id": 3,
+      "UI lift": [
+        0,
+        0,
+        1.01834431193445,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 38,
+      "UI knob span": 57,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        50,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333326
+    },
+    {
+      "step": {
+        "to": [
+          92,
+          58,
+          true
+        ],
+        "frames": 5,
+        "save": "sweep"
+      },
+      "Frames": 12,
+      "UI pressed id": 3,
+      "UI lift": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0.133286673659539,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.8161090102796785,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 33.53079223749518,
+      "UI knob span": 64.59734039859373,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333326
+    },
+    {
+      "step": {
+        "point": [
+          92,
+          58,
+          false
+        ],
+        "frames": 11
+      },
+      "Frames": 23,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333344
+    },
+    {
+      "step": {
+        "point": [
+          112,
+          2,
+          true
+        ]
+      },
+      "Frames": 24,
+      "UI pressed id": 4,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0.3465425439034613,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 44.93085087806922,
+      "UI thumb height": 28.85159561464846,
+      "UI value": [
+        1,
+        0,
+        82,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333326
+    },
+    {
+      "step": {
+        "point": [
+          112,
+          2,
+          false
+        ],
+        "frames": 3,
+        "save": "tap"
+      },
+      "Frames": 27,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        1.01834431193445,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0.02452470774438649,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        0.5262450745489413,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0.44113852735781467,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 59.422433049174415,
+      "UI thumb height": 37.09036952721379,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333326
+    },
+    {
+      "step": {
+        "frames": 14
+      },
+      "Frames": 41,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        0.9988893480333106,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "point": [
+          -107,
+          -56,
+          true
+        ],
+        "frames": 5,
+        "save": "lifted"
+      },
+      "Frames": 46,
+      "UI pressed id": 5,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        1.0183711266022053,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "to": [
+          -45,
+          -56,
+          true
+        ],
+        "frames": 4,
+        "save": "between"
+      },
+      "Frames": 50,
+      "UI pressed id": 5,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0.05372994726749336,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        1,
+        0.2641684203756703,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333344
+    },
+    {
+      "step": {
+        "point": [
+          0,
+          -56,
+          false
+        ],
+        "frames": 15
+      },
+      "Frames": 65,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0,
+        0,
+        0.82,
+        1,
+        0.5,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "point": [
+          0,
+          -140,
+          true
+        ],
+        "frames": 3,
+        "save": "tabs"
+      },
+      "Frames": 68,
+      "UI pressed id": 1,
+      "UI lift": [
+        0.9622450199635796,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0.07860484448950351,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.3213597353910905,
+        0,
+        0.82,
+        1,
+        0.5,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "frames": 6,
+        "save": "held-tab"
+      },
+      "Frames": 74,
+      "UI pressed id": 1,
+      "UI lift": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0.014633233878634305,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5103258635100455,
+        0,
+        0.82,
+        1,
+        0.5,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        1,
+        0,
+        82,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "point": [
+          0,
+          -140,
+          false
+        ],
+        "frames": 15,
+        "save": "tab2"
+      },
+      "Frames": 89,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        0,
+        0.52,
+        1,
+        6.383115619666388e-06,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        0,
+        52,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "point": [
+          126,
+          140,
+          true
+        ]
+      },
+      "Frames": 90,
+      "UI pressed id": 2,
+      "UI lift": [
+        0,
+        0.34654254390346695,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        0,
+        0.52,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        0,
+        52,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "point": [
+          126,
+          140,
+          false
+        ],
+        "frames": 6,
+        "save": "more"
+      },
+      "Frames": 96,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        -0.006315452555012847,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        0.9959592994293509,
+        0.52,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        52,
+        52,
+        1
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "point": [
+          99,
+          0,
+          true
+        ],
+        "frames": 4
+      },
+      "Frames": 100,
+      "UI pressed id": 7,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.0183443119344495,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        1.0141283686072209,
+        0.52,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 38,
+      "UI knob span": 57,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        52,
+        52,
+        1
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "to": [
+          99,
+          -119,
+          true
+        ],
+        "frames": 4,
+        "save": "low"
+      },
+      "Frames": 104,
+      "UI pressed id": 7,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.9998816065407775,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.11114284816672124,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        0.9999872337687605,
+        0.52,
+        1,
+        0,
+        0.31070308577918787,
+        -0.0026923055204684473,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 34.19793643163141,
+      "UI knob span": 63.33176129633427,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "point": [
+          99,
+          -119,
+          false
+        ],
+        "frames": 15,
+        "save": "released"
+      },
+      "Frames": 119,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        1,
+        0.52,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "point": [
+          99,
+          -82,
+          true
+        ]
+      },
+      "Frames": 120,
+      "UI pressed id": 7,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.34654254390346695,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        1,
+        0.52,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 28.851595614648538,
+      "UI knob span": 43.930850878069336,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "UI motion dt": 0.03333333333333366
+    },
+    {
+      "step": {
+        "to": [
+          99,
+          120,
+          true
+        ],
+        "frames": 4,
+        "save": "high"
+      },
+      "Frames": 124,
+      "UI pressed id": 7,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.018371126602205,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.135,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        1,
+        0.52,
+        1,
+        0,
+        0.36275293288316346,
+        0.9993101703073962,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 33.480176211453745,
+      "UI knob span": 64.69500000000001,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        93,
+        100,
+        1
+      ],
+      "UI motion dt": 0.033333333333333215
+    },
+    {
+      "step": {
+        "point": [
+          99,
+          120,
+          false
+        ],
+        "frames": 15,
+        "save": "released2"
+      },
+      "Frames": 139,
+      "UI pressed id": 0,
+      "UI lift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI stretch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UI indicator": [
+        0.5,
+        1,
+        0.52,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "UI dye": [
+        0,
+        0,
+        0.5,
+        1,
+        0,
+        0.52,
+        0.52,
+        1
+      ],
+      "UI knob size": 24,
+      "UI knob span": 37,
+      "UI thumb width": 38,
+      "UI thumb height": 24,
+      "UI value": [
+        2,
+        2,
+        52,
+        1,
+        1,
+        100,
+        100,
+        1
+      ],
+      "UI motion dt": 0.03333333333333233
+    }
+  ],
+  "errors": [],
+  "frames": 0
+}

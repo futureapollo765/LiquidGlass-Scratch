@@ -34,7 +34,28 @@ async function run(compiler) {
             samples.push({x,y,strength,offset,u,w});
         }
     }
-    report.runs.push({compiler,samples});
+    const sliderSamples=[];
+    set('UI optical strength',1);
+    set('UI thumb width',57);
+    set('UI rail origin',-45);
+    set('UI track span',90);
+    set('UI filled',45);
+    for (const mode of [1,2]) {
+        set('UI lens mode',mode);
+        for (const [x,y] of [[0,0],[2,2],[2.5,2],[26,0],[-26,0],[-25,3.6],[0,-16],[0,16]]) {
+            set('UI chord y',y);
+            call('UI transmit glass from %s to %s',x-.5,x+.5);
+            const dx=x-Math.min(9.5,Math.max(-9.5,x)), radius=Math.hypot(dx,y);
+            const offset=Math.max(0,radius-9.5)**2/10;
+            const u=x-dx*offset/(radius||1), w=y-y*offset/(radius||1);
+            near(v('matTexX').value-240,mode===1?u:w);
+            near(179-v('matTexY').value,mode===1?w:u);
+            const blue=v('UI glass RGB').value===0x42B5FF;
+            assert.equal(blue,Math.hypot(Math.max(0,u),w)<3,'Projected slider fill lost its round end');
+            sliderSamples.push({mode,x,y,u,w,blue});
+        }
+    }
+    report.runs.push({compiler,samples,sliderSamples});
     vm.stopAll();
 }
 (async()=>{await run(true);await run(false);report.passed=true;})()

@@ -134,7 +134,9 @@ def shorten_new_storage_ids(target, original_ids, document):
     """Keep the new sprite import small without removing pixel or editing data.
 
     Native scalar/list reporters repeat their storage ID at every use. Give
-    only *new* private storage compact IDs; visible names and values stay intact.
+    new private storage compact IDs. The imported sprite can also compact
+    earlier generated local storage since it has no stage monitors. Visible
+    names and values stay intact.
     """
     targets=document.get('targets',[target])
     reserved={ident for t in targets for table in ('variables','lists','blocks','comments','broadcasts')
@@ -249,7 +251,7 @@ def add_ui(target, assets, document, studio):
         apply_system_controls(target,studio=studio)
     compact_ui(target,document,studio)
     shorten_new_block_ids(target,original_ids,compact_sprite=not studio)
-    shorten_new_storage_ids(target,original_storage,document)
+    shorten_new_storage_ids(target,original_storage if studio else set(),document)
 
 
 def build(source, output, json_output=None, overwrite=False):
