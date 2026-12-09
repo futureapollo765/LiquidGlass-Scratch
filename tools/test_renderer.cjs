@@ -222,6 +222,42 @@ async function run(compiler) {
       key('r');tick(2);near(get('Shape'),1);near(get('Quality'),2);near(get('Controls'),0);assert.ok(get('Frames')>=2);assert.ok(vm.runtime.threads.some(t=>t.isCompiled&&t.status!==4));
       result.timing.schedulerFramesVerified=beforeFrames+3;
     });
+    if(has('Effect position')) test('The E overlay animates track clicks, preserves a drag, and cleans up on close',()=>{
+      const tick=(frames=1)=>{for(let i=0;i<frames;i++){time+=1/30;vm.runtime._step();}};
+      const key=k=>{vm.postIOData('keyboard',{key:k,isDown:true});vm.postIOData('keyboard',{key:k,isDown:false});tick(2);};
+      const point=(x,y,isDown)=>{vm.postIOData('mouse',{x:x+240,y:180-y,canvasWidth:480,canvasHeight:360,isDown});tick();};
+      vm.greenFlag();tick(3);enterGlassDemo(tick);key('e');
+      near(at('Effect position'),.5);
+      point(195,99,true);
+      near(get('Reflection'),.84);
+      const first=at('Effect position');
+      assert.ok(first>.5 && first<.84);
+      point(195,99,false);
+      assert.ok(at('Effect position')>first && at('Effect position')<.84);
+      tick(20);near(at('Effect position'),.84,.002);
+      point(85,12,true);near(get('grab'),0);near(get('Effect owner'),4);
+      point(255,12,true);near(get('Highlight'),3);near(get('grab'),0);
+      point(20,12,true);near(get('Highlight'),0);point(20,12,false);tick(20);
+      near(at('Effect position',4),0,.002);
+      point(218,-104,true);point(218,-104,false);near(get('Quality'),4);tick(15);
+      near(at('Effect position',8),1,.003);
+      key('e');near(get('Controls'),0);point(85,10,true);near(get('grab'),2);point(85,10,false);
+      key('h');point(-204,-91,true);point(-204,-91,false);tick(23);near(get('App screen'),1);
+      const previousBrightness=at('App values');
+      key('e');point(197,99,true);point(197,99,false);
+      near(at('App values'),previousBrightness);
+      point(200,70,true);point(200,70,false);tick(18);
+      near(get('Distortion'),2.26);near(at('App values',7),2.26);near(get('UI pressed id'),0);
+      key('r');near(get('Controls'),0);
+      // The presentation's Three shapes scene uses the UI frame clock even
+      // though it shares the raw renderer's LG demo targets procedure.
+      point(-204,-144,true);point(-204,-144,false);tick(20);
+      point(-130,-143,true);point(-130,-143,false);tick(25);near(get('App screen'),2);
+      key('e');point(85,12,true);near(get('Effect owner'),4);near(get('Effect dt'),1/30,.001);
+      point(180,12,true);key('e');near(get('Controls'),0);near(get('Effect owner'),0);
+      point(85,10,true);near(get('grab'),0);
+      point(85,10,false);point(85,10,true);near(get('grab'),2);point(85,10,false);
+    });
     test('Real forever loop integrates mouse drag, preserves deformation, then settles on release',()=>{
       const tick=(n=1)=>{for(let i=0;i<n;i++){time+=1/30;vm.runtime._step();}};
       const mouse=(x,y,isDown)=>vm.postIOData('mouse',{x:x+240,y:180-y,canvasWidth:480,canvasHeight:360,isDown});

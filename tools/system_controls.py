@@ -257,10 +257,10 @@ def animate(n):
             *spring('dye','dye speed',get('preview'),response),
             iff(down,[n.change('UI destination',v('UI flex'))])]),
         iff(AND(down,eq(v('UI moved'),1)),[n.set('UI duration',mul(TRACK,response))]),
-        # Keep the same stiffness on the slider's final approach. Switching
-        # to a slower spring at lift-off can fling it beyond the release point.
+        # A track click slides with the full response. Shorten the period
+        # only after the pointer drags, then carry it through release.
         iff(slider,[
-            iff(down,[put('scrubbing',1)]),
+            iff(down,[put('scrubbing',v('UI moved'))]),
             iff(eq(get('scrubbing'),1),[n.set('UI duration',mul(TRACK/2,response))])]),
         n.set('UI last center',pos),
         *spring('indicator','momentum',target,duration),

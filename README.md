@@ -2,7 +2,7 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## Studio 0.9.3
+## Studio 0.9.4
 
 Click the green flag. The three circles at the lower left expand in place into **About**, **Settings** and **More**, from top to bottom.
 
@@ -13,7 +13,7 @@ Click the green flag. The three circles at the lower left expand in place into *
 
 ![Settings on the photo background](versions/0.9.3/validation/settings.png)
 
-[Watch a settings value expand and return](versions/0.9.3/validation/picker.mp4) · [Home menus in TurboWarp](versions/0.9.3/validation/menus.mp4) · [Quality picker](versions/0.9.3/validation/quality.png) · [Controls gallery](versions/0.9.3/validation/gallery.png)
+[Watch the three menus fold back into circles](versions/0.9.4/validation/landings.mp4) · [Click and redirect a moving slider](versions/0.9.4/validation/slider-clicks.mp4) · [Settings picker animation](versions/0.9.3/validation/picker.mp4) · [Controls gallery](versions/0.9.3/validation/gallery.png)
 
 ### Editing the presentation
 
@@ -50,7 +50,7 @@ Open **LiquidGlass_Studio.sb3**, click the green flag and press **N**. Press **N
 
 ### Try the moving glass
 
-Drag **Brightness** slowly, sweep it quickly, reverse direction, then hold still without releasing. The thumb lifts from white to glass, stretches along its track with speed, and recovers its held size as you stop. **More** demonstrates the same behavior vertically. The fill stays within three stage units of the moving thumb during a drag.
+Click the **Brightness** track. The thumb and fill slide together to the new value using the configured spring. Click elsewhere during travel to redirect them. Drag slowly, sweep quickly, reverse direction, then hold still. The thumb lifts to glass, stretches with speed and recovers its held size as you stop. **More** demonstrates the same behavior vertically. The eight effect sliders under **E** also animate track clicks.
 
 Tap a switch quickly to see the capsule lift, travel and settle while the track changes color. Pull beyond either end to feel resistance. Hold a tab or segment and slide across the labels to preview a selection. Only the portions of letters under the lens magnify. A letter crossing the rim uses the pixel mask and can look softer at high zoom. Release to commit.
 
@@ -296,7 +296,7 @@ Anchored **Button** and **Menu** controls measure each pull from the point where
 
 - The current background is a static 480×360 RGB image paired with a matching costume: the source photo or the calibration grid. The renderer does not capture arbitrary live sprites, pen drawings or video behind it. Replacing only a costume or stage backdrop does not update the refraction data; a new background needs matching RGB data as well.
 - The included photo and grid each have four prefiltered sizes. The native blur block interpolates within and between them at the refracted position, including fractional radii. If you edit the source RGB list, run **LG rebuild blur (1)** for the photo or **(2)** for the grid once after editing, not inside the forever loop. It keeps the old lookup available until the replacement is ready.
-- The photo uses 4×4 tiles and exact per-pixel differences. `Original RGB` is normally empty. Run **LG expand photo for editing** to populate the full list. Run **LG rebuild blur (1)** after editing to refresh the blur and repack the data before saving. The expanded list temporarily adds about 1.37 MB. Large replacements can exceed the Scratch upload limit, so check the saved JSON size.
+- The photo uses 4×4 tiles and exact per-pixel differences. Each saved index encodes two adjacent pixels. `Original RGB` is normally empty. Run **LG expand photo for editing** to populate the full list. Run **LG rebuild blur (1)** after editing to refresh the blur and repack the data before saving. The expanded list temporarily adds about 1.37 MB. Large replacements can exceed the Scratch upload limit, so check the saved JSON size.
 - The calibration grid uses a 480-sample horizontal profile and a 360-entry vertical profile. Edited rows are stored separately. This recovers all 172,800 original pixels exactly. To edit the conventional full `Grid RGB` list, run **LG expand grid for editing**. When done, **LG rebuild blur (2)** refreshes the blur and packs the edited rows for saving.
 - Pen is one shared canvas. The renderer replaces affected horizontal strips; other Pen drawings in those strips can be overwritten. Paint overlays after the glass updates or use an ordinary foreground sprite. When replacing a sampled background, regenerate its strip costumes as well as its RGB list.
 - Rendered shapes are clipped by the 480×360 stage. The demo drag area is x −220…220 and y −150…125; large shapes can still extend offscreen. Programmatic target positions use the supplied x/y values.
@@ -364,10 +364,10 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
-For **0.9.3**, Studio’s `project.json` is **4,934,168 bytes** and the component’s `sprite.json` is **4,587,853 bytes**. The [validation folder](versions/0.9.3/validation/) includes the measured menu positions and test results. Run the following from the project root with TurboWarp Desktop available.
+For **0.9.4**, Studio’s `project.json` is **4,968,001 bytes** and the component’s `sprite.json` is **4,505,555 bytes**. The validation folder includes launcher measurements at three bounce settings, slider checks with the compiler on and off, and stage recordings. Run the examples below from the project root with TurboWarp Desktop available. [Validation results](versions/0.9.4/validation/)
 
 ```sh
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.3
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.4
 node tools/test_settings_optics.cjs LiquidGlass_Studio.sb3 settings_optics.json
 node tools/test_lens_ink.cjs LiquidGlass_Studio.sb3 lens.json
 node tools/test_grid_pixels.cjs LiquidGlass_Studio.sb3 grid.json

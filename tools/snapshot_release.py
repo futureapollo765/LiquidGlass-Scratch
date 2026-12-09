@@ -76,7 +76,7 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
                  'test_gesture_spring.cjs', 'test_handoff_settle.cjs', 'test_ink_opacity.cjs',
                  'submenu_timing.py', 'test_submenu_timing.cjs', 'ink_sample_textures.py',
                  'test_ink_sample_textures.py', 'submenu_curve.py', 'reversible_grip.py', 'test_menu_drag_return.cjs',
-                 'system_controls.py', 'system_paint.py', 'switch_optics.py', 'system_demo.py', 'ui_headroom.py',
+                 'system_controls.py', 'system_paint.py', 'effect_sliders.py', 'switch_optics.py', 'system_demo.py', 'ui_headroom.py',
                  'presentation.py', 'settings_optics.py', 'test_settings_optics.cjs', 'shared_motion.py', 'lens_ink.py', 'test_presentation.cjs', 'test_lens_ink.cjs',
                  'safe_geometry.py', 'test_safe_geometry.cjs', 'test_switch_refraction.cjs', 'test_system_controls.cjs'):
         source = 'tools/' + name

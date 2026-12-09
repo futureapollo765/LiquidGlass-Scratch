@@ -149,6 +149,39 @@ async function exercise(imported) {
         frame(16);
         assert.deepEqual(thumb(), [57, 38]);
     }
+    function seekSlider(id, vertical) {
+        frame(16);
+        const start = value(id);
+        const span = slot(vertical ? 'h' : 'w',id)-44;
+        const at = (percent,down) => {
+            const offset = span*(percent/100-.5);
+            point(slot('x',id)+(vertical?0:offset), slot('y',id)+(vertical?offset:-10), down);
+        };
+        const sample = (percent,down) => {
+            const position=slot('UI indicator',id), velocity=slot('UI momentum',id);
+            at(percent,down);
+            const next=slot('UI indicator',id);
+            checkSpring('Track click',next,springPosition(position,velocity,percent/100,
+                slot('UI response',id),slot('UI bounce',id),num('UI motion dt')));
+            assert.equal(slot('UI scrubbing',id),0);
+            assert.equal(value(id),percent);
+            checkSpring('Thumb and fill',num('UI filled')/span,next);
+            return next;
+        };
+        const before=events();
+        const contact=sample(90,true);
+        assert.ok(contact>start/100 && contact<.9);
+        const release=sample(90,false);
+        assert.ok(release>contact && release<.9);
+        const retarget=sample(10,true);
+        sample(10,false);
+        frame(24);
+        assert.equal(slot('UI indicator',id),.1);
+        assert.equal(events(),before+2);
+        at(start,true);at(start,false);frame(24);
+        assert.equal(slot('UI indicator',id),start/100);
+        (run.trackClicks ||= []).push({axis:vertical?'vertical':'horizontal',start,contact,release,retarget});
+    }
     function switchPose() {
         const pose = {x: num('UI thumb x'), w: num('UI thumb width'), h: num('UI thumb height')};
         assert.ok(pose.h > 0 && pose.w >= pose.h && pose.w <= num('UI switch width'),
@@ -246,11 +279,15 @@ async function exercise(imported) {
             assert.equal(num('System sidebar'), 0);
             assert.equal(num('System detail'), 0);
         });
+        if (compiler) check('Horizontal track taps slide and rapid retaps carry momentum',()=>seekSlider(3,false));
         if (!compiler) {
             // A complete optical pass is expensive without the compiler. Exercise
             // both switch layouts and a slider using the same unmodified project.
             check('Interpreter delivers live drag events and shares the switch binding across layouts', () => {
-                point(0, 58, true);
+                point(-116, 58, true);
+                assert.equal(value(3),10);
+                checkSpring('Interpreter track click',slot('UI indicator',3),
+                    springPosition(.5,0,.1,slot('UI response',3),slot('UI bounce',3),num('UI motion dt')));
                 scrub(3, 87, 58, 80, slot('r', 3));
                 action('Brightness', 80);
                 point(87, 58, false);
@@ -465,7 +502,9 @@ async function exercise(imported) {
             point(x, y, false);
             assert.equal(events(), before);
             assert.equal(get('UI kind')[6], 'Slider');
-            pressSlider(7, 99, 0);
+            seekSlider(7,true);
+            const thumbY=slot('y',7)+(slot('h',7)-44)*(slot('UI indicator',7)-.5);
+            pressSlider(7, 99, thumbY);
             const radius = slot('r', 7);
             scrub(7, 99, -118, 0, radius);
             scrub(7, 99, 118, 100, radius);

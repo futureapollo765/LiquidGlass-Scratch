@@ -260,6 +260,9 @@ def add_ui(target, assets, document, studio):
     if 'UI track controls' not in codes:
         apply_safe_geometry(target,studio=studio)
         apply_system_controls(target,studio=studio)
+    if studio:
+        from .effect_sliders import install_effect_sliders
+        install_effect_sliders(target)
     compact_ui(target,document,studio)
     compact_ids(target,original_ids,document,studio=studio)
 

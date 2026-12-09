@@ -63,3 +63,6 @@ Align nested corners in menus, settings, tabs and segmented controls. Includes t
 
 0.9.3 - 120826
 Unify button and Settings springs. Expand from the current value and arrows, carry the chosen word back and refract the Settings panel beneath the menu.
+
+0.9.4 - 120826
+Refine how About, Settings and More settle back into circles. Animate slider track clicks, including the eight effect sliders under E.

@@ -48,7 +48,7 @@ async function run() {
     const curves={};
     function morph(id,opening) {
         const {name,y,expanded}=controls[id];
-        const channel=id===1?'phase':'amount';
+        const channel=id===1?'reveal':'amount';
         const samples=[];
         for(let i=0;i<80;i++){
             step();
@@ -63,8 +63,12 @@ async function run() {
             if (id!==1 && Number(app('popup'))>0 && Number(app('amount'))>.72) {
                 near(slot('r',id)-8.5,(Number(app('option pitch'))-5)/2);
             }
-            samples.push({p,x:cx,y:cy,w,h});
-            if(opening ? p===1 : p===0)break;
+            const returned=get('UI kind')[id-1]==='Button';
+            const material=Object.fromEntries(['reflection','distortion','edge','highlight','light','tint','quality',
+                'matBlur','matAlpha','matBrightness','matRed','matGreen','matBlue'].map(k=>[k,slot(k,id)]));
+            const neighbors=id===1 ? [5,7].map(i=>active().includes(i)?slot('w',i):0) : [];
+            samples.push({p,x:cx,y:cy,w,h,r:slot('r',id),returned,material,neighbors});
+            if(opening ? p===1 : returned && p===0)break;
         }
         if(opening) {
             curves[id]=samples.map(s=>Math.min(1.04,s.p));
@@ -77,8 +81,38 @@ async function run() {
         pose(id).forEach((v,i)=>near(v,end[i],1));
         const last=samples.at(-1);
         assert.equal(last.p,opening?1:0);
-        (report.morphs ||= []).push({name,slot:id,opening,frames:samples.length,first:samples[0],middle,last});
-        if(!opening) {point(90,98,false);step(15);checkDock();}
+        const result={name,slot:id,opening,frames:samples.length,first:samples[0],middle,last};
+        if(!opening) {
+            const deepest=samples.reduce((a,b)=>a.w<b.w?a:b);
+            const approach=samples.find(s=>s.p>0 && s.p<.04);
+            assert.ok(approach,name+' lacks a visible approach before reaching the resting diameter');
+            assert.ok(2*approach.r/Math.min(approach.w,approach.h)>.90,
+                name+' still has visibly flat corners near its circular resting pose');
+            assert.ok(deepest.w<39.8 && deepest.p<0,name+' stopped at the first spring crossing');
+            const rebound=samples.slice(samples.indexOf(deepest)+1).find(s=>s.w>deepest.w+.1 && !s.returned);
+            assert.ok(rebound,name+' handed off before the visible rebound');
+            const before=samples.at(-2);
+            for(const property of ['x','y','w','h','r']) near(before[property],last[property],.5);
+            assert.ok(last.returned && !before.returned,name+' failed to return its original button');
+            for(const key of Object.keys(last.material)) {
+                // The renderer encodes the tint channels in integer RGB units.
+                const channel=['matRed','matGreen','matBlue'].includes(key);
+                near(before.material[key],last.material[key],channel?.5:.02);
+            }
+            if(id===1) {
+                for(const j of [0,1]) {
+                    const widths=samples.map(s=>s.neighbors[j]);
+                    assert.equal(widths[0],0);
+                    assert.ok(widths.some(w=>w>2 && w<39),
+                        'A Settings neighbor appeared at its full size');
+                    near(widths.at(-2),widths.at(-1),.1);
+                    assert.ok(widths.every(w=>w>=0 && w<=40.1));
+                }
+            }
+            Object.assign(result,{approach,deepest,rebound,before});
+            point(90,98,false);step(15);checkDock();
+        }
+        (report.morphs ||= []).push(result);
     }
     function step(count=1,dt=1000/30) {
         for (let i=0;i<count;i++) {
@@ -296,6 +330,18 @@ async function run() {
             page(4);toggle(16);
             assert.equal(Number(app('time')),0);
             picker(19);choose(1);closed();
+            click(Number(app('side'))-52,119);step();
+            assert.equal(Number(app('screen')),0);
+            checkDock();
+            for(const [slotId,pickerId] of [[5,31],[7,32]]) {
+                button(slotId);step();
+                assert.equal(Number(app('amount')),1);
+                assert.equal(Number(app('popup')),pickerId);
+                click(90,98);step();
+                assert.equal(Number(app('popup')),0);
+                checkDock();
+            }
+            button(1);step();assert.equal(Number(app('phase')),1);page(4);
             toggle(16);near(app('time'),1.38*setting(18),.0001);
             reset();
         });
@@ -328,6 +374,76 @@ async function run() {
             click(Number(app('side'))-52,119);morph(1,false);view(0);
             assert.equal(setting(5),4);assert.equal(Number(get('Quality')),4);
             assert.deepEqual(errors,[]);
+        });
+        check('Each landing hands the live surface to the button under a stationary pointer',()=>{
+            const samples=[];
+            for(const id of [5,7,1]) {
+                const {name,y}=controls[id];
+                button(id);
+                if(id===1) {
+                    view(1);
+                    click(Number(app('side'))-52,119);
+                } else {
+                    open(id===5?31:32);
+                    click(90,98);
+                }
+                point(-204,y,false);
+                let last=[...pose(id),slot('r',id)];
+                let handoff;
+                for(let frame=0;frame<80;frame++) {
+                    step();
+                    const current=[...pose(id),slot('r',id)];
+                    if(get('UI kind')[id-1]==='Button') {
+                        for(let j=0;j<5;j++) near(current[j],last[j],.8);
+                        handoff={name,frame,before:last,after:current};
+                        break;
+                    }
+                    last=current;
+                }
+                assert.ok(handoff,name+' did not return to the button under the pointer');
+                step(20);
+                near(slot('w',id),42,.1);
+                near(slot('h',id),42,.1);
+                near(slot('r',id),21,.1);
+                samples.push({...handoff,hoverWidth:slot('w',id)});
+                point(90,98,false);step(20);checkDock();
+            }
+            report.hoverLandings=samples;
+        });
+        check('Launchers settle without clipping at both limits of the Bounce setting',()=>{
+            const timings=[];
+            for(const bounce of [0,.7]) {
+                button(1);view(1);page(4);
+                click(bounce===0?93:199,37.5);step(2);near(setting(17),bounce,.00001);
+                // Settings is already expanded. Follow it home before
+                // opening the shorter menus with the same bounce setting.
+                for(const id of [1,5,7]) {
+                    if(id===1) click(Number(app('side'))-52,119);
+                    else {
+                        button(id);open(id===5?31:32);
+                        click(90,98);
+                    }
+                    const widths=[];
+                    for(let frame=0;frame<96;frame++) {
+                        step();widths.push(slot('w',id));
+                        if(get('UI kind')[id-1]==='Button')break;
+                    }
+                    const minimum=Math.min(...widths);
+                    assert.equal(get('UI kind')[id-1],'Button');
+                    near(widths.at(-1),40);
+                    near(widths.at(-2),40,.5);
+                    if(bounce===0) {
+                        assert.ok(minimum>=39.999);
+                        assert.ok(widths.every((w,i)=>i===0 || w<=widths[i-1]+.001));
+                    } else {
+                        assert.ok(minimum<39 && widths.at(-2)>minimum+1);
+                    }
+                    timings.push({name:controls[id].name,bounce,frames:widths.length,minimumWidth:minimum});
+                }
+            }
+            button(1);view(1);page(4);reset();
+            click(Number(app('side'))-52,119);view(0);
+            report.bounceLimits=timings;
         });
         check('Keyboard routes leave no popup or held pointer on the home screen',()=>{
             button(5);open(31);point(90,98,false);key('n');

@@ -46,13 +46,24 @@ function photoReader(get) {
     if (full.length === width * height) return index => full[index - 1];
     const bases = get('LG photo bases'), deltas = get('LG photo deltas'), codes = get('LG photo indices');
     assert.equal(bases.length, width * height / 16);
-    assert.equal(codes.length, width * height);
+    const paired = codes.length === width * height / 2;
+    if (!paired) assert.equal(codes.length, width * height);
     return index => {
-        const i = index - 1, code = Number(codes[i]);
-        if (code < 0) return -1 - code;
+        const i = index - 1;
+        let code;
+        if (paired) {
+            const pair = Number(codes[Math.floor(i/2)]);
+            const side = Math.floor(Math.sqrt(pair)), remainder = pair - side*side;
+            const first = i % 2 === 0;
+            code = remainder < side ? (first ? remainder : side) : (first ? side : remainder-side);
+            if (code >= deltas.length) return code-deltas.length;
+        } else {
+            code = Number(codes[i])-1;
+            if (code < 0) return -2-code;
+        }
         const x = i % width, y = Math.floor(i / width);
         const tile = Math.floor(y / 4) * (width / 4) + Math.floor(x / 4);
-        return Number(bases[tile]) + Number(deltas[code - 1]);
+        return Number(bases[tile]) + Number(deltas[code]);
     };
 }
 

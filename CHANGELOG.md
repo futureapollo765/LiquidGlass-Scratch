@@ -2,6 +2,12 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.9.4 — launcher settling and slider clicks
+
+- Let About, Settings and More finish their closing spring. Their corners and glass finish return continuously to the resting circle. Clicking a returning circle reopens it mid-motion.
+- Slide the thumb and fill together when a track is clicked. Clicking again redirects the moving thumb, and dragging still follows the pointer. This applies to horizontal and vertical controls and the eight effect sliders under **E**.
+- Pack adjacent photo indices together to keep the new Scratch blocks under the upload limit. All 172,800 photo pixels remain editable and reproduce their original RGB values.
+
 ## 0.9.3 — shared springs and settings glass
 
 - Use the same spring response for button feedback, Settings, page changes and pickers. Start hover and press feedback on the input frame and clear stale movement when a control slot changes pages.

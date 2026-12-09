@@ -1,0 +1,24 @@
+{
+  "sha256": "24e0c42bb878542805860cd0ce70ea5650a87c3672aeb2a95993b088a34cd34e",
+  "runs": [
+    {
+      "state": "original",
+      "pixels": 172800,
+      "bytes": 4946654,
+      "storedSamples": 480
+    },
+    {
+      "state": "edited",
+      "pixels": 172800,
+      "bytes": 4967357,
+      "storedSamples": 2880
+    },
+    {
+      "state": "restored",
+      "pixels": 172800,
+      "bytes": 4946674,
+      "storedSamples": 480
+    }
+  ],
+  "passed": true
+}

@@ -124,7 +124,7 @@ def draw_slider(n):
         mid=y if up else x; base=sub(mid,div(span,2)); thumb=add(base,mul(span,p))
         cmds=[n.set('UI track span',sub(h if up else w,44)),n.set('UI track center',x if up else y),
               n.set('UI filled',mul(span,p)),
-              iff(AND(slider,eq(v('UI pressed id'),arg('slot'))),[
+              iff(AND(slider,AND(eq(v('UI pressed id'),arg('slot')),eq(get('scrubbing'),1))),[
                   n.set('UI fill delta',sub(mul(span,div(sub(get('preview'),get('minimum')),
                         maximum(.000000001,sub(get('maximum'),get('minimum'))))),fill)),
                   *n.clip('UI fill delta',-3,3),n.change('UI filled',v('UI fill delta')),

@@ -4,10 +4,11 @@ from .ui_components import (AND, NOT, OR, abs_, add, div, eq, floor, gt, join, l
                             lt, math, maximum, minimum, mul, repeat, rnd, sub)
 from .menu_layers import insert_before, procs, ghost, wrap_cond
 from .menu_timing import SOLVE
+from .glass_material import packed, rgb
 from .system_controls import API, LINE, TEXT, PAINT, SLIDE, SWITCH
 from .ui_labels import GLYPH, ICON, costume
 
-VERSION='0.9.3'
+VERSION='0.9.4'
 PANEL='Rectangle x %s y %s width %s height %s radius %s color %s'
 PICK='Picker %s x %s y %s width %s options %s value %s response %s bounce %s'
 TITLE='App label %s x %s y %s width %s scale %s align %s'
@@ -24,6 +25,9 @@ PRINT='App paint choices'
 DEMO='Three shapes'
 BADGE='Settings icon %s x %s y %s color %s'
 SYNC='Apply settings'
+BLEND='UI dock tint %s toward %s amount %s'
+DECODE='UI read dock tint %s'
+DOCK_MATERIAL=('reflection','distortion','edge','highlight','light','tint','color','transparency','brightness','blur','quality')
 # A nested corner shares its parent's arc center when its radius is
 # reduced by the inset. Use the same dimensions in hit tests and drawing.
 OUTER_R=20
@@ -119,7 +123,9 @@ def home(n):
     a=arg;v=n.v
     # A launcher and its expanded surface always own the same glass slot.
     # The other two controls make room above the expanding More menu.
-    body=[n.set('App diameter home',a('diameter')),n.set('App lift',0),
+    config=[n.set('App diameter home',a('diameter')),
+            *[n.set('App dock '+key,a(key)) for key in DOCK_MATERIAL]]
+    body=[n.set('App lift',0),
           iff(eq(v('App panel slot'),7),[n.set('App lift',mul(34,v('App size')))])]
     for i,y,action in [(5,-38,'About'),(1,-91,'Settings'),(7,-144,'More')]:
         anchor=add(y,v('App lift')) if i!=7 else y
@@ -128,7 +134,47 @@ def home(n):
             n.call(button_code(n),i,-204,anchor,'','circle',a('diameter'),a('diameter'),20,action,1,0,0,
                     a('reflection'),a('distortion'),a('edge'),a('highlight'),a('light'),a('tint'),a('quality'),
                     a('color'),a('transparency'),a('brightness'),a('blur'),a('bounce'))]))
-    return body
+    # The sidebar occupies the middle launcher's slot. Its neighbors shrink
+    # into that surface and re-emerge as it comes home. Their hit areas become
+    # active again when the dock owns input.
+    visibility=v('App dock neighbors')
+    size=mul(a('diameter'),visibility)
+    slot=v('App neighbor id')
+    neighbors=[n.set('App dock gap',div(v('App phase'),.34)),*n.clip('App dock gap',0,1),
+        n.set('App dock neighbors',sub(1,smoothstep(v('App dock gap')))),
+        iff(gt(size,2),[n.set('App neighbor id',5),n.set('App neighbor offset',53),
+            repeat(2,[*mark(n,slot),n.call(glass_code(n),slot,-204,
+                add(-91,mul(v('App neighbor offset'),visibility)),size,size,3,div(size,2),
+                a('reflection'),a('distortion'),a('edge'),a('highlight'),a('light'),a('tint'),
+                0,0,0,18,.85,0,0,a('quality'),a('color'),a('transparency'),a('brightness'),a('blur')),
+                n.set('App neighbor id',7),n.set('App neighbor offset',-53)])])]
+    return config+[n.set('App dock neighbors',0),iff(eq(v('App screen'),0),body),
+        iff(AND(eq(v('App screen'),1),lt(v('App phase'),.34)),neighbors)]
+
+def smoothstep(t):
+    return mul(mul(t,t),sub(3,mul(2,t)))
+
+def landing(n, phase):
+    # Continue through zero with unit slope. Bound deep overshoot so even
+    # maximum bounce leaves a positive lens on the longest sidebar travel.
+    value=n.v(phase)
+    return iff(lt(value,0),[n.set(phase,div(value,sub(1,mul(16,value))))])
+
+def at_rest(n, channel):
+    return AND(eq(n.v('App '+channel),0),eq(n.v('App '+channel+' speed'),0))
+
+def decode_tint(n):
+    token=arg('color')
+    return [n.set('App decoded',token),iff(eq(letter(1,token),'#'),[
+        n.set('App hex','0x'),n.set('App digit',2),repeat(6,[
+            n.set('App hex',join(n.v('App hex'),letter(n.v('App digit'),token))),n.change('App digit',1)]),
+        n.set('App decoded',add(0,n.v('App hex')))])]
+
+def blend_tint(n):
+    v=n.v
+    return [n.call(DECODE,arg('start')),n.set('App from color',v('App decoded')),
+            n.call(DECODE,arg('end')),n.set('App blended color',packed(*[
+                morph(rgb(v('App from color'),ch),rgb(v('App decoded'),ch),arg('amount')) for ch in 'RGB']))]
 
 def morph(start,end,progress):
     return add(start,mul(sub(end,start),progress))
@@ -172,30 +218,40 @@ def page(n):
 def layout(n):
     v=n.v;p=v('App phase');screen=v('App screen'); time=v('App time'); bounce=v('App spring')
     s=v('App section'); dest=v('App requested'); x=v('App side'); row=v('App row')
-    settings=[n.set('App flat',1),
+    blend=v('App coat phase')
+    optic=lambda key,end:morph(v('App dock '+key),end,blend)
+    settings=[n.set('App flat',1),n.set('App coat phase',p),*n.clip('App coat phase',0,1),
+        n.call(BLEND,v('App dock color'),0x181920,blend),
         n.set('App side',morph(-204,-157,p)),n.set('App side y',morph(-91,0,p)),
         n.set('App column',add(80,add(mul(315,sub(1,p)),mul(315,sub(1,minimum(1.04,v('App page'))))))),
         *mark(n,1),n.call(glass_code(n),1,x,v('App side y'),morph(v('App diameter home'),142,p),
-            morph(v('App diameter home'),300,p),1,OUTER_R,morph(v('Reflection'),.28,p),mul(v('App power'),sub(1,p)),
-            morph(v('Edge'),.25,p),morph(v('Highlight'),.4,p),-32,.02,0,0,0,18,.85,0,0,3,'#181920',
-            morph(v('App transparency'),25,p),mul(-6,p),morph(v('App blur'),14,p)),
+            morph(v('App diameter home'),300,p),1,morph(div(v('App diameter home'),2),OUTER_R,blend),
+            optic('reflection',.28),optic('distortion',0),optic('edge',.25),optic('highlight',.4),
+            optic('light',-32),optic('tint',.02),0,0,0,18,.85,0,0,optic('quality',3),v('App blended color'),
+            optic('transparency',25),optic('brightness',-6),optic('blur',14)),
         n.set('App row',1),n.set('App row y',66),repeat(len(PAGES),[
             iff(inside(n,x,v('App row y'),126,SIDE_STEP),[n.set('App hit',add(10,row))]),
             n.change('App row',1),n.change('App row y',-SIDE_STEP)]),
         iff(inside(n,x,119,126,42),[n.set('App hit',1)]),
         iff(OR(lt(p,.90),NOT(eq(v('App goal'),1))),[n.set('App hit',0)]),
+        iff(AND(eq(v('App goal'),0),AND(lt(p,.25),inside(n,-204,-91,v('App diameter home'),v('App diameter home')))),
+            [n.set('App hit',3)]),
         n.set('App usable',0),
         iff(AND(AND(eq(s,dest),eq(v('App goal'),1)),AND(eq(v('App popup'),0),AND(gt(v('App page'),.92),gt(p,.94)))),[
             n.set('App usable',1),
             iff(inside(n,add(v('App column'),112),129,60,28),[n.set('App hit',2)])]),
-        n.call(ROWS,s)]
+        iff(lt(x,392),[n.call(ROWS,s)])]
     return [n.set('App now',Node('sensing_timer')),n.set('App elapsed',sub(v('App now'),v('App clock'))),
         *n.clip('App elapsed',0,.09),n.set('App clock',v('App now')),n.set('App flat',0),
         n.set('App hit',0),n.set('App showing',0),n.set('App panel slot',0),
         iff(gt(v('App goal'),0),[n.set('App showing',1),n.set('App screen',v('App goal'))]),
         *spring(n,'reveal',v('App showing'),time,bounce),
-        n.set('App phase',v('App reveal')),*n.clip('App phase',0,1.04),
-        iff(AND(eq(v('App goal'),0),lt(v('App reveal'),.012)),[n.set('App screen',0),
+        n.set('App phase',v('App reveal')),iff(eq(screen,1),[landing(n,'App phase')],n.clip('App phase',0,1.04)),
+        iff(gt(p,1.04),[n.set('App phase',1.04)]),
+        iff(AND(eq(v('App goal'),0),OR(at_rest(n,'reveal'),AND(eq(screen,2),lt(v('App reveal'),.012)))),[
+            iff(eq(screen,1),[n.replace('w',1,v('App diameter home')),n.replace('h',1,v('App diameter home')),
+                n.replace('r',1,div(v('App diameter home'),2)),n.replace('x',1,-204),n.replace('y',1,-91)]),
+            n.set('App screen',0),
             n.set('App reveal',0),n.set('App reveal speed',0),n.set('App phase',0)]),
         n.set('App page goal',1),iff(NOT(eq(s,dest)),[n.set('App page goal',0)]),
         *spring(n,'page',v('App page goal'),time,bounce),
@@ -210,8 +266,8 @@ def layout(n):
                 n.set('App origin x',add(v('App column'),76))]),
             n.call(PICK,v('App popup'),v('App origin x'),v('App origin y'),
             v('App width'),v('App options'),v('App selected'),time,bounce)]),
-        iff(eq(screen,0),[n.call(DOCK,40,v('Reflection'),v('App power'),v('Edge'),v('Highlight'),v('Light'),
-            v('Tint'),v('App tint'),v('App transparency'),v('App brightness'),v('App blur'),v('Quality'),bounce)])]
+        n.call(DOCK,40,v('Reflection'),v('App power'),v('Edge'),v('Highlight'),v('Light'),
+            v('Tint'),v('App tint'),v('App transparency'),v('App brightness'),v('App blur'),v('Quality'),bounce)]
 
 def show(n):
     # A single reversible popover follows its source. Keep its contents
@@ -250,8 +306,12 @@ def picker(n):
     v=n.v; a=arg; p=v('App size'); w=v('App pop w'); h=v('App pop h')
     cx=v('App pop x'); cy=v('App pop y'); rows=v('App count')
     first=v('App first');slot=v('App panel slot');diameter=v('App diameter home')
+    blend=v('App coat phase')
+    optic=lambda key,end:morph(v('App dock '+key),end,blend)
     return [*spring(n,'amount',v('App expand'),a('response'),a('bounce')),
-            n.set('App size',v('App amount')),*n.clip('App size',0,1.04),
+            n.set('App size',v('App amount')),
+            iff(AND(gt(a('id'),30),eq(v('App screen'),0)),[landing(n,'App size')],n.clip('App size',0,1.04)),
+            iff(gt(p,1.04),[n.set('App size',1.04)]),
             iff(eq(a('id'),33),spring(n,'child',1,a('response'),a('bounce')),[n.set('App child',1)]),
             n.set('App first',n.length('UI choice labels')),n.call('UI read choices %s',a('options')),
             n.set('App count',sub(n.length('UI choice labels'),first)),
@@ -273,15 +333,30 @@ def picker(n):
                 n.change('App corner',mul(sub(1,p),sub(9,div(9,rows)))),
                 n.set('App carry x',morph(v('App text left'),sub(add(a('x'),90),a('width')),p)),
                 n.set('App carry y',add(cy,mul(mul(34,p),sub(div(add(rows,1),2),a('value')))))]),
+            # Use the current minor axis as the circle diameter near home.
+            # Match the list corners before any row can be highlighted.
+            iff(NOT(eq(slot,8)),[
+                n.set('App round mix',div(p,.72)),*n.clip('App round mix',0,1),
+                n.set('App round mix',smoothstep(v('App round mix'))),
+                n.set('App corner',morph(div(minimum(w,h),2),v('App corner'),v('App round mix')))]),
             n.set('App hit',0),
             n.set('App interactive',0),iff(AND(eq(v('App expand'),1),gt(minimum(p,v('App child')),.72)),[n.set('App interactive',1)]),
             iff(AND(eq(v('App interactive'),1),inside(n,cx,cy,sub(w,6),sub(h,10))),[
                 n.set('App hit',add(201,floor(div(sub(add(cy,div(sub(h,12),2)),v('UI pointer y')),div(sub(h,12),rows))))),
                 *n.clip('App hit',201,add(200,rows))]),
-            iff(AND(eq(v('App expand'),0),lt(p,.012)),[
+            iff(AND(eq(v('App expand'),0),AND(gt(a('id'),30),AND(eq(v('App screen'),0),lt(p,.25)))),[
+                iff(inside(n,a('x'),a('y'),diameter,diameter),[n.set('App hit',3)])]),
+            iff(AND(eq(v('App expand'),0),OR(at_rest(n,'amount'),
+                AND(OR(eq(slot,8),NOT(eq(v('App screen'),0))),lt(p,.012)))),[
                 n.set('App popup',0),n.set('App panel slot',0),n.set('App amount',0),n.set('App amount speed',0)],[
-                *mark(n,slot),n.call(glass_code(n),slot,cx,cy,w,h,1,v('App corner'),.4,v('App power'),.75,1,-30,.045,0,0,0,
-                        18,.9,0,0,v('Quality'),v('Menu color'),v('Menu transparency'),v('Menu brightness'),v('Menu blur'))])]
+                *mark(n,slot),n.set('App coat phase',p),*n.clip('App coat phase',0,1),
+                iff(eq(slot,8),[n.set('App coat phase',1),n.set('App blended color',v('Menu color'))],
+                    [n.call(BLEND,v('App dock color'),v('Menu color'),blend)]),
+                n.call(glass_code(n),slot,cx,cy,w,h,1,v('App corner'),optic('reflection',.4),
+                    optic('distortion',v('App power')),optic('edge',.75),optic('highlight',1),optic('light',-30),
+                    optic('tint',.045),0,0,0,18,.9,0,0,optic('quality',v('Quality')),v('App blended color'),
+                    optic('transparency',v('Menu transparency')),optic('brightness',v('Menu brightness')),
+                    optic('blur',v('Menu blur')))])]
 
 def events(n):
     v=n.v; hit=v('App hit'); key=v('App popup'); choice=v('App pick'); src=v('UI source')
@@ -303,8 +378,13 @@ def events(n):
             iff(AND(gt(hit,100),lt(hit,200)),[
                 iff(eq(hit,125),[n.set('App goal',2),n.set('App reveal',0),n.set('App reveal speed',0)],
                     [n.call(OPEN,sub(hit,100))])])]
-    return [iff(eq(edge,1),[n.set('App capture',hit),n.set('App active picker',key),
-            iff(AND(gt(key,0),eq(v('App interactive'),0)),[n.set('App capture',-1)])]),
+    # A fresh press can reverse a landing as soon as the launcher is
+    # visible again. Consume the press so its release cannot select a row.
+    return [iff(AND(eq(edge,1),eq(hit,3)),[
+                iff(eq(v('App screen'),1),[n.set('App goal',1)],[
+                    iff(eq(key,31),[n.call(OPEN,31)],[n.call(OPEN,32)])])]),
+        iff(eq(edge,1),[n.set('App capture',hit),n.set('App active picker',key),
+            iff(OR(eq(hit,3),AND(gt(key,0),eq(v('App interactive'),0))),[n.set('App capture',-1)])]),
         iff(AND(eq(v('UI fired'),1),eq(v('App active picker'),0)),[
             iff(eq(act,'About'),[n.call(OPEN,31)]),iff(eq(act,'More'),[n.call(OPEN,32)]),
             iff(eq(act,'Settings'),[n.set('App goal',1)]),iff(eq(act,'Home'),gohome),
@@ -396,7 +476,7 @@ def art(n):
     phase=v('App phase'); sy=v('App side y')
     # The sidebar grows from the Settings circle. Keep text and icons
     # within its current bounds while the right pane enters independently.
-    return [n.call(PANEL,x,0,304,300,OUTER_R,0x17171B),
+    return [iff(lt(x,392),[n.call(PANEL,x,0,304,300,OUTER_R,0x17171B)]),
         iff(lt(phase,.78),[n.call(SYMBOL,'settings',sx,sy,add(1,mul(.45,phase)))]),
         iff(gt(phase,.78),[
             n.set('UI ink opacity',mul(5,sub(phase,.78))),*n.clip('UI ink opacity',0,1),
@@ -463,7 +543,9 @@ def draw(n):
                 iff(NOT(eq(v('App panel slot'),i)),[icon(i,symbol)],[
                     iff(lt(v('App size'),.72),[n.call(SYMBOL,symbol,v('App pop x'),v('App pop y'),1)])])
                 for i,symbol in [(5,'info'),(7,'more')]]]),
-            iff(eq(screen,1),[n.call(ART)]),iff(eq(screen,2),[icon(4,'back')]),
+            iff(eq(screen,1),[n.call(ART),
+                iff(gt(mul(v('App diameter home'),v('App dock neighbors')),2),[
+                    icon(5,'info'),icon(7,'more')])]),iff(eq(screen,2),[icon(4,'back')]),
             iff(gt(v('App panel slot'),0),[n.call(PRINT)]),
             Node('pen_penUp'),Node('looks_hide'),ghost(0),transparency(0)]
 
@@ -494,6 +576,7 @@ def install_presentation(n,studio):
         n.target['lists'][n.storage('App '+key,True)[1]][1]=values
     definitions=[
         (PANEL,panel,('x','y','width','height','radius','color'),(0,0,284,46,10,'#39393D')),
+        (DECODE,decode_tint,('color',),None),(BLEND,blend_tint,('start','end','amount'),None),
         (PICK,picker,('id','x','y','width','options','value','response','bounce'),(1,156,84,154,'Fine|Balanced|Fast',2,.34,.3)),
         (TITLE,text,('text','x','y','width','scale','align'),None),
         (SYMBOL,symbol,('name','x','y','scale'),None),
@@ -523,7 +606,8 @@ def install_presentation(n,studio):
     # and geometry passes. The thumb still reads the original material.
     render=next(k for k,z in b.items() if isinstance(z,dict) and z['opcode']=='procedures_call'
                 and z['mutation']['proccode']=='LG render' and b[z['parent']].get('mutation',{}).get('proccode')=='UI settle')
-    insert_before(n,render,[iff(AND(running,eq(v('App flat'),1)),[n.replace('active',i,0) for i in range(2,7)])])
+    insert_before(n,render,[iff(AND(running,eq(v('App flat'),1)),[n.replace('active',i,0) for i in (2,3,4,6)]+[
+        iff(NOT(gt(mul(v('App diameter home'),v('App dock neighbors')),2)),[n.replace('active',5,0)])])])
     append('UI foreground',[iff(running,[n.call(DRAW)])])
     append('UI foreground signature',[iff(running,[
         n.set('preparedScene',join(v('preparedScene'),join('/',v(key)))) for key in

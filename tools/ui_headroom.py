@@ -5,17 +5,20 @@ is needed at startup or during rendering, so saving a running project retains
 the space savings. A full Original RGB list still overrides the packed photo.
 """
 from collections import Counter
+from math import isqrt
 
 from .grid_rows import mod
-from .menu_layers import insert_before
+from .menu_layers import insert_before, replace_body
 from .stable_pen import arg, iff
-from .ui_components import UIProgram, AND, NOT, add, div, eq, floor, lt, mul, repeat, sub
+from .ui_components import UIProgram, AND, NOT, add, div, eq, floor, lt, math, mul, repeat, square, sub
 
 W, H, TILE = 480, 360, 4
 COUNT = W * H
 SOURCE = 'Original RGB'
 BASES, DELTAS, CODES = 'LG photo bases', 'LG photo deltas', 'LG photo indices'
 READ = 'LG photo pixel %s'
+UNPAIR = 'LG read photo pair %s'
+FIRST, SECOND = 'LG photo first index', 'LG photo second index'
 EXPAND = 'LG expand photo for editing'
 PACK = 'LG pack photo edits'
 RGB, CODE, SCAN, BUSY = 'LG photo RGB', 'LG photo code', 'LG photo scan', 'LG photo working'
@@ -25,19 +28,43 @@ def _tile(i):
     return i // (W * TILE) * (W // TILE) + (i % W) // TILE
 
 
+def _pair(a, b):
+    """Szudzik pairs use one exact Scratch number for two nonnegative codes."""
+    return b*b + a if a < b else a*a + a + b
+
+
+def _unpair(value):
+    largest = isqrt(int(value))
+    tail = int(value) - largest*largest
+    return (tail, largest) if tail < largest else (largest, tail-largest)
+
+
+def _pair_codes(codes, palette_size):
+    # The previous format used 1-based dictionary codes and negative literals.
+    lanes = (int(c)-1 if int(c)>0 else palette_size-1-int(c) for c in codes)
+    return [_pair(a,b) for a,b in zip(lanes,lanes)]
+
+
 def logical_photo(lists):
-    """Read either an editor's full list or the lossless compact representation."""
+    """Read a full edit buffer, the original codes or the new paired codes."""
     if len(lists[SOURCE]) == COUNT:
         return list(map(int, lists[SOURCE]))
-    if len(lists[CODES]) != COUNT or len(lists[BASES]) != COUNT // (TILE * TILE):
-        raise ValueError('Incomplete photo tables')
-    bases, deltas = lists[BASES], lists[DELTAS]
-    result = []
-    for i, code in enumerate(map(int, lists[CODES])):
-        if code == 0 or code > len(deltas):
-            raise ValueError('Invalid photo index')
-        result.append(-1 - code if code < 0 else int(bases[_tile(i)]) + int(deltas[code - 1]))
-    return result
+    bases, deltas, codes = lists[BASES], lists[DELTAS], lists[CODES]
+    if len(bases) != COUNT // (TILE * TILE):
+        raise ValueError('Incomplete photo bases')
+    if len(codes) == COUNT:
+        result = []
+        for i, code in enumerate(map(int,codes)):
+            if code == 0 or code > len(deltas):
+                raise ValueError('Invalid photo index')
+            result.append(-1-code if code<0 else int(bases[_tile(i)])+int(deltas[code-1]))
+        return result
+    if len(codes) != COUNT // 2:
+        raise ValueError('Incomplete paired photo codes')
+    palette = len(deltas)
+    lanes = (code for pair in codes for code in _unpair(pair))
+    return [int(bases[_tile(i)])+int(deltas[c]) if c<palette else c-palette
+            for i,c in enumerate(lanes)]
 
 
 def _pack(lists):
@@ -54,7 +81,7 @@ def _pack(lists):
     # Frequent deltas get the fewest decimal digits in uncompressed project.json.
     deltas = [value for value, _ in Counter(delta).most_common()]
     lookup = {value: i for i, value in enumerate(deltas, 1)}
-    packed = {SOURCE: [], BASES: bases, DELTAS: deltas, CODES: [lookup[d] for d in delta]}
+    packed = {SOURCE: [], BASES: bases, DELTAS: deltas, CODES: _pair_codes([lookup[d] for d in delta],len(deltas))}
     if logical_photo(packed) != pixels:
         raise ValueError('Photo failed lossless round trip')
     return packed
@@ -64,11 +91,24 @@ def _decode(n, index):
     zero = sub(index, 1)
     tile = add(1, add(mul(floor(div(zero, W * TILE)), W // TILE),
                       floor(div(mod(zero, W), TILE))))
-    # Negative entries are direct replacements stored by the Scratch editor.
-    # Using -(RGB + 1) reserves a representation for pure black.
-    return [n.set(CODE, n.item(CODES, index)),
-            iff(lt(n.v(CODE), 0), [n.set(RGB, sub(-1, n.v(CODE)))],
-                [n.set(RGB, add(n.item(BASES, tile), n.item(DELTAS, n.v(CODE))))])]
+    return [n.call(UNPAIR,n.item(CODES,_pair_index(index))),
+            iff(eq(mod(index,2),1),[n.set(CODE,n.v(FIRST))],[n.set(CODE,n.v(SECOND))]),
+            iff(lt(n.v(CODE),n.length(DELTAS)),[
+                n.set(RGB,add(n.item(BASES,tile),n.item(DELTAS,add(1,n.v(CODE)))))],[
+                n.set(RGB,sub(n.v(CODE),n.length(DELTAS)))])]
+
+
+def _pair_index(index):
+    return floor(div(add(index,1),2))
+
+
+def _unpair_blocks(n):
+    shell, tail = 'LG photo shell', 'LG photo remainder'
+    return [n.set(shell,floor(math('sqrt',arg('pair')))),
+            n.set(tail,sub(arg('pair'),square(n.v(shell)))),
+            iff(lt(n.v(tail),n.v(shell)),[
+                n.set(FIRST,n.v(tail)),n.set(SECOND,n.v(shell))],[
+                n.set(FIRST,n.v(shell)),n.set(SECOND,sub(n.v(tail),n.v(shell)))])]
 
 
 def compact_ui(target, document, studio):
@@ -76,20 +116,70 @@ def compact_ui(target, document, studio):
     n = UIProgram(target, exporting=not studio)
     lists = {name: values for name, values in target['lists'].values()}
     compact_grid(n, lists)
-    if READ in n.procs:
+    migrating = READ in n.procs
+    if migrating:
         logical_photo(lists)
-        return
-    packed = _pack(lists)
+        if len(lists[CODES]) == COUNT//2:
+            return
+        packed = {CODES: _pair_codes(lists[CODES],len(lists[DELTAS]))}
+    else:
+        packed = _pack(lists)
     for name, values in packed.items():
         target['lists'][n.storage(name, True)[1]][1] = values
+    if not migrating:
+        for name,args in [(READ,('index',)),(EXPAND,()),(PACK,())]:
+            n.declare(name,args)
+        _redirect_raw_reads(n)
+    n.declare(UNPAIR,('pair',))
+    n.define(UNPAIR,_unpair_blocks(n),(133000,8000))
 
+    def install(name,body,position):
+        if migrating:
+            replace_body(n,name,body)
+        else:
+            n.define(name,body,position)
+
+    install(READ, [iff(eq(n.length(SOURCE), COUNT),
+                        [n.set(RGB, n.item(SOURCE, arg('index')))],
+                        _decode(n, arg('index')))], (130000, 8000))
+    available = eq(n.v(BUSY), 0)
+    i = n.v(SCAN)
+    install(EXPAND, [iff(AND(available, lt(n.length(SOURCE), COUNT)), [
+        n.set(BUSY, 1), n.clear(SOURCE), n.set(SCAN, 1),
+        repeat(COUNT, [*_decode(n, i), n.add(SOURCE, n.v(RGB)), n.change(SCAN, 1)]),
+        n.set(BUSY, 0)])], (130000, 10000))
+
+    # Keep the override live until all edits have been committed. A reader
+    # cannot see a partially rewritten image even when Scratch yields.
+    edited = n.item(SOURCE, i)
+    first, second = n.v(FIRST), n.v(SECOND)
+    changed = add(n.length(DELTAS),edited)
+    # A literal lane is palette size + RGB. Even a pair of 24-bit edits
+    # remains below 2**53, including the largest possible photo dictionary.
+    store_edit = [iff(eq(mod(i,2),1),[n.set(FIRST,changed)],[n.set(SECOND,changed)]),
+                  iff(lt(first,second),[
+                      n.replace(CODES,_pair_index(i),add(square(second),first))],[
+                      n.replace(CODES,_pair_index(i),add(square(first),add(first,second)))])]
+    install(PACK, [iff(AND(available, eq(n.length(SOURCE), COUNT)), [
+        n.set(BUSY, 1), n.set(SCAN, 1),
+        repeat(COUNT, [*_decode(n, i),
+                       iff(NOT(eq(edited, n.v(RGB))), store_edit),
+                       n.change(SCAN, 1)]),
+        n.clear(SOURCE), n.set(BUSY, 0)])], (130000, 12000))
+    if migrating:
+        return
+    rebuild = n.definition('LG rebuild blur %s')
+    n.attach(n.sequence(rebuild)[-1], [iff(eq(arg('background'), 1), [n.call(PACK)])], None)
+    init = n.definition('LG initialize')
+    n.attach(n.sequence(init)[-1], [n.set(BUSY, 0)], None)
+
+def _redirect_raw_reads(n):
     # Redirect raw, filtered, refraction and blur-generator lookups without
     # changing their coordinate math or the destination of each assignment.
     reads = [(key, b) for key, b in n.blocks.items() if isinstance(b, dict)
              and b['opcode'] == 'data_itemoflist' and b['fields']['LIST'][0] == SOURCE]
     if len(reads) < 4:
         raise ValueError('Missing original photo sample sites')
-    n.declare(READ, ('index',))
     for key, read in reads:
         parent = n.blocks[read['parent']]
         if parent['opcode'] != 'data_setvariableto' or parent['inputs']['VALUE'][1] != key:
@@ -104,31 +194,6 @@ def compact_ui(target, document, studio):
         parent['inputs']['VALUE'] = [2, n.v(RGB)]
         n.remove(key)
 
-    n.define(READ, [iff(eq(n.length(SOURCE), COUNT),
-                        [n.set(RGB, n.item(SOURCE, arg('index')))],
-                        _decode(n, arg('index')))], (130000, 8000))
-    n.declare(EXPAND, ())
-    n.declare(PACK, ())
-    available = eq(n.v(BUSY), 0)
-    i = n.v(SCAN)
-    n.define(EXPAND, [iff(AND(available, lt(n.length(SOURCE), COUNT)), [
-        n.set(BUSY, 1), n.clear(SOURCE), n.set(SCAN, 1),
-        repeat(COUNT, [*_decode(n, i), n.add(SOURCE, n.v(RGB)), n.change(SCAN, 1)]),
-        n.set(BUSY, 0)])], (130000, 10000))
-
-    # Keep the override live until all edits have been committed. A reader
-    # cannot see a partially rewritten image even when Scratch yields.
-    edited = n.item(SOURCE, i)
-    n.define(PACK, [iff(AND(available, eq(n.length(SOURCE), COUNT)), [
-        n.set(BUSY, 1), n.set(SCAN, 1),
-        repeat(COUNT, [*_decode(n, i),
-                       iff(NOT(eq(edited, n.v(RGB))), [n.replace(CODES, i, sub(-1, edited))]),
-                       n.change(SCAN, 1)]),
-        n.clear(SOURCE), n.set(BUSY, 0)])], (130000, 12000))
-    rebuild = n.definition('LG rebuild blur %s')
-    n.attach(n.sequence(rebuild)[-1], [iff(eq(arg('background'), 1), [n.call(PACK)])], None)
-    init = n.definition('LG initialize')
-    n.attach(n.sequence(init)[-1], [n.set(BUSY, 0)], None)
 
 # A calibration grid consists of column red/blue, row green and two
 # bright line colors shared by both axes. Store the actual axis samples,
