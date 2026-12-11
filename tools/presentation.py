@@ -8,7 +8,7 @@ from .glass_material import packed, rgb
 from .system_controls import API, LINE, TEXT, PAINT, SLIDE, SWITCH
 from .ui_labels import GLYPH, ICON, costume
 
-VERSION='0.9.4'
+VERSION='0.10.0'
 PANEL='Rectangle x %s y %s width %s height %s radius %s color %s'
 PICK='Picker %s x %s y %s width %s options %s value %s response %s bounce %s'
 TITLE='App label %s x %s y %s width %s scale %s align %s'
@@ -126,7 +126,7 @@ def home(n):
     config=[n.set('App diameter home',a('diameter')),
             *[n.set('App dock '+key,a(key)) for key in DOCK_MATERIAL]]
     body=[n.set('App lift',0),
-          iff(eq(v('App panel slot'),7),[n.set('App lift',mul(34,v('App size')))])]
+          iff(eq(v('App panel slot'),7),[n.set('App lift',mul(68,v('App size')))])]
     for i,y,action in [(5,-38,'About'),(1,-91,'Settings'),(7,-144,'More')]:
         anchor=add(y,v('App lift')) if i!=7 else y
         body.append(iff(NOT(eq(v('App panel slot'),i)),[
@@ -276,8 +276,8 @@ def show(n):
     return [n.set('App popup',key),n.set('App expand',1),n.set('App selected',0),
             n.set('App width',168),n.set('App origin x',-204),n.set('App origin y',-144),
             iff(eq(key,31),[n.set('App origin y',-38),n.set('App options','Version '+VERSION)]),
-            iff(eq(key,32),[n.set('App options','Background|Demo view')]),
-            iff(eq(key,33),[n.set('App options','Photo|Grid'),n.set('App selected',v('Background')),
+            iff(eq(key,32),[n.set('App options','Background|Demo view|Components')]),
+            iff(eq(key,33),[n.set('App options','Photo|Grid|Back'),n.set('App selected',v('Background')),
                 n.set('App amount speed',div(-2.9,maximum(.1,v('App time')))),
                 n.set('App child',0),n.set('App child speed',0)]),
             iff(lt(key,31),[n.set('App width',154),n.set('App origin x',156),
@@ -364,8 +364,10 @@ def events(n):
     setval=lambda k,x:n.replace('App values',k,x)
     # Gate the entire click, so dismissing a picker cannot also change a slider behind it.
     select=[n.set('App pick',sub(hit,200)),n.set('App expand',0),
-        iff(eq(key,32),[iff(eq(choice,1),[n.call(OPEN,33)],[n.set('App goal',2)])]),
-        iff(eq(v('App active picker'),33),[setval(4,choice),n.call(SYNC)]),
+        iff(eq(key,32),[iff(eq(choice,1),[n.call(OPEN,33)]),
+                        iff(eq(choice,2),[n.set('App goal',2)]),
+                        iff(eq(choice,3),[n.set('Library request',1)])]),
+        iff(eq(v('App active picker'),33),[iff(eq(choice,3),[n.call(OPEN,32)],[setval(4,choice),n.call(SYNC)])]),
         iff(lt(key,31),[setval(key,choice),
             iff(eq(key,26),[setval(27,n.item('App finish light',choice)),setval(28,n.item('App finish alpha',choice)),
                              setval(29,n.item('App finish blur',choice)),setval(30,n.item('App finish color',choice))]),

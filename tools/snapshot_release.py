@@ -57,11 +57,15 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
         files[str(published)] = f'inputs/Studio_{old}_as_released.sb3'
     if (ROOT / 'CHANGELOG.md').is_file():
         files['CHANGELOG.md'] = 'CHANGELOG.md'
+    if (ROOT / 'COMPONENTS.md').is_file():
+        files['COMPONENTS.md'] = 'COMPONENTS.md'
     if (ROOT / 'UPDATE_LOG.txt').is_file():
         files['UPDATE_LOG.txt'] = 'UPDATE_LOG.txt'
     if (ROOT / 'tools/compact_project.py').is_file():
         files['tools/compact_project.py'] = 'tools/compact_project.py'
-    for name in ('build_ui.py', 'ui_components.py', 'ui_labels.py', 'test_ui_components.cjs',
+    for name in ('README.md', 'build_ui.py', 'ui_components.py', 'ui_labels.py', 'test_ui_components.cjs',
+                 'catalog.py', 'catalog_art.py', 'catalog_demo.py', 'catalog_panels.py', 'test_catalog.cjs',
+                 'compact_blur.py', 'share_reporters.py', 'compact_helpers.py', 'test_scratch_save.cjs',
                  'test_ui_highlights.cjs', 'menu_layers.py', 'glass_material.py', 'material_api.py',
                  'test_ui_layers.cjs', 'test_materials.cjs', 'test_native_save.cjs',
                  'check_material_upgrade.py', 'test_layer_presentation.cjs','grid_rows.py',

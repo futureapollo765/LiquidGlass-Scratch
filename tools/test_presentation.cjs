@@ -33,7 +33,7 @@ async function run() {
     const controls = {
         5: {name:'About', y:-38, expanded:[-140,-38,168,46]},
         1: {name:'Settings', y:-91, expanded:[-157,0,142,300]},
-        7: {name:'More', y:-144, expanded:[-140,-126,168,80]}
+        7: {name:'More', y:-144, expanded:[-140,-109,168,114]}
     };
     const pose = id=>['x','y','w','h'].map(k=>slot(k,id));
     function checkDock() {
@@ -160,7 +160,7 @@ async function run() {
             pose(owner).forEach((v,i)=>near(v,controls[owner].expanded[i],1));
             if(owner===7) {
                 const rise = slot('y',1)-controls[1].y;
-                assert.ok(rise>=32 && rise<=34,'More must move both neighbors clear of its upper edge');
+                assert.ok(rise>=66 && rise<=68,'More must move both neighbors clear of its upper edge');
                 near(slot('y',5)-controls[5].y,rise);
                 report.neighborLift=rise;
             }
@@ -243,7 +243,7 @@ async function run() {
         });
         check('More opens the three-shape demo and Back returns to the dock',()=>{
             button(7);open(32);
-            assert.equal(app('options'),'Background|Demo view');
+            assert.equal(app('options'),'Background|Demo view|Components');
             choose(2);step(2);
             assert.ok(app('phase')>0 && app('phase')<1);
             until(()=>app('phase')>.82,'early drag');
@@ -362,7 +362,7 @@ async function run() {
         });
         check('Reopening More → Background keeps Grid until Photo is selected',()=>{
             button(7);open(32);choose(1);open(33);
-            assert.equal(app('options'),'Photo|Grid');
+            assert.equal(app('options'),'Photo|Grid|Back');
             choose(2);closed();assert.equal(Number(get('Background')),2);
             button(7);open(32);choose(1);open(33);
             assert.equal(Number(app('selected')),2);

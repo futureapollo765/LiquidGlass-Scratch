@@ -167,7 +167,7 @@ def bank_read(n,out,index):
                  [n.set(out,n.item('matBlurPhoto',index))])])
 
 
-def grid_sample(n):
+def grid_sample(n, *, tap=None):
     v=n.v;level=arg('level');x=v('matTileX');y=v('matTileY')
     body=[n.set('matGridStep',n.item('matLevelStep',level)),n.set('matCols',n.item('matLevelCols',level)),
           n.set('matRows',n.item('matLevelRows',level)),n.set('matTileX',sub(div(add(v('matTexX'),.5),v('matGridStep')),.5)),
@@ -183,8 +183,11 @@ def grid_sample(n):
                        (v('matRight'),mul(v('matFX'),sub(1,v('matFY')))),
                        (v('matBelow'),mul(sub(1,v('matFX')),v('matFY'))),
                        (add(v('matRight'),v('matBelow')),mul(v('matFX'),v('matFY')))]:
-        body.extend([bank_read(n,'matTap',add(v('matBase'),off)),n.set('matWeight',weight),
-            *[n.change('matGrid'+ch,mul(rgb(v('matTap'),ch),v('matWeight'))) for ch in 'RGB']])
+        if tap:
+            body.append(n.call(tap,add(v('matBase'),off),weight))
+        else:
+            body.extend([bank_read(n,'matTap',add(v('matBase'),off)),n.set('matWeight',weight),
+                *[n.change('matGrid'+ch,mul(rgb(v('matTap'),ch),v('matWeight'))) for ch in 'RGB']])
     return body
 
 

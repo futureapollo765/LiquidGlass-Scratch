@@ -31,6 +31,9 @@ NAMES = {k: (*RECT, *names, *(('enabled',) if k != METER else ()), *MATERIAL)
          for k, names in FIELDS.items()}
 API = {kind: signature(kind, names) for kind, names in NAMES.items()}
 REGISTER = 'UI register control %s at %s'
+SURFACE_NAMES = (*RECT, 'min width', 'min height', 'shape', 'radius', 'label', 'enabled', *MATERIAL,
+                 'is switch', 'style', 'on color', 'switch scale')
+SURFACE = signature('UI control surface', SURFACE_NAMES)
 PARSE = 'UI read choices %s'
 STEP = 'UI track controls'
 MOTION = 'UI animate control %s'
@@ -48,7 +51,7 @@ SLOTS = ('control', 'value', 'preview', 'initial', 'identity', 'minimum', 'maxim
          'axis', 'continuous', 'enabled', 'first choice', 'choices', 'leading', 'trailing',
          'indicator', 'momentum', 'lift', 'lift speed', 'bounce', 'stretch', 'fresh', 'response', 'accent', 'capsule', 'rail', 'rail x',
          'dye', 'dye speed', 'lift time', 'lens pull', 'pull speed', 'scrubbing')
-HELPERS = {REGISTER: ('kind','slot'), PARSE: ('items',), STEP: (), INPUT: ('slot',),
+HELPERS = {SURFACE: SURFACE_NAMES, REGISTER: ('kind','slot'), PARSE: ('items',), STEP: (), INPUT: ('slot',),
            PAINT: ('slot',), LENS: ('x','y','width','height'), LINE: ('x','y','width','height','color','transparency'),
            DRAW_ITEMS: ('slot',), DRAW_SLIDER: ('slot',), DRAW_NAV: ('slot',), MOTION: ('slot',)}
 
@@ -79,25 +82,37 @@ def parse(n):
                 n.change('UI token index',1)])]
 
 
-def wrapper(n,kind):
-    # Zero and negative author inputs must never become signed pen diameters.
-    v=n.v; a=arg; i=v('UI slot'); get,put=slot_ops(n,i)
+def surface(n):
+    """One native material and geometry setup shared by both control families."""
+    v=n.v; a=arg; i=v('UI slot'); _,put=slot_ops(n,i)
     from .switch_optics import prepare
     glass=next(c for c in n.procs if c.startswith('Glass %s x '))
-    label='items' if kind in CHOICES else ('title' if kind==NAV else 'label')
-    body=[n.set('UI slot',rnd(a('id'))),*n.clip('UI slot',1,8),
+    return [n.set('UI slot',rnd(a('id'))),*n.clip('UI slot',1,8),
           n.set('UI span w',abs_(a('width'))), n.set('UI span h',abs_(a('height'))),
-          *n.clip('UI span w', {SWITCH:88,NAV:152,SIDE:72}.get(kind,60),440),
-          *n.clip('UI span h', 52 if kind in (SLIDE,METER) else 44,300),
-          *(prepare(n,i) if kind==SWITCH else []),
-          n.call(glass,i,a('x'),a('y'),v('UI span w'),v('UI span h'),2 if kind in (SWITCH,TABS,SEG) else 1,
-                 {SIDE:24,SLIDE:22,METER:22}.get(kind,32),.5,a('distortion'),1,.92,
+          *n.clip('UI span w',a('min width'),440), *n.clip('UI span h',a('min height'),300),
+          iff(eq(a('is switch'),1),prepare(n,i)),
+          n.call(glass,i,a('x'),a('y'),v('UI span w'),v('UI span h'),a('shape'),
+                 a('radius'),.5,a('distortion'),1,.92,
                  -30,.055,0,0,0,18,.85,0,0,a('quality'),a('tint color'),a('transparency'),
                  a('brightness'),a('blur')),
-          put('label',a(label)),put('enabled',a('enabled') if kind!=METER else 0),
+          put('label',a('label')),put('enabled',a('enabled')),
           n.set('UI response bounce',a('bounce')),*n.clip('UI response bounce',0,.7),
           n.set('UI response time',a('response')),*n.clip('UI response time',0,4),
-          put('bounce',v('UI response bounce')),put('response',v('UI response time')),put('axis',a('axis') if kind in (SLIDE,METER)
+          put('bounce',v('UI response bounce')),put('response',v('UI response time'))]
+
+
+def surface_call(n, width, height, shape, radius, label, enabled, switch=False):
+    return n.call(SURFACE,*map(arg, RECT),width,height,shape,radius,label,enabled,*map(arg,MATERIAL),
+                  *((1,arg('style'),arg('on color'),arg('switch scale')) if switch else (0,'','',0)))
+
+
+def wrapper(n,kind):
+    v=n.v; a=arg; i=v('UI slot'); get,put=slot_ops(n,i)
+    label='items' if kind in CHOICES else ('title' if kind==NAV else 'label')
+    body=[surface_call(n,{SWITCH:88,NAV:152,SIDE:72}.get(kind,60),52 if kind in (SLIDE,METER) else 44,
+                       2 if kind in (SWITCH,TABS,SEG) else 1,{SIDE:24,SLIDE:22,METER:22}.get(kind,32),
+                       a(label),a('enabled') if kind!=METER else 0,kind==SWITCH),
+          put('axis',a('axis') if kind in (SLIDE,METER)
                                          else ('vertical' if kind==SIDE else 'horizontal'))]
     if kind in CHOICES:
         body += [put('first choice',n.length('UI choice labels')),n.call(PARSE,a('items')),
@@ -306,7 +321,7 @@ def install(n,studio):
         n.declare(code,NAMES[k],(*DEFAULT[k],*((1,) if k!=METER else ()),*FINISH))
     for code,names in HELPERS.items(): n.declare(code,names)
     install_switch(n)
-    defs={**{code:wrapper(n,k) for k,code in API.items()},REGISTER:register(n),PARSE:parse(n),
+    defs={**{code:wrapper(n,k) for k,code in API.items()},SURFACE:surface(n),REGISTER:register(n),PARSE:parse(n),
           STEP:tracking(n),INPUT:track(n),MOTION:animate(n),PAINT:paint(n),LINE:capsule(n),DRAW_ITEMS:draw_items(n),
           DRAW_SLIDER:draw_slider(n),DRAW_NAV:draw_nav(n),LENS:lens(n)}
     for j,(code,body) in enumerate(defs.items()):

@@ -2,6 +2,13 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.10.0 — component library
+
+- Open **More → Components** or press **U** for three interactive pages. The same examples work in the importable sprite.
+- Add Stepper, Page Control, Toolbar, Wheel Picker, Activity Indicator, Circular Progress, Pop-Up Button, Pull-Down Button, Action Sheet, Alert, Sheet and Popover. Each has a single editable My Block.
+- Keep a pop-up aligned to its original row as the chosen word travels back. Add a draggable sheet with two heights, draft selection, Cancel and Done. Clip moving text at stage edges and mask controls behind a panel.
+- Share repeated calculations and grid blur channels. Studio's uncompressed project data drops from 4,968,001 to 4,790,498 bytes with all original assets preserved.
+
 ## 0.9.4 — launcher settling and slider clicks
 
 - Let About, Settings and More finish their closing spring. Their corners and glass finish return continuously to the resting circle. Clicking a returning circle reopens it mid-motion.

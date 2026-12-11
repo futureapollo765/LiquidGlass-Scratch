@@ -252,7 +252,10 @@ async function run(compiler) {
       // The presentation's Three shapes scene uses the UI frame clock even
       // though it shares the raw renderer's LG demo targets procedure.
       point(-204,-144,true);point(-204,-144,false);tick(20);
-      point(-130,-143,true);point(-130,-143,false);tick(25);near(get('App screen'),2);
+      const entries=get('App options').split('|'), demo=entries.indexOf('Demo view');
+      assert.ok(demo>=0,'More must include Demo view');
+      const row=get('App pop y')+((entries.length-1)/2-demo)*get('App option pitch');
+      point(-130,row,true);point(-130,row,false);tick(25);near(get('App screen'),2);
       key('e');point(85,12,true);near(get('Effect owner'),4);near(get('Effect dt'),1/30,.001);
       point(180,12,true);key('e');near(get('Controls'),0);near(get('Effect owner'),0);
       point(85,10,true);near(get('grab'),0);
@@ -311,8 +314,9 @@ async function validatePackaging(){
     }
     const keys=Object.values(blocks).filter(b=>b.opcode==='event_whenkeypressed').map(b=>b.fields.KEY_OPTION[0]);
     const system=Object.values(blocks).some(b=>code(b)==='UI track controls');
-    assert.ok(keys.every(k=>(system?['g','n','r']:['g','r']).includes(k)));
-    if(system) assert.ok(keys.includes('n'),'Missing system controls shortcut');
+    const library=Object.values(blocks).some(b=>code(b)==='UI component library');
+    const expected=['g','r',...(system?['n']:[]),...(library?['u']:[])];
+    assert.deepEqual(keys.sort(),expected.sort(),'Unexpected or missing shortcut in the portable sprite');
     assert.ok(!Object.values(blocks).some(b=>b.mutation&&['LG demo','LG demo targets'].includes(b.mutation.proccode)));
   });
   const stage=project.targets.find(t=>t.isStage),bare=new JSZip();

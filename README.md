@@ -2,13 +2,16 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## Studio 0.9.4
+## Studio 0.10.0
+
+Choose **More → Components** or press **U** to try 12 new My Blocks. The [component guide](COMPONENTS.md) lists their inputs, events and examples. [Watch the walkthrough](versions/0.10.0/validation/components.mp4).
 
 Click the green flag. The three circles at the lower left expand in place into **About**, **Settings** and **More**, from top to bottom.
 
 - **About** shows the version. Click outside a popover to dismiss it.
 - **Settings** opens a dark, blurred sidebar beside a flat pane. Switch sections to adjust the material, lighting, motion, demo and menus. Drag a slider, tap or drag a switch, or click a choice like **Quality** to expand a checked list. **Reset** restores only the current section.
 - **More → Background** selects Photo or Grid. **More → Demo view** opens three draggable shapes. Join them, pull them apart or change the first shape with **1**, **2** and **3**. Use the top-left arrow to return.
+- **More → Components** opens a three-page gallery. Hold the Stepper, flick the Wheel Picker, select a format or pull the Paper size sheet between heights. Use **Home** on the toolbar to return.
 - **H** returns to the launcher with the presentation settings preserved. **R** restores defaults in the current mode. **N** opens the separate controls gallery, **C** opens the original menu demo and **G** switches to the raw renderer. The gallery and classic examples have their own settings.
 
 ![Settings on the photo background](versions/0.9.3/validation/settings.png)
@@ -36,6 +39,21 @@ About, Settings and More keep slots 5, 1 and 7 from their circular state through
 Use **Settings → Motion** to tune the shared response (0.34 seconds) and bounce (0.30). The same spring drives button lift and return, settings entry, page changes, pickers and controls. Turning Animations off removes the settling motion. Tracking a held pointer uses a shorter response to keep up with the drag. The standalone Menu block keeps its independent travel and growth inputs.
 
 The **Studio** includes the presentation and shape demo. The **Component** keeps its original example on startup and includes Rectangle and the updated control blocks. Import it to use the controls separately.
+
+## Component library
+
+Press **U** in either file. Edit the example calls in **UI component library** on the **Liquid Glass** sprite. Each new control occupies one of the existing eight IDs, including its associated panel.
+
+![A Wheel Picker and a checked Pop-Up Button above the toolbar and page dots](versions/0.10.0/validation/selection.png)
+
+| Page | Blocks to try |
+| --- | --- |
+| Progress | Stepper, Activity Indicator, Circular Progress |
+| Selection | Wheel Picker, Pop-Up Button, Pull-Down Button |
+| Presentation | Action Sheet, Sheet, Alert, Popover |
+| Every page | Toolbar, Page Control |
+
+**Pop-Up Button** changes the selected value. **Pull-Down Button** sends a command and keeps its original label. **Sheet** stores a draft until **Done**. The [component guide](COMPONENTS.md) includes a working Stepper-to-ring example and the Apple design references.
 
 ## System controls gallery
 
@@ -329,6 +347,7 @@ For `0.2.1`, the exact starting editor save and cleanup report are preserved wit
 | --- | --- |
 | `LiquidGlass_Studio.sb3` | Complete editable demo. |
 | `LiquidGlass_Component.sprite3` | Importable UI controls and renderer, with editable calls in its green-flag loop. |
+| `COMPONENTS.md` | Block inventory, inputs, interaction patterns and gallery guide. |
 | `EditorVerified.sb3` | Historical native-editor snapshot from before numbered releases; not the latest renderer. |
 | `versions/` | Preserved numbered projects, components, build source, documentation and SHA-256 manifests. |
 | `VERSION` / `CHANGELOG.md` | Latest build number and revision history. |
@@ -364,10 +383,19 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
+For **0.10.0**, Studio's `project.json` is **4,790,498 bytes** and the component's `sprite.json` is **4,472,514 bytes**. Studio gained 12 controls while its uncompressed JSON shrank by 177,503 bytes from 0.9.4. The largest of seven saves in the Scratch Foundation VM was **4,798,738 bytes**. Additional scripts or expanded editing lists use the remaining space.
+
+The builder shares repeated calculations inside Scratch blocks and packs identical grid blur channels. The background and every prefiltered color remain exact. Studio and the imported sprite use only native Scratch blocks and Pen. See the [validation results](versions/0.10.0/validation/) and [verification instructions](tools/README.md).
+
+```sh
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog.json LiquidGlass_Component.sprite3
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog_interpreted.json LiquidGlass_Component.sprite3 --interpreted
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.10.0
+```
+
 For **0.9.4**, Studio’s `project.json` is **4,968,001 bytes** and the component’s `sprite.json` is **4,505,555 bytes**. The validation folder includes launcher measurements at three bounce settings, slider checks with the compiler on and off, and stage recordings. Run the examples below from the project root with TurboWarp Desktop available. [Validation results](versions/0.9.4/validation/)
 
 ```sh
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.9.4
 node tools/test_settings_optics.cjs LiquidGlass_Studio.sb3 settings_optics.json
 node tools/test_lens_ink.cjs LiquidGlass_Studio.sb3 lens.json
 node tools/test_grid_pixels.cjs LiquidGlass_Studio.sb3 grid.json

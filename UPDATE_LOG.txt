@@ -66,3 +66,6 @@ Unify button and Settings springs. Expand from the current value and arrows, car
 
 0.9.4 - 120826
 Refine how About, Settings and More settle back into circles. Animate slider track clicks, including the eight effect sliders under E.
+
+0.10.0 - 121126
+Add 12 controls and a three-page gallery under More → Components or U. Reduce project.json to 4,790,498 bytes.

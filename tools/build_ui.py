@@ -107,6 +107,11 @@ def compact_ids(target, original_ids, document, *, studio):
               for ident in t.get(table,{})}
     protected={m['id'] for m in document.get('monitors',[]) if 'id' in m}
     private={}
+    # Sockets introduced in this build have no previous callers to
+    # preserve. Keep every preexisting public block and example binding.
+    new_codes={block['mutation']['proccode'] for key,block in blocks.items()
+               if key not in original_ids and isinstance(block,dict)
+               and block['opcode']=='procedures_prototype'}
     for block in blocks.values():
         if isinstance(block,list):
             if block[0] in (12,13):protected.add(block[2])
@@ -116,7 +121,7 @@ def compact_ids(target, original_ids, document, *, studio):
         code=m['proccode']
         args=json.loads(m['argumentids'])
         reserved.update(args)
-        if code.startswith(('LG ','UI ')):
+        if code.startswith(('LG ','UI ')) or code in new_codes:
             private[code]=args
         else:
             for binding in block['inputs'].values():
@@ -142,7 +147,7 @@ def compact_ids(target, original_ids, document, *, studio):
     ids={}
     for key, block in blocks.items():
         if key in protected or not isinstance(block,dict):continue
-        generated=key.startswith('lgpresent')
+        generated=key.startswith(('lgpresent','uidef'))
         if key in original_ids:
             if studio or block.get('topLevel') or block.get('comment') or block['opcode'].startswith('procedures_'):
                 continue
@@ -260,10 +265,18 @@ def add_ui(target, assets, document, studio):
     if 'UI track controls' not in codes:
         apply_safe_geometry(target,studio=studio)
         apply_system_controls(target,studio=studio)
+    from .catalog import install_catalog
+    install_catalog(target,studio)
     if studio:
         from .effect_sliders import install_effect_sliders
         install_effect_sliders(target)
     compact_ui(target,document,studio)
+    from .compact_blur import compact_blur
+    compact_blur(target,studio)
+    from .share_reporters import share_reporters
+    share_reporters(target,studio)
+    from .compact_helpers import factor_helpers
+    factor_helpers(target,studio)
     compact_ids(target,original_ids,document,studio=studio)
 
 

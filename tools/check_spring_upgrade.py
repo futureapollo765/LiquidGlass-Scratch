@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from .check_material_upgrade import load
 from .ui_headroom import logical_grid, logical_photo
+from .compact_blur import grid_blur
 from .menu_timing import TIMING_SUFFIX
 from .submenu_curve import SUFFIX as SUBMENU_CURVE_SUFFIX
 
@@ -24,7 +25,8 @@ def compare(before,after):
     new_lists={v[0]:v[1] for v in new['lists'].values()}
     assert logical_photo(old_lists)==logical_photo(new_lists), 'Original RGB'
     assert logical_grid(old_lists)==logical_grid(new_lists), 'Grid RGB'
-    for name in ('matBlurPhoto','matBlurGrid','UI artwork paths'):
+    assert grid_blur(old_lists)==grid_blur(new_lists), 'Grid blur texels'
+    for name in ('matBlurPhoto','UI artwork paths'):
         assert old_lists[name]==new_lists[name],name
     examples=[]
     for key,b in old['blocks'].items():
@@ -52,6 +54,7 @@ def compare(before,after):
     assert size<5_000_000 and 'Menu' in examples
     return dict(inputSHA256=hashlib.sha256(before.read_bytes()).hexdigest(),resultSHA256=hashlib.sha256(after.read_bytes()).hexdigest(),
                 originalAssets=len(old_assets),allOriginalArtworkAndBackgroundsUnchanged=True,logicalGridPixelsVerified=len(logical_grid(new_lists)),
+                logicalPhotoPixelsVerified=len(logical_photo(new_lists)),gridBlurSamplesVerified=len(grid_blur(new_lists)),
                 retiredGeneratedSampleTextures=len(retired),publicCallsWithPriorBindings=examples,jsonBytes=size)
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
