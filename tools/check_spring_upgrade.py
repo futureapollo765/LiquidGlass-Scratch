@@ -7,6 +7,7 @@ from .check_material_upgrade import load
 from .ui_headroom import logical_grid, logical_photo
 from .compact_blur import grid_blur
 from .compact_glyphs import row_ids
+from .photo_strips import photo_blur
 from .menu_timing import TIMING_SUFFIX
 from .submenu_curve import SUFFIX as SUBMENU_CURVE_SUFFIX
 
@@ -27,8 +28,8 @@ def compare(before,after):
     assert logical_photo(old_lists)==logical_photo(new_lists), 'Original RGB'
     assert logical_grid(old_lists)==logical_grid(new_lists), 'Grid RGB'
     assert grid_blur(old_lists)==grid_blur(new_lists), 'Grid blur texels'
-    for name in ('matBlurPhoto','UI artwork paths'):
-        assert old_lists[name]==new_lists[name],name
+    assert photo_blur(old_lists)==photo_blur(new_lists), 'Photo blur texels'
+    assert old_lists['UI artwork paths']==new_lists['UI artwork paths']
     if 'UI glyph row indices' in old_lists:
         assert row_ids(old_lists)==row_ids(new_lists), 'Glyph row mapping'
         assert old_lists['UI glyph distance rows']==new_lists['UI glyph distance rows'], 'Glyph coverage'
@@ -59,6 +60,7 @@ def compare(before,after):
     return dict(inputSHA256=hashlib.sha256(before.read_bytes()).hexdigest(),resultSHA256=hashlib.sha256(after.read_bytes()).hexdigest(),
                 originalAssets=len(old_assets),allOriginalArtworkAndBackgroundsUnchanged=True,logicalGridPixelsVerified=len(logical_grid(new_lists)),
                 logicalPhotoPixelsVerified=len(logical_photo(new_lists)),gridBlurSamplesVerified=len(grid_blur(new_lists)),
+                photoBlurSamplesVerified=len(photo_blur(new_lists)),
                 glyphRowsVerified=len(row_ids(old_lists)) if 'UI glyph row indices' in old_lists else 0,
                 retiredGeneratedSampleTextures=len(retired),publicCallsWithPriorBindings=examples,jsonBytes=size)
 if __name__=='__main__':

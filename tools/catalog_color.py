@@ -24,6 +24,7 @@ def face(n):
     i,v=arg('slot'),n.v
     get,_=slot_ops(n,i)
     x,y,w,_=space(n,i)
+    x,y=v('UI cx'),v('UI cy')
     sx,sy=n.item('scaleX',i),n.item('scaleY',i)
     cx=sub(x,mul(sx,sub(div(w,2),25)))
     return [n.call(LINE,cx,y,mul(sx,28),mul(sy,28),WHITE,0),
@@ -53,12 +54,13 @@ def input_color(n):
 
 
 def palette(n):
+    from .catalog_panels import item_focus
     i,v=arg('slot'),n.v
     get,_=slot_ops(n,i)
     x,w,s,top=(v(k) for k in ('UI panel x','UI panel w','UI panel scale','UI panel top'))
     j,cx,cy,diam=v('UI swatch'),v('UI swatch x'),v('UI swatch y'),v('UI swatch diameter')
     color=choice(n,get,j)
-    hot,checked=eq(j,v(HIT)),eq(color,v('UI draft'))
+    hot,checked=item_focus(n,j),eq(color,v('UI draft'))
     row=sub(j,1)
     return [label(n,v('UI draft'),x,sub(top,mul(23,s)),sub(w,30),v('UI panel font')),
             n.set('UI swatch',1),repeat(get('choices'),[

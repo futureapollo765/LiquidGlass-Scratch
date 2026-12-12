@@ -1,0 +1,75 @@
+{
+  "sha256": "f63f1ce12d56774b87db84bed9f2c83a6e157bf74cb4276f74344805ec778531",
+  "saves": [
+    {
+      "state": "presentation home",
+      "projectJsonBytes": 4974356
+    },
+    {
+      "state": "running, launcher closed",
+      "projectJsonBytes": 4975222
+    },
+    {
+      "state": "root menu open",
+      "projectJsonBytes": 4975918
+    },
+    {
+      "state": "child menu open, parent retained",
+      "projectJsonBytes": 4976535
+    },
+    {
+      "state": "slider held during adjustment",
+      "projectJsonBytes": 4978305
+    },
+    {
+      "state": "sidebar with active settings",
+      "projectJsonBytes": 4977729
+    },
+    {
+      "state": "vertical slider and progress view",
+      "projectJsonBytes": 4978098
+    },
+    {
+      "state": "photo rebuilt in bank 1",
+      "projectJsonBytes": 4977015
+    },
+    {
+      "state": "photo rebuilt in bank 0",
+      "projectJsonBytes": 4977031
+    }
+  ],
+  "gridStoredRows": 1,
+  "placementInputs": [
+    "alignment",
+    "expanded x",
+    "expanded y",
+    "open travel",
+    "open growth",
+    "close travel",
+    "close growth",
+    "bounce",
+    "submenu curve"
+  ],
+  "launcherCenter": [
+    120,
+    102
+  ],
+  "demoFinishes": [
+    "Smoked",
+    "Clear"
+  ],
+  "photoBankChecks": [
+    {
+      "index": 481,
+      "bank": 1,
+      "matchingPixels": 172800
+    },
+    {
+      "index": 172798,
+      "bank": 0,
+      "matchingPixels": 172800
+    }
+  ],
+  "photoPixelsRoundTripped": 172800,
+  "passed": true
+}

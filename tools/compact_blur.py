@@ -56,7 +56,7 @@ def grid_blur(lists):
     return result
 
 
-def mix_tap(n):
+def mix_tap(n, packed=False):
     v = n.v
     k = arg('index')
     level = v('matTapLevel')
@@ -75,7 +75,9 @@ def mix_tap(n):
     read_photo = iff(eq(n.item('matActiveBank', 1), 1),
                      [n.set('matTap', n.item('matBlurPhoto B', k))],
                      [n.set('matTap', n.item('matBlurPhoto', k))])
-    return [iff(eq(v('matReadBG'), 2), [read_grid], [read_photo]),
+    from .photo_strips import LIGHT, TONE
+    photo = [n.call(LIGHT, k), n.set('matTap', v(TONE))] if packed else [read_photo]
+    return [iff(eq(v('matReadBG'), 2), [read_grid], photo),
             *[n.change('matGrid' + ch, mul(rgb(v('matTap'), ch), arg('weight'))) for ch in 'RGB']]
 
 

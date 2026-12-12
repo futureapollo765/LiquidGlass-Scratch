@@ -11,7 +11,8 @@ const report = {compiler, runs: []};
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const kinds = ['Stepper','Page Control','Toolbar','Wheel Picker','Activity Indicator','Circular Progress',
     'Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover',
-    'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well'];
+    'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well',
+    'Scroll View','Gauge','Disclosure Group','Collection View','Split View','Text View','Edit Menu'];
 const close = (actual, expected, tolerance = .001) =>
     assert.ok(Math.abs(actual - expected) < tolerance, 'Expected ' + expected + ', got ' + actual);
 
@@ -91,7 +92,9 @@ function api(vm, s, run) {
         assert.ok(blocks.some(b=>b.opcode==='procedures_call'&&b.mutation.proccode===m.proccode),'Missing example '+kind);
         const names=JSON.parse(m.argumentnames), values=JSON.parse(m.argumentdefaults);
         assert.equal(names.length,values.length);
-        for (const f of ['id','x','y','width','height','distortion','tint color','transparency','brightness','blur','quality','response','bounce']) {
+        const material = kind === 'Scroll View' ? ['content width','content height','enabled'] :
+            ['distortion','tint color','transparency','brightness','blur','quality'];
+        for (const f of ['id','x','y','width','height',...material,'response','bounce']) {
             assert.ok(names.includes(f), kind+' missing '+f);
         }
         all[kind] = input => {
@@ -120,6 +123,10 @@ function api(vm, s, run) {
     function tap(x,y) { frame(x,y,true);frame(x,y,false); }
     const value=()=>item('UI value');
     const settle=(x=225,y=158)=>frame(x,y,false,3);
+    if (process.argv.includes('--views')) {
+        return require('./test_views.cjs').apiChecks({s,run,call,setup,frame,tap,settle,value,
+            replace:controls=>{active=controls;},bytes:()=>Buffer.byteLength(vm.toJSON())});
+    }
     if (process.argv.includes('--mixed')) {
         return require('./test_fields.cjs').mixedChecks({
             s,run,call,frame,tap,settle,replace:controls=>{active=controls;},
@@ -300,7 +307,7 @@ async function exercise(imported) {
     vm.on('COMPILE_ERROR',(...args)=>errors.push(args.map(String)));
     const s=clockwork(vm);
     const {get,num,item,step,click,key,mouse}=s;
-    if (process.argv.includes('--api-only') || process.argv.includes('--mixed')) {
+    if (process.argv.includes('--api-only') || process.argv.includes('--mixed') || process.argv.includes('--views')) {
         vm.greenFlag();step(2);vm.stopAll();
         api(vm,s,run);
         assert.deepEqual(errors,[]);
@@ -322,7 +329,7 @@ async function exercise(imported) {
         click(94,52);step(2,.6);assert.equal(num('UI modal'),5);
         click(94,16);step(2,.6);
         assert.equal(get('Library format name'),'JPEG');
-        click(118,-136);step(2,.7);assert.equal(num('Library page'),3);
+        click(112,-136);step(2,.7);assert.equal(num('Library page'),3);
         click(95,52);step(2,.6);
         assert.equal(num('UI modal'),2);verifyPanel(s);
         click(0,10);step(2,.7);
@@ -335,8 +342,9 @@ async function exercise(imported) {
         click(220,0);step(2,.7);
         assert.equal(num('UI modal'),0);
         await require('./test_fields.cjs').galleryChecks(vm,s,run);
+        require('./test_views.cjs').galleryChecks(vm,s,run);
         click(-66,-136);step(4);assert.equal(num('Library open'),0);
-        run.checks.push('Green flag to all six pages and Home, with no action sent through a presented sheet.');
+        run.checks.push('Green flag to all ten pages and Home, with no action sent through a presented sheet.');
     } else run.checks.push('Compiler off: green flag, U, click Stepper, observe ring value.');
     vm.stopAll();
     api(vm,s,run);

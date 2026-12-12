@@ -11,7 +11,7 @@ from .glass_material import REBUILD, set_list
 from .grid_rows import mod
 from .menu_layers import insert_before, procs, replace_body
 from .stable_pen import arg, iff
-from .ui_components import UIProgram, AND, NOT, add, div, eq, floor, lt, mul, repeat, square, sub
+from .ui_components import UIProgram, AND, NOT, add, div, eq, floor, gt, lt, mul, repeat, square, sub
 from .ui_headroom import (BASES, BUSY, CODE, CODES, COUNT, DELTAS, EXPAND, FIRST, PACK,
                           READ, RGB, SCAN, SECOND, SOURCE, UNPAIR, _pair, _unpair)
 
@@ -24,6 +24,78 @@ ENCODE = 'LG pair indices'
 MIDDLE = 'LG middle'
 LEFT, RIGHT = 'LG left sample', 'LG right sample'
 FLAT = 'LG pair number'
+LIGHT = 'LG read tone %s'
+TONE, COLUMN, ROW = 'LG tone RGB', 'LG tone column', 'LG tone row'
+COMPACT = 'LG store new tones'
+
+
+def photo_blur(lists):
+    """Read either native bank, including older uncompressed ones."""
+    values = lists['matBlurPhoto B' if int(lists['matActiveBank'][0]) else 'matBlurPhoto']
+    if COLUMN not in lists:
+        return values
+    result = list(map(int, values))
+    table = list(map(int, lists[DELTAS]))
+    for i in range(19200):
+        parent = lists[ROW][i // 160] + lists[COLUMN][i % 160] - 1
+        code = result[i]
+        result[i] = result[parent] + table[code] if code < len(table) else code - len(table)
+    return result
+
+
+def pack_tones(lists):
+    """Predict each 3-point sample from the containing 8-point tile.
+
+    Reuse the RGB correction dictionary already used by the full photo.
+    Literal outliers, the three lower resolution planes and both editable
+    banks keep full precision. No decompression cache survives a frame.
+    """
+    data = photo_blur(lists)
+    x = [i * 3 // 8 for i in range(160)]
+    y = [19201 + 60 * (i * 3 // 8) for i in range(120)]
+    offsets = {int(c): i for i, c in enumerate(lists[DELTAS])}
+    values = [offsets.get(c - data[x[i % 160] + y[i // 160] - 1], len(offsets) + c)
+              for i, c in enumerate(data[:19200])]
+    key = 'matBlurPhoto B' if int(lists['matActiveBank'][0]) else 'matBlurPhoto'
+    return {COLUMN: x, ROW: y, key: values + data[19200:]}
+
+
+def parent(n, index):
+    k = sub(index, 1)
+    return add(n.item(ROW, add(1, floor(div(k, 160)))), n.item(COLUMN, add(1, mod(k, 160))))
+
+
+def light(n):
+    i, v = arg('index'), n.v
+    active = eq(n.item('matActiveBank', 1), 1)
+    def read(offset):
+        return iff(active, [n.set(TONE, n.item('matBlurPhoto B', offset))],
+                   [n.set(TONE, n.item('matBlurPhoto', offset))])
+    return [read(i), iff(lt(i, 19201), [
+        iff(lt(v(TONE), n.length(DELTAS)), [
+            n.set('LG correction', n.item(DELTAS, add(1, v(TONE)))),
+            n.set('LG parent tile', parent(n, i)), read(v('LG parent tile')),
+            n.change(TONE, v('LG correction'))],
+            [n.set(TONE, sub(v(TONE), n.length(DELTAS)))])])]
+
+
+def next_bank(n, index, dest):
+    return iff(eq(n.v('matWriteBank'), 1), [n.set(dest, n.item('matBlurPhoto B', index))],
+               [n.set(dest, n.item('matBlurPhoto', index))])
+
+
+def store(n):
+    # Only called on an explicit rebuild. Finish packing in the inactive
+    # bank before publishing it. An interrupted build leaves the old one live.
+    v = n.v
+    i, name = v('LG store index'), 'LG store code'
+    return [n.set('LG store index', 1), repeat(19200, [
+        next_bank(n, i, 'LG new tone'), n.set('LG store tile', parent(n, i)),
+        next_bank(n, v('LG store tile'), 'LG prediction'),
+        n.set(name, n.list_op('data_itemnumoflist', DELTAS, ITEM=sub(v('LG new tone'), v('LG prediction')))),
+        iff(gt(v(name), 0), [n.change(name, -1)], [n.set(name, add(n.length(DELTAS), v('LG new tone')))]),
+        iff(eq(v('matWriteBank'), 1), [n.replace('matBlurPhoto B', i, v(name))],
+            [n.replace('matBlurPhoto', i, v(name))]), n.change('LG store index', 1)])]
 
 
 def texel(strip):
@@ -31,7 +103,7 @@ def texel(strip):
 
 
 def decode(lists):
-    base = lists['matBlurPhoto B' if int(lists['matActiveBank'][0]) else 'matBlurPhoto']
+    base = photo_blur(lists)
     offsets = list(map(int, lists[DELTAS]))
     def color(c, parent):
         return parent + offsets[c] if c < len(offsets) else c - len(offsets)
@@ -69,9 +141,7 @@ def first(n, i):
     return [n.call(UNPAIR, n.item(BASES, floor(div(add(i, 1), 2)))),
             iff(eq(mod(i, 2), 1), [n.set(CODE, v(FIRST))], [n.set(CODE, v(SECOND))]),
             iff(lt(v(CODE), n.length(DELTAS)), [
-                iff(eq(n.item('matActiveBank', 1), 0), [n.set(MIDDLE, n.item('matBlurPhoto', tile))],
-                    [n.set(MIDDLE, n.item('matBlurPhoto B', tile))]),
-                n.change(MIDDLE, n.item(DELTAS, add(1, v(CODE))))],
+                n.call(LIGHT, tile), n.set(MIDDLE, add(v(TONE), n.item(DELTAS, add(1, v(CODE)))))],
                 [n.set(MIDDLE, sub(v(CODE), n.length(DELTAS)))])]
 
 
@@ -104,7 +174,8 @@ def install(n):
     tile = v('LG tone')
     strip = v('LG row triplet')
     pin = [n.set('LG tone', 1), repeat(19200, [
-        iff(NOT(eq(n.item('matBlurPhoto', tile), n.item('matBlurPhoto B', tile))), [
+        n.call(LIGHT, tile), next_bank(n, tile, 'LG new tone'),
+        iff(NOT(eq(v(TONE), v('LG new tone'))), [
             n.set('LG row triplet', add(tile, mul(320, floor(div(sub(tile, 1), 160))))),
             repeat(3, [n.call(CENTER, strip), n.call(WRITE, strip), n.change('LG row triplet', 160)])]),
         n.change('LG tone', 1)])]
@@ -115,7 +186,7 @@ def install(n):
              if n.blocks[j]['fields']['LIST'][0] == 'matActiveBank']
     if len(swaps) != 1:
         raise ValueError('Expected one atomic material bank swap')
-    insert_before(n, swaps[0], [iff(eq(v('matBuildBG'), 1), [n.call(PIN)])])
+    insert_before(n, swaps[0], [iff(eq(v('matBuildBG'), 1), [n.call(PIN), n.call(COMPACT)])])
 
     i = arg('index')
     idx = v('LG strip index')
@@ -147,15 +218,24 @@ def compact_strips(target, studio):
     from .ui_headroom import logical_photo
     n = UIProgram(target, exporting=not studio)
     lists = dict(target['lists'].values())
-    if CENTER in n.procs or lists[SOURCE] or lists['matLevelStep'][0] != 3:
+    if CENTER in n.procs or lists[SOURCE] or lists['matLevelStep'][:2] != [3, 8]:
         return
     pixels = logical_photo(lists)
     blur = lists['matBlurPhoto B' if int(lists['matActiveBank'][0]) else 'matBlurPhoto']
     compressed = pack(pixels, blur)
+    compressed.update(pack_tones({**lists, **compressed}))
+    if photo_blur({**lists, **compressed}) != blur:
+        raise ValueError('Photo blur reconstruction differs from input')
     if decode({**lists, **compressed}) != pixels:
         raise ValueError('Photo strips failed the lossless comparison.')
     for name, values in compressed.items():
         set_list(n, name, values)
     for code in (CENTER, TRIO, WRITE, PIN, ENCODE):
         n.declare(code, () if code in (PIN, ENCODE) else ('strip',))
+    n.declare(LIGHT, ('index',))
+    n.declare(COMPACT, ())
+    n.define(LIGHT, light(n), (137000, 18800))
+    n.define(COMPACT, store(n), (137000, 21400))
+    from .compact_blur import TAP, mix_tap
+    replace_body(n, TAP, mix_tap(n, packed=True))
     install(n)

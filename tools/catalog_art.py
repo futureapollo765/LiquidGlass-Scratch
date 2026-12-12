@@ -1,5 +1,5 @@
 """Glass control artwork. Positions and masks refer to the same stage coordinates as input."""
-from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL, SEARCH, TREE, ENTRY, WELL, DATE, TIME, CONTEXT,
+from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL, SEARCH, TREE, ENTRY, WELL, DATE, TIME, CONTEXT, GAUGE,
                       RING, SHEET, SPIN, STEPPER, TOOLS, WHEEL, bound, choice, space)
 from .menu_layers import COVER, clamp1, count, insert_before, mix, sprite_alpha
 from .presentation import TITLE
@@ -28,7 +28,10 @@ def install_edge_clip(n):
     visible = AND(lt(x, 273), lt(y, 213))
     d = n.definition(DRAW)
     old = b[d]['next']
-    branch = n.emit(iff(AND(near, gt(n.item('UI widget', v('UI art id')), 0)), [
+    # System controls can enter beside gallery controls. Sending every
+    # edge letter through the same mask also prevents the Zoom readout
+    # from collapsing into a single stamp on the right stage boundary.
+    branch = n.emit(iff(near, [
         iff(visible, [n.set('UI path index', costume_info('number')), n.call(MASK)])], []), d)
     b[d]['next'] = branch
     b[branch]['inputs']['SUBSTACK2'] = [2, old]
@@ -55,7 +58,7 @@ def arc(n):
     return [iff(gt(amount, 0), [
         Node('pen_penUp'), costume('Reference photo'), Node('pen_setPenColorToColor', {'COLOR': c}),
         Node('pen_setPenSizeTo', {'SIZE': maximum(2, mul(.102, r))}), transparency(0),
-        go(x, add(y, r)), n.set('UI dial angle', 0), mask(), Node('pen_penDown'),
+        n.set('UI dial angle', n.v('UI arc start')), go(dx, dy), mask(), Node('pen_penDown'),
         n.set('UI dial steps', math('ceiling', mul(84, amount))),
         repeat(n.v('UI dial steps'), [
             n.change('UI dial angle', div(mul(amount, 360), n.v('UI dial steps'))),
@@ -103,7 +106,7 @@ def parts(n):
     i = arg('slot')
     get, _ = slot_ops(n, i)
     x, y, w, h = space(n, i)
-    lift = v('UI focus lift')
+    lift = v('UI item lift')
     j, pos, span = v('UI option number'), v('UI option x'), v('UI partition')
     hot = v('UI raised part')
     half = minimum(46, div(w, 2))
@@ -121,7 +124,7 @@ def parts(n):
             label(n, join(get('label'), join('  ', get('value'))), add(left, 16), y, sub(w, 120), .96, 'left')]),
         n.call(LINE, split, y, 1.1, minimum(21, sub(h, 20)), WHITE, 66), n.set('UI option number', -1),
         repeat(2, [n.set('UI option x', add(split, mul(j, div(half, 2)))),
-                   *focus(eq(j, get('part'))),
+                   *focus(eq(j, get('last part'))),
                    n.set('UI tool alpha', 0), iff(disabled, [n.set('UI tool alpha', 68)]),
                    n.set('UI arm', add(13, mul(hot, 3))),
                    n.call(LINE, pos, y, v('UI arm'), 2, WHITE, v('UI tool alpha')),
@@ -130,10 +133,11 @@ def parts(n):
     tools = [n.set('UI partition', div(sub(w, 5), maximum(1, get('choices')))),
              n.set('UI option number', 1), repeat(get('choices'), [
                  n.set('UI option x', add(add(left, 2.5), mul(span, sub(j, .5)))),
-                 *focus(eq(j, get('part'))),
+                 *focus(eq(j, get('last part'))),
                  label(n, choice(n, get, j), pos, y, sub(span, 10), add(.92, mul(.085, hot))),
                  n.change('UI option number', 1)])]
-    sharing = AND(eq(v('UI modal'), i), AND(gt(v('UI modal layer'), 0), eq(v('UI shared title'), 1)))
+    sharing = AND(eq(v('UI morph id'), i), eq(v('UI shared title'), 1))
+    x, y = v('UI cx'), v('UI cy')
     source = [n.set('UI face title', get('label')), n.set('UI face offset', 0),
               n.set('UI ink scale x', n.item('scaleX', i)), n.set('UI ink scale y', n.item('scaleY', i)),
               iff(OR(eq(get('kind'), POPUP), eq(get('kind'), PULL)), [
@@ -143,14 +147,7 @@ def parts(n):
                       n.call('UI symbol %s x %s y %s', 'up', sub(add(x, div(w, 2)), 20), add(y, 4)),
                       n.set('UI arrow y', sub(y, 4))], [n.set('UI arrow y', y)]),
                   n.call('UI symbol %s x %s y %s', 'down', sub(add(x, div(w, 2)), 20), v('UI arrow y'))]),
-              # A detached sheet can leave its source visible. Restore that
-              # dimmed caption only after the title has reached the sheet.
-              iff(sharing, [
-                  n.set('UI return label', 0),
-                  iff(eq(get('kind'), SHEET), [
-                      n.set('UI return label', clamp1(mul(4, sub(v('UI opening'), .75))))]),
-                  *sprite_alpha(n, mul(v('UI ink strength'), v('UI return label')))]),
-              iff(gt(v('UI ink opacity'), .002), [
+              iff(NOT(sharing), [
                   n.call(TEXT, v('UI face title'), sub(x, v('UI face offset')), y,
                          sub(sub(w, 24), mul(2, v('UI face offset'))), 'center')]),
               n.set('UI ink scale x', 1), n.set('UI ink scale y', 1)]
@@ -172,10 +169,10 @@ def pickers(n):
             n.set('UI option number', 1), repeat(get('section'), [
                 n.set('UI dot size', minimum(6.8, mul(.6, pitch))),
                 iff(OR(AND(gt(get('window'), 0), lt(j, 3)),
-                       AND(lt(add(get('window'), get('section')), get('maximum')), gt(j, 7))),
+                       AND(lt(add(get('window'), get('section')), get('maximum')), gt(j, 8))),
                     [n.set('UI dot size', mul(size, .67)),
-                     iff(OR(eq(j, 1), eq(j, 9)), [n.set('UI dot size', mul(.6, size))])]),
-                iff(eq(index, get('part')), [n.change('UI dot size', mul(3, v('UI focus lift')))]),
+                     iff(OR(eq(j, 1), eq(j, 10)), [n.set('UI dot size', mul(.6, size))])]),
+                iff(eq(index, get('last part')), [n.change('UI dot size', mul(3, v('UI item lift')))]),
                 n.call(LINE, dot_x(j), y, size, size, WHITE, 65), n.change('UI option number', 1)]),
             n.set('UI dot size', minimum(8.4, mul(.8, pitch))),
             n.call(LINE, dot_x(bound(sub(get('indicator'), get('window')), 1, get('section'))),
@@ -189,7 +186,7 @@ def pickers(n):
                  n.set('UI row distance', sub(j, get('indicator'))),
                  iff(AND(AND(gt(j, 0), NOT(gt(j, get('choices')))), lt(abs_(d), 2.42)), [
                      n.set('UI row scale', sub(1.03, mul(.145, abs_(d)))),
-                     iff(eq(j, get('part')), [n.change('UI row scale', mul(.06, v('UI focus lift')))]),
+                     iff(eq(j, get('last part')), [n.change('UI row scale', mul(.06, v('UI item lift')))]),
                      *sprite_alpha(n, mul(live, clamp1(sub(1.1, mul(.46, abs_(d)))))),
                      label(n, choice(n, get, j), x, sub(y, mul(mul(pitch, 2), math('sin', mul(30, d)))),
                            sub(w, 20), v('UI row scale'))]),
@@ -198,31 +195,31 @@ def pickers(n):
 
 
 def paint(n):
+    from .catalog_views import DRAW, METER
     from .catalog_fields import FIELD, ROWS
     from .catalog_color import FACE
     i = arg('slot')
     get, _ = slot_ops(n, i)
     k = get('kind')
     v=n.v
-    # Fade the label as one unit before a larger panel cuts it in two.
-    # The time field transfers its title to the panel and the context menu
-    # keeps its source visible as a preview.
-    cover=AND(lt(abs_(sub(v('UI panel x'),n.item('x',i))),add(div(v('UI panel w'),2),mul(.24,n.item('w',i)))),
-              lt(abs_(sub(v('UI panel y'),n.item('y',i))),div(add(v('UI panel h'),n.item('h',i)),2)))
-    overlay=OR(eq(v('UI modal kind'),DATE),OR(eq(v('UI modal kind'),TIME),eq(v('UI modal kind'),WELL)))
+    # Dim the rest of the page as a unit. Protected stamps clip only the
+    # portion actually behind the lens. A picker can cross a nearby field
+    # without erasing every letter on the uncovered side of the field.
     return [n.set('UI draw layer', 0), n.call('UI artwork face %s', 'background'),
-            n.set('UI focus lift', clamp1(get('lift'))), n.set('UI ink strength', 1),
-            iff(AND(eq(get('enabled'), 0), NOT(OR(eq(k, RING), eq(k, SPIN)))), [n.set('UI ink strength', .44)]),
+            n.set('UI focus lift', clamp1(get('lift'))), n.set('UI item lift',clamp1(get('view focus'))),
+            n.set('UI ink strength', 1),
+            iff(AND(eq(get('enabled'), 0), NOT(OR(eq(k, GAUGE),OR(eq(k, RING), eq(k, SPIN))))), [n.set('UI ink strength', .44)]),
             iff(gt(n.v('UI modal layer'), 0), [
                 n.set('UI ink strength', mul(n.v('UI ink strength'), sub(1, mul(.34, n.v('UI opening'))))),
-                iff(AND(overlay,AND(cover,NOT(OR(eq(k,PAGES),eq(k,TOOLS))))),[n.set('UI ink strength',mul(v('UI ink strength'),
-                                                                  clamp1(sub(1,mul(v('UI opening'),3))))) ]),
+                iff(eq(v('UI morph id'),i),[n.set('UI ink strength',0)]),
                 iff(AND(eq(k,CONTEXT),eq(v('UI modal'),i)),[n.set('UI ink strength',1)])]),
             *sprite_alpha(n, n.v('UI ink strength')),
             iff(gt(n.v('UI ink strength'), .002), [
+                n.set('UI cx',n.item('x',i)),n.set('UI cy',n.item('y',i)),
+                iff(eq(get('widget'),3),[n.call(DRAW,i)], [iff(eq(k,GAUGE),[n.call(METER,i)],[
                 iff(OR(eq(k, SEARCH),eq(k,ENTRY)), [n.call(FIELD,i)], [
                     iff(eq(k, TREE), [n.call(ROWS,i)], [
                         iff(OR(eq(k, PAGES), eq(k, WHEEL)), [n.call(PICKERS, i)],
                             [iff(OR(eq(k, SPIN), eq(k, RING)), [n.call(INDICATORS, i)],
-                                 [iff(eq(k,WELL),[n.call(FACE,i)],[n.call(PARTS,i)])])])])])]),
+                                 [iff(eq(k,WELL),[n.call(FACE,i)],[n.call(PARTS,i)])])])])])])])]),
             *sprite_alpha(n, 1)]

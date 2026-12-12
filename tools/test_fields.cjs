@@ -6,15 +6,16 @@ const assert = require('node:assert/strict');
 async function galleryChecks(vm, s, run) {
     const {get,num,item,click,key,step,point}=s;
     const settle=()=>step(2,.75);
-    click(136,-136);settle();
+    click(127,-136);settle();
     assert.equal(get('UI kind')[4],'Search Field');
     assert.equal(get('UI kind')[5],'Hierarchical List');
     click(0,85);settle();
     assert.equal(num('UI text focus'),5);
-    for(const c of ['u','n','g','r',' ','2','ArrowLeft']) key(c);
+    for(const c of ['u','n','g','r',' ','2','ArrowLeft','l']) key(c);
     assert.equal(num('Library open'),1);
     assert.equal(num('Library page'),4);
-    assert.equal(get('Library filter'),'ungr ');
+    assert.equal(get('Library filter'),'ungr l');
+    assert.equal(get('LG lens profile'),'Liquid','Typing l switched the profile');
     settle();assert.equal(item('UI section',6),0);
     click(101,85);settle();
     assert.equal(get('UI action'),'Clear');
@@ -56,7 +57,9 @@ async function galleryChecks(vm, s, run) {
     assert.equal(item('UI indicator',6),68);
     assert.equal(num('Library folder'),4);
     run.checks.push('Typed all four launcher keys, space, number, erase, search and cancel. The native question accepted a mixed-case answer and selected the matching grandchild.');
-    click(154,-136);settle();
+    click(143,-136);settle();
+    key('l');assert.equal(get('LG lens profile'),'EffOnly');
+    key('l');assert.equal(get('LG lens profile'),'Liquid');
     assert.deepEqual(get('UI kind').slice(0,3),['Date Picker','Time Picker','Context Menu']);
     click(-94,57);settle();
     assert.equal(num('UI modal'),1);
@@ -80,7 +83,7 @@ async function galleryChecks(vm, s, run) {
     assert.equal(num('Library time'),570);assert.equal(num('Library day'),20261211);
     assert.equal(num('Library done'),0);
     run.checks.push('Changed day and minutes, used the primary tap, swept to noon and reset the event with a second context gesture.');
-    click(172,-136);settle();
+    click(159,-136);settle();
     assert.deepEqual(get('UI kind').slice(3,5),['Text Field','Color Well']);
     click(0,67);settle();click(101,67);settle();
     for (const k of 'team sync') key(k);
@@ -321,7 +324,7 @@ function apiChecks({s,run,call,setup,frame,tap,settle,value,replace}) {
 function mixedChecks({s,run,call,frame,tap,settle,replace,byteLength}) {
     const {get, num, mouse} = s;
     // Schedule next to a live filter, one whole page in a single frame.
-    // All eight slots are occupied, including one existing control.
+    // Exercise the original eight slots together, including one existing control.
     mouse(228,170,false);call('LG initialize');
     const controls=[
         ['Search Field',{id:1,x:-114,y:138,width:198,height:44,'focused width':218,value:''}],
@@ -336,7 +339,8 @@ function mixedChecks({s,run,call,frame,tap,settle,replace,byteLength}) {
     replace(controls);
     let peak=0;
     const check = () => {
-        assert.deepEqual(get('UI kind'),controls.map(c=>c[0]));
+        assert.deepEqual(get('UI kind'),[...controls.map(c=>c[0]),'','','','']);
+        assert.deepEqual(get('active').slice(8).map(Number),[0,0,0,0]);
         const bytes=byteLength();
         assert.ok(bytes<5000000,'Mixed scene exceeds 5 MB at '+bytes);
         peak=Math.max(peak,bytes);
@@ -368,6 +372,6 @@ function mixedChecks({s,run,call,frame,tap,settle,replace,byteLength}) {
     assert.equal(get('UI value')[7],3);
     assert.deepEqual(get('UI value').slice(0,7),original);
     run.mixedPeakVmJsonBytes=peak;
-    run.checks.push('All seven new controls registered together with a Stepper. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. Values in the other slots were unchanged.');
+    run.checks.push('Seven field controls and a Stepper kept four unused slots inactive. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. The other slots retained their values.');
 }
 module.exports={galleryChecks,apiChecks,mixedChecks};

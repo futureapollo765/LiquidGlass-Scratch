@@ -1,6 +1,6 @@
 # Liquid Glass component guide
 
-Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Use the toolbar or drag across the dots to change pages. Click outside an active text field before using **U** to leave. [Watch the new examples](versions/0.11.0/validation/fields.mp4).
+Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Use the toolbar or drag across the dots to change pages. Click outside an active text field before using shortcuts. [Watch the new examples](versions/0.12.0/validation/motion.mp4).
 
 | Page | Try this |
 | --- | --- |
@@ -10,12 +10,16 @@ Click the green flag and choose **More → Components** in Studio. In either the
 | Browse | Expand **Artwork** or type **post**. Select **Posters** and cancel the filter to get back to the full list. Drag the rows to scroll. |
 | Schedule | Tap the date to pick a day. Drag the minutes and tap **Done**. Tap the event to toggle completion, or hold it and slide to **Set to noon**. |
 | Customize | Rename the event, scrub across the colors and release on the tint you want. Choose **View in Schedule** to see the new event. |
+| Backdrop | Drag an empty area to pan. Tap the slider to zoom. Choose **Grid**, then try **A** to let the background move by itself. |
+| Swatches | Open **Finish** and choose a material. Tap a swatch to tint the same group. |
+| Intervals | Select a routine on the left. Drag the notes below the split view to read the next lines. |
+| Edit | Tap the top note and choose **Copy**. Tap the second note and choose **Paste**. Try holding a note and sliding to **Cut**. |
 
 ## Use a block in your own project
 
 1. Import **LiquidGlass_Component.sprite3** using **Upload Sprite**, or work on the **Liquid Glass** sprite in a Studio copy. Keep the Pen extension, costumes and lists together.
-2. Find the definition of **UI component library**. Duplicate one of its pink calls into your own layout between **UI begin** and **UI input**. Replace the example's moving x coordinate with your desired center. You can also drag a new call directly from **My Blocks**.
-3. Assign a distinct integer ID from 1 to 8 to every simultaneous control. You can reuse IDs on other screens. The button and the panel it presents use a single slot.
+2. Find **UI component library**. Duplicate a pink call into your own layout between **UI begin** and **UI input**. Replace the moving x coordinate and the ID expression with your own center and ID. Alternatively, drag a new call directly from **My Blocks**.
+3. Assign a distinct integer ID from 1 to 12 to every simultaneous control. You can reuse IDs on other screens. A button and its panel use one slot. In the supplied gallery, 7 and 8 belong to the toolbar and dots. The incoming page borrows 9–12 while the old page leaves.
 4. Keep one rendering loop. The example navigation, caption and event blocks are optional. Replace those calls when using your own layout. Keep the supplied pointer and green-flag setup.
 
 The following shows the order of the existing Scratch blocks for a standalone layout. Each indented multi-line call is one My Block. Here the Stepper changes the ring through a variable named **copies**.
@@ -47,6 +51,46 @@ end
 ~~~
 
 **Reading events.** A constant value initializes an interactive control. Changing the supplied value updates it. Read item **id** in **UI value** for the committed value or **UI preview** for a draft. A change or command broadcasts **UI activated**. **UI source** gives the ID. **UI action** names the event, command or selection. **UI path** carries its value, which may be text, a color, a number or a one-based index. For same-frame handling, check **UI fired** immediately after **UI input**.
+
+## Views and editing in 0.12.0
+
+Begin each call with **id, x, y, width, height**. Follow the table from left to right, then append the eight [finish inputs](#common-inputs). **Scroll View** is transparent and ends after **bounce** and **response**. Separate items, colors and details with `|`. Selections start at 1.
+
+| My Block | Inputs after height | Result |
+| --- | --- | --- |
+| Scroll View | content width, content height, enabled, bounce, response | **UI scroll x** and **UI scroll y** give the signed displacement. Use an ID below any controls that should intercept a drag. |
+| Gauge | label, value, minimum, maximum, unit, color | A read-only arc, current value and endpoint labels. Reversed bounds are sorted and equal bounds produce an empty arc. |
+| Collection View | items, colors, columns, value, row height, enabled | A scrollable grid. A tap selects an item by index. Supply one `#RRGGBB` per item. Columns are limited to 1–6 and the available width. |
+| Disclosure Group | label, items, value, expanded, row height, enabled | **height** is the collapsed header height. Tap the header to expand the same surface. **UI open** is 0 or 1. The header sends its label and open state. An option sends its name and index. |
+| Split View | items, details, value, sidebar width, row height, enabled | Selecting a sidebar row highlights it and transitions to the matching detail. A tap on the detail leaves the selection alone. |
+| Text View | items, line height, text scale, enabled | Read-only lines. Drag to scroll. Use explicit line breaks with `|` and a scale of 0.55–1.4. |
+| Edit Menu | label, items, hold, panel width, pull, enabled | Tap, or hold for **hold** seconds and slide to a command. **UI action** is the command and **UI path** is its index. Use the last button for overflow. |
+
+Collection, disclosure, split and text views accept up to 64 rows or items. The gallery handles Edit Menu events for whole notes inside Scratch. Its clipboard belongs to the example and never reads the device clipboard. In a new project, handle the returned command in your own code.
+
+### Move content behind a stationary control
+
+Place **Scroll View** first in the layout, followed by your glass controls. Read its offsets after **UI input**. This example uses a 600 × 450 source area for 125% zoom on a 480 × 360 Stage.
+
+~~~text
+UI begin
+Scroll View (1) x (0) y (0) width (480) height (360)
+    content width (600) content height (450) enabled (1) bounce (0.23) response (0.34)
+Gauge (2) x (0) y (0) width (144) height (144)
+    label (Zoom) value (125) minimum (100) maximum (150) unit (%) color (#71E5FF)
+    distortion (1) tint color (#324965) transparency (56) brightness (1)
+    blur (6) quality (2) bounce (0.23) response (0.34)
+UI input
+Backdrop x (item (1) of [UI scroll x]) y (item (1) of [UI scroll y]) zoom (125)
+LG advance
+UI settle
+LG render
+UI release buffers
+~~~
+
+**Backdrop** controls the shared photo or grid and uses no slot. Zoom is 100–150%. Pan stops at the edge of the source. At 125%, the limits are ±60 horizontally and ±45 vertically. **Backdrop x (0) y (0) zoom (100)** restores the full stage. For your own artwork, use the returned offsets to position the content you draw. The viewport alone cannot mask arbitrary sprites.
+
+**Lens profile (Liquid)** selects the curved rim. **Lens profile (EffOnly)** restores the quadratic displacement. Call it after **LG initialize**. Its choice persists until another call or initialization. In the gallery, open a date picker on **Schedule** and press **A**. Watch the same line move outside and inside the rim. Press **L** to compare, then **A** again to return to the manual pose.
 
 ## Fields, lists and pickers in 0.11.0
 
@@ -115,11 +159,11 @@ For lists longer than seven entries, the panels show six choices and a navigatio
 | Inputs | Default or range |
 | --- | --- |
 | id, x, y, width, height | First five inputs. Stage center is (0, 0). Positive y is up. Width and height are full dimensions. Negative sizes are normalized before computing radii. |
-| enabled | 1 on interactive controls. Set to 0 to dim and disable them. The two read-only indicators omit this input. |
+| enabled | 1 on interactive controls. Set to 0 to disable them. The read-only indicators and Gauge omit this input. |
 | distortion, tint color, transparency, brightness | 1, #324965, 56, 1. Distortion ranges from −3 to 3. A transparency of 100 removes the colored coat. Brightness accepts −100 to 100. |
 | blur, quality | 6 and 2. Blur accepts fractional radii from 0 to 20. Quality is a sampling step from 1 to 4. Smaller steps add detail and cost more rendering time. |
 | bounce, response | 0.23 and 0.34 seconds for the new controls. Bounce accepts 0 to 0.70. Set response to 0 for immediate settling or up to 4 seconds for slower motion. |
-| pull | The ten controls with panels take this before enabled. Use 0 to suppress pulling, 1 for normal travel or up to 2 for more movement. |
+| pull | Controls that present panels take this before enabled. Use 0 to suppress pulling, 1 for normal travel or up to 2 for more movement. |
 | panel width, medium, large | Width is capped at 452. Minimum widths are 258 for Date Picker, 208 for Time Picker, 248 for Color Well, 220 for Sheet and 138 otherwise. Medium and large specify sheet heights. The renderer reserves space for the header and rows, at least 30 units between stops, and stage margins. |
 
 The gallery calls normally use a #26384F coat, 49% transparency, brightness 0 and blur 7. The event and its preview button use the chosen tint at 40% transparency. Change the call itself to try another finish.
@@ -136,7 +180,19 @@ The gallery calls normally use a #26384F coat, 49% transparency, brightness 0 an
 
 See [the main guide](README.md) for the original block inputs, keyboard shortcuts and background editing.
 
+## Coverage and remaining components
+
+The [Apple component index](https://developer.apple.com/design/human-interface-guidelines/components) includes app controls, system experiences and components for other platforms. The ten gallery pages contain 26 reusable controls. The navigation and classic examples above remain available separately.
+
+| Area | What still needs a dedicated block or behavior |
+| --- | --- |
+| Content and layout | Image views, charts, general-purpose labels, sortable multi-column tables and drag-and-drop between panes. The current collection uses labeled swatches and Split View uses paired strings. |
+| Actions and input | An activity or share sheet, iPad menu bar, an onscreen keyboard, editable multiline text, selection ranges and undo. The two fields already support Scratch's own input prompt. |
+| System experiences | Status and window chrome, widgets, notifications, Quick Actions and Live Activities would be simulations. Native sharing, web content and OS services need a host beyond the Pen sprite. |
+
 ## Design references and limits
+
+The new blocks draw on Apple's [scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views), [collections](https://developer.apple.com/design/human-interface-guidelines/collections), [disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) and [split views](https://developer.apple.com/design/human-interface-guidelines/split-views). The gallery pairs [gauges](https://developer.apple.com/design/human-interface-guidelines/gauges) with their input controls and demonstrates the separate roles of [text views](https://developer.apple.com/design/human-interface-guidelines/text-views) and [edit menus](https://developer.apple.com/design/human-interface-guidelines/edit-menus).
 
 - [Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/?time=867) demonstrates retargeting a moving spring. The menu, controls and sheet share the renderer's elapsed-time spring with retained velocity. Panel travel uses 84% of the growth response. Direct manipulation tracks the held pointer, and the wheel and sheet use release velocity when settling. Spinner rotation uses elapsed time.
 - [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) and [Build a UIKit app with the new design](https://developer.apple.com/videos/play/wwdc2025/284/?time=1139) show how material, source position and presentation work together. Panels are fitted to the stage before interpolation. The Sheet becomes denser at the higher stop. At rest the row capsule has a 7.5-unit inset and the outer corner adds the same amount to its radius.

@@ -2,6 +2,14 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.12.0 — live refraction, views and editing
+
+- Add Scroll View, Gauge, Collection View, Disclosure Group, Split View, Text View and Edit Menu in both files. Try **U** and pages 7–10. The gallery now has 26 controls and skips intermediate pages when jumping across the dots.
+- Give the backdrop and the glass a shared pan and zoom. Press **A** in the gallery to move the image under a stationary lens. **L** switches between the new Liquid profile and the original EffOnly displacement.
+- Expand ten kinds of panel from the original control. Carry the label into the panel, keep a single optical surface during reversal and fade between highlighted rows. Smooth the launcher symbols and clip text at the stage edges.
+- Increase capacity from eight to twelve simultaneous controls. Widen and separate the default date and time fields. All previous public control inputs remain available.
+- Pack the first blur level with exact RGB differences and reduce repeated Scratch blocks. Studio uses 4,969,767 bytes of uncompressed JSON. The importable sprite uses 4,696,161 bytes.
+
 ## 0.11.0 — search, selection and contextual actions
 
 - Add Search Field, Text Field, Hierarchical List, Date Picker, Time Picker, Context Menu and Color Well. Each uses a single My Block in Studio and the standalone sprite.

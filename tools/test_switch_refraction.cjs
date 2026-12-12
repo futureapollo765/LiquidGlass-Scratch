@@ -4,17 +4,19 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const H = require('./vm_harness.cjs');
+const {expected} = require('./test_optical_profile.cjs');
 const [file, path] = process.argv.slice(2);
 const report = {sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'), runs: []};
 const near = (observed, expected) => assert.ok(Math.abs(observed - expected) < 1e-5,
     'Sample coordinate ' + observed + ' differs from ' + expected);
-async function run(compiler) {
+async function run(compiler,profile) {
     const vm = await H.loadProject(file, {compiler});
     const call = (name, ...args) => H.invoke(vm, 'Liquid Glass', name, args);
     const v = name => H.getVariable(vm, 'Liquid Glass', name);
     const set = (name, value) => {v(name).value = value;};
     vm.setCompilerOptions({enabled: compiler});
     call('LG initialize');
+    call('Lens profile %s',profile);
     for (const [name, value] of Object.entries({'UI thumb x':0,'UI switch y':0,'UI thumb width':58,
         'UI thumb height':38,'UI optical band':9.5,'UI optical step':2,'UI optical blur':4,'UI ink opacity':1})) {
         set(name,value);
@@ -26,7 +28,7 @@ async function run(compiler) {
             set('UI chord y',y);
             call('UI transmit glass from %s to %s',x-.5,x+.5);
             const dx=x-Math.min(10,Math.max(-10,x)), radius=Math.hypot(dx,y);
-            const offset=Math.max(0,radius-9.5)**2/10*strength;
+            const offset=expected(profile,9.5,radius-19,strength);
             const u=v('matTexX').value-240, w=179-v('matTexY').value;
             near(v('UI switch offset').value,offset);
             near(u,x-dx*offset/(radius||1));
@@ -46,7 +48,7 @@ async function run(compiler) {
             set('UI chord y',y);
             call('UI transmit glass from %s to %s',x-.5,x+.5);
             const dx=x-Math.min(9.5,Math.max(-9.5,x)), radius=Math.hypot(dx,y);
-            const offset=Math.max(0,radius-9.5)**2/10;
+            const offset=expected(profile,9.5,radius-19,1);
             const u=x-dx*offset/(radius||1), w=y-y*offset/(radius||1);
             near(v('matTexX').value-240,mode===1?u:w);
             near(179-v('matTexY').value,mode===1?w:u);
@@ -55,9 +57,9 @@ async function run(compiler) {
             sliderSamples.push({mode,x,y,u,w,blue});
         }
     }
-    report.runs.push({compiler,samples,sliderSamples});
+    report.runs.push({compiler,profile,samples,sliderSamples});
     vm.stopAll();
 }
-(async()=>{await run(true);await run(false);report.passed=true;})()
+(async()=>{for(const profile of ['Liquid','EffOnly']){await run(true,profile);await run(false,profile);}report.passed=true;})()
     .catch(e=>{report.passed=false; report.error=String(e);})
     .finally(()=>{fs.writeFileSync(path,JSON.stringify(report,null,2)+'\n');process.exit(report.passed?0:1);});

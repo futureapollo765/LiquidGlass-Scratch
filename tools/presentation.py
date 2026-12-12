@@ -2,13 +2,13 @@
 from .stable_pen import Node, arg, go, iff, transparency
 from .ui_components import (AND, NOT, OR, abs_, add, div, eq, floor, gt, join, length, letter,
                             lt, math, maximum, minimum, mul, repeat, rnd, sub)
-from .menu_layers import insert_before, procs, ghost, wrap_cond
+from .menu_layers import insert_before, procs, ghost, wrap_cond, sprite_alpha, clamp1
 from .menu_timing import SOLVE
 from .glass_material import packed, rgb
 from .system_controls import API, LINE, TEXT, PAINT, SLIDE, SWITCH
 from .ui_labels import GLYPH, ICON, costume
 
-VERSION='0.11.0'
+VERSION='0.12.0'
 PANEL='Rectangle x %s y %s width %s height %s radius %s color %s'
 PICK='Picker %s x %s y %s width %s options %s value %s response %s bounce %s'
 TITLE='App label %s x %s y %s width %s scale %s align %s'
@@ -27,6 +27,8 @@ BADGE='Settings icon %s x %s y %s color %s'
 SYNC='Apply settings'
 BLEND='UI dock tint %s toward %s amount %s'
 DECODE='UI read dock tint %s'
+KEY = 'App store shortcut %s value %s'
+RESET = 'App reset navigation'
 DOCK_MATERIAL=('reflection','distortion','edge','highlight','light','tint','color','transparency','brightness','blur','quality')
 # A nested corner shares its parent's arc center when its radius is
 # reduced by the inset. Use the same dimensions in hit tests and drawing.
@@ -86,10 +88,13 @@ def constants(n):
         n.target['lists'][n.storage('App '+name,True)[1]][1]=list(items)
 
 def reset_navigation(n):
+    return [n.call(RESET)]
+
+def reset_pose(n):
     return [n.set('App '+key,val) for key,val in (
         ('screen',0),('goal',0),('reveal',0),('reveal speed',0),('section',1),('requested',1),
         ('page',1),('page speed',0),('popup',0),('expand',0),('amount',0),('amount speed',0),
-        ('hit',0),('capture',0),('flat',0),('clock',Node('sensing_timer')),('active picker',0))]
+        ('hit',0),('child',1),('child speed',0),('hot',0),('hot speed',0),('capture',0),('flat',0),('clock',Node('sensing_timer')),('active picker',0))]
 
 def init(n):
     return [*reset_navigation(n),n.set('App row',1),n.clear('App values'),repeat(len(DATA),[
@@ -121,6 +126,7 @@ def button_code(n):
 
 def home(n):
     a=arg;v=n.v
+    def material(key):return v('App dock '+key)
     # A launcher and its expanded surface always own the same glass slot.
     # The other two controls make room above the expanding More menu.
     config=[n.set('App diameter home',a('diameter')),
@@ -131,22 +137,22 @@ def home(n):
         anchor=add(y,v('App lift')) if i!=7 else y
         body.append(iff(NOT(eq(v('App panel slot'),i)),[
             n.replace('UI anchor shown y',i,anchor),
-            n.call(button_code(n),i,-204,anchor,'','circle',a('diameter'),a('diameter'),20,action,1,0,0,
-                    a('reflection'),a('distortion'),a('edge'),a('highlight'),a('light'),a('tint'),a('quality'),
-                    a('color'),a('transparency'),a('brightness'),a('blur'),a('bounce'))]))
+            n.call(button_code(n),i,-204,anchor,'','circle',v('App diameter home'),v('App diameter home'),20,action,1,0,0,
+                    material('reflection'),material('distortion'),material('edge'),material('highlight'),material('light'),material('tint'),material('quality'),
+                    material('color'),material('transparency'),material('brightness'),material('blur'),a('bounce'))]))
     # The sidebar occupies the middle launcher's slot. Its neighbors shrink
     # into that surface and re-emerge as it comes home. Their hit areas become
     # active again when the dock owns input.
     visibility=v('App dock neighbors')
-    size=mul(a('diameter'),visibility)
+    size=mul(v('App diameter home'),visibility)
     slot=v('App neighbor id')
     neighbors=[n.set('App dock gap',div(v('App phase'),.34)),*n.clip('App dock gap',0,1),
         n.set('App dock neighbors',sub(1,smoothstep(v('App dock gap')))),
         iff(gt(size,2),[n.set('App neighbor id',5),n.set('App neighbor offset',53),
             repeat(2,[*mark(n,slot),n.call(glass_code(n),slot,-204,
                 add(-91,mul(v('App neighbor offset'),visibility)),size,size,3,div(size,2),
-                a('reflection'),a('distortion'),a('edge'),a('highlight'),a('light'),a('tint'),
-                0,0,0,18,.85,0,0,a('quality'),a('color'),a('transparency'),a('brightness'),a('blur')),
+                material('reflection'),material('distortion'),material('edge'),material('highlight'),material('light'),material('tint'),
+                0,0,0,18,.85,0,0,material('quality'),material('color'),material('transparency'),material('brightness'),material('blur')),
                 n.set('App neighbor id',7),n.set('App neighbor offset',-53)])])]
     return config+[n.set('App dock neighbors',0),iff(eq(v('App screen'),0),body),
         iff(AND(eq(v('App screen'),1),lt(v('App phase'),.34)),neighbors)]
@@ -273,13 +279,19 @@ def show(n):
     # A single reversible popover follows its source. Keep its contents
     # until the closing spring is done, including on a fast second click.
     v=n.v; key=arg('source')
-    return [n.set('App popup',key),n.set('App expand',1),n.set('App selected',0),
+    previous=v('App popup')
+    swapping=OR(AND(eq(previous,32),eq(key,33)),AND(eq(previous,33),eq(key,32)))
+    return [iff(swapping,[
+                n.set('App old options',v('App options')),n.set('App old first',v('App first')),
+                n.set('App direction',sub(key,previous)),n.set('App child',0),
+                n.set('App amount speed',div(-2.9,maximum(.1,v('App time'))))],
+                [n.set('App child',1)]),
+            n.set('App child speed',0),n.set('App hot',0),n.set('App hot speed',0),
+            n.set('App popup',key),n.set('App expand',1),n.set('App selected',0),
             n.set('App width',168),n.set('App origin x',-204),n.set('App origin y',-144),
             iff(eq(key,31),[n.set('App origin y',-38),n.set('App options','Version '+VERSION)]),
             iff(eq(key,32),[n.set('App options','Background|Demo view|Components')]),
-            iff(eq(key,33),[n.set('App options','Photo|Grid|Back'),n.set('App selected',v('Background')),
-                n.set('App amount speed',div(-2.9,maximum(.1,v('App time')))),
-                n.set('App child',0),n.set('App child speed',0)]),
+            iff(eq(key,33),[n.set('App options','Photo|Grid|Back'),n.set('App selected',v('Background'))]),
             iff(lt(key,31),[n.set('App width',154),n.set('App origin x',156),
                 n.set('App origin y',sub(FIRST_ROW,mul(ROW_STEP,Node('operator_mod',{'NUM1':sub(key,1),'NUM2':5})))),
                 n.set('App options',n.item('App steps',key)),n.set('App selected',n.item('App values',key)),
@@ -312,9 +324,11 @@ def picker(n):
             n.set('App size',v('App amount')),
             iff(AND(gt(a('id'),30),eq(v('App screen'),0)),[landing(n,'App size')],n.clip('App size',0,1.04)),
             iff(gt(p,1.04),[n.set('App size',1.04)]),
-            iff(eq(a('id'),33),spring(n,'child',1,a('response'),a('bounce')),[n.set('App child',1)]),
+            *spring(n,'child',1,a('response'),a('bounce')),
             n.set('App first',n.length('UI choice labels')),n.call('UI read choices %s',a('options')),
             n.set('App count',sub(n.length('UI choice labels'),first)),
+            iff(lt(v('App child'),1),[n.set('App old first',n.length('UI choice labels')),
+                                       n.call('UI read choices %s',v('App old options'))]),
             n.set('App panel slot',8),
             iff(gt(a('id'),30),[
                 n.set('App panel slot',7),iff(eq(a('id'),31),[n.set('App panel slot',5)]),
@@ -344,6 +358,11 @@ def picker(n):
             iff(AND(eq(v('App interactive'),1),inside(n,cx,cy,sub(w,6),sub(h,10))),[
                 n.set('App hit',add(201,floor(div(sub(add(cy,div(sub(h,12),2)),v('UI pointer y')),div(sub(h,12),rows))))),
                 *n.clip('App hit',201,add(200,rows))]),
+            iff(gt(v('App hit'),200),[
+                iff(lt(v('App hot'),.01),[n.set('App band',sub(v('App hit'),200)),n.set('App band speed',0)]),
+                n.set('App hover index',sub(v('App hit'),200))]),
+            *spring(n,'hot',mul(1,gt(v('App hit'),200)),a('response'),a('bounce')),
+            *spring(n,'band',v('App hover index'),a('response'),a('bounce')),
             iff(AND(eq(v('App expand'),0),AND(gt(a('id'),30),AND(eq(v('App screen'),0),lt(p,.25)))),[
                 iff(inside(n,a('x'),a('y'),diameter,diameter),[n.set('App hit',3)])]),
             iff(AND(eq(v('App expand'),0),OR(at_rest(n,'amount'),
@@ -420,37 +439,44 @@ def text(n):
             n.call(TEXT,a('text'),a('x'),a('y'),div(a('width'),a('scale')),a('align')),
             n.set('UI ink scale x',1),n.set('UI ink scale y',1)]
 
+def stamp(n, name, x, y, scale):
+    from .presentation_icons import PREFIX
+    return [costume(join(PREFIX,name)),Node('looks_setsizeto',{'SIZE':mul(100,scale)}),
+            go(x,y),Node('pen_stamp'),Node('looks_setsizeto',{'SIZE':100})]
+
+
 def symbol(n):
-    a=arg; x=a('x'); y=a('y'); scale=a('scale'); k=a('name'); v=n.v
-    def line(u,t,w,h,c=0xF5F7FF):
-        return n.call(LINE,add(x,mul(scale,u)),add(y,mul(scale,t)),mul(w,scale),mul(h,scale),c,0)
+    k,x,y,scale=map(arg,('name','x','y','scale'))
     return [n.set('UI cx',x),n.set('UI cy',y),n.set('UI ink scale x',scale),n.set('UI ink scale y',scale),
-        iff(eq(k,'info'),[Node('pen_penUp'),Node('pen_setPenColorToColor',{'COLOR':0xF5F7FF}),
-            Node('pen_setPenSizeTo',{'SIZE':mul(1.55,scale)}),transparency(0),
-            go(add(x,mul(8.4,scale)),y),Node('pen_penDown'),n.set('App arc',0),repeat(32,[
-                n.change('App arc',11.25),go(add(x,mul(mul(scale,8.4),math('cos',v('App arc')))),
-                    add(y,mul(mul(scale,8.4),math('sin',v('App arc')))))]),Node('pen_penUp'),
-            line(0,3.8,2.15,2.15),line(0,-1.7,1.9,6),line(0,-4,4,1.5)]),
-        iff(eq(k,'settings'),[item for u,t in [(-6,2.7),(0,-2.7),(6,1.6)] for item in
-             [line(u,0,1.35,15),line(u,t,4.7,4.7),line(u,t,2.2,2.2,0x32363D)]]),
-        iff(AND(NOT(eq(k,'info')),NOT(eq(k,'settings'))),[n.call(ICON,k,x,y)]),
-        n.set('UI ink scale x',1),n.set('UI ink scale y',1)]
+            iff(OR(eq(k,'info'),eq(k,'settings')),stamp(n,k,x,y,scale),[n.call(ICON,k,x,y)]),
+            n.set('UI ink scale x',1),n.set('UI ink scale y',1)]
+
 
 def badge(n):
-    x=arg('x');y=arg('y');k=arg('index');c=arg('color')
-    def stroke(u,t,w,h,color=0xFFFFFF):
-        return n.call(LINE,add(x,u),add(y,t),w,h,color,0)
-    return [n.call(PANEL,x,y,19,19,CHIP_R-BADGE_INSET,c),
-        iff(eq(k,1),[n.call(PANEL,x,add(y,1),13,9,2,0xFFFFFF),
-                     n.call(PANEL,x,add(y,1),10,6,1.5,c),stroke(0,-5,6,1.5)]),
-        iff(eq(k,2),[stroke(-2,1.5,9,9),stroke(-2,1.5,6,6,c),
-                     stroke(2,-1.5,9,9),stroke(2,-1.5,6,6,c)]),
-        iff(eq(k,3),[stroke(0,0,6,6),n.set('App arc',0),repeat(8,[
-            stroke(mul(5.5,math('cos',n.v('App arc'))),mul(5.5,math('sin',n.v('App arc'))),1.7,1.7),
-            n.change('App arc',45)])]),
-        iff(eq(k,4),[stroke(-2,3.5,7,1.6),stroke(-.5,0,12,1.6),stroke(2,-3.5,7,1.6)]),
-        iff(eq(k,5),[stroke(-3,3,6,6),stroke(3.5,3,4.5,5),stroke(0,-3.5,12,4)]),
-        iff(eq(k,6),[stroke(0,t,11,1.65) for t in (-3.6,0,3.6)])]
+    x,y=arg('x'),arg('y')
+    size=n.v('App entry')
+    return [n.call(PANEL,x,y,mul(19,size),mul(19,size),mul(CHIP_R-BADGE_INSET,size),arg('color')),
+            *stamp(n,arg('index'),x,y,size)]
+
+
+def shortcut(n):
+    i,value=arg('index'),arg('value')
+    popup=n.v('App popup')
+    return [iff(eq(n.v('App running'),1),[
+        n.change('App values key',1),n.replace('App values',i,value),
+        iff(OR(eq(popup,i),AND(eq(i,4),eq(popup,33))),[n.set('App selected',value)]),
+        iff(eq(i,21),[n.replace('App values',22,0)]),
+        iff(eq(i,24),[n.replace('App values',23,0)]),
+        iff(eq(i,23),[n.set('PullDemo',0),n.replace('App values',24,0)])])]
+
+
+def dissolve(n, symbol, x, y, phase, scale):
+    # Move and shrink as the label picks up the same spring. A ghosted
+    # vector stamp gives the ring and its dot identical coverage.
+    t=n.v('App mark weight')
+    return [n.set('App mark weight',clamp1(mul(2.45,sub(.69,phase)))),
+            iff(gt(t,.001),[*sprite_alpha(n,t),
+               n.call(SYMBOL,symbol,x,y,mul(scale,add(.68,mul(.32,t)))),*sprite_alpha(n,1)])]
 
 
 def art(n):
@@ -479,10 +505,11 @@ def art(n):
     # The sidebar grows from the Settings circle. Keep text and icons
     # within its current bounds while the right pane enters independently.
     return [iff(lt(x,392),[n.call(PANEL,x,0,304,300,OUTER_R,0x17171B)]),
-        iff(lt(phase,.78),[n.call(SYMBOL,'settings',sx,sy,add(1,mul(.45,phase)))]),
-        iff(gt(phase,.78),[
-            n.set('UI ink opacity',mul(5,sub(phase,.78))),*n.clip('UI ink opacity',0,1),
-            ghost(mul(100,sub(1,v('UI ink opacity')))),
+        *dissolve(n,'settings',sx,sy,phase,add(1,mul(.45,phase))),
+        iff(gt(phase,.58),[
+            n.set('App entry',clamp1(mul(2.5,sub(phase,.58)))),
+            n.set('App entry',smoothstep(v('App entry'))),
+            *sprite_alpha(n,v('App entry')),
             n.set('App row y',add(sy,mul(119,phase))),
             n.call(SYMBOL,'back',sub(sx,mul(52,phase)),y,.94),label('Settings',sub(sx,mul(34,phase)),y,101,mul(1.31,phase)),
             n.set('App chip width',sub(n.item('w',1),2*SIDE_INSET)),
@@ -491,7 +518,7 @@ def art(n):
                 n.set('App chip',0x35373F),
                 iff(eq(v('App hit'),add(row,10)),[n.set('App chip',0x4A4C54)]),
                 iff(eq(row,v('App requested')),[n.set('App chip',0x2468C9)]),
-                n.call(PANEL,sx,y,v('App chip width'),31,CHIP_R,v('App chip')),
+                n.call(PANEL,sx,y,v('App chip width'),mul(31,v('App entry')),mul(CHIP_R,v('App entry')),v('App chip')),
                 n.call(BADGE,row,add(sub(sx,div(v('App chip width'),2)),BADGE_INSET+9.5),y,n.item('App page colors',row)),
                 label(n.item('App page names',row),sub(sx,mul(31,phase)),y,78,mul(.95,phase)),
                 n.call(SYMBOL,'next',add(sx,mul(49,phase)),y,.8),
@@ -502,27 +529,38 @@ def art(n):
 def print_choices(n):
     # The normal renderer has already sampled slot 8. Replay its isolated
     # strokes above flat settings, never over the labels on the sidebar.
-    v=n.v; j=v('App stroke'); cx=v('App pop x');cy=v('App pop y');p=minimum(v('App size'),v('App child'))
+    v=n.v; j=v('App stroke'); cx=v('App pop x');cy=v('App pop y');p=v('App size')
     k=v('App option');y=v('App line y');w=v('App pop w');h=v('App pop h')
     sx=n.item('frameX',j); sy=n.item('frameY',j)
+    incoming,alpha,travel=v('App incoming'),v('App row alpha'),v('App row travel')
+    text_x=add(sub(cx,div(w,2)),30)
     return [iff(eq(v('App flat'),1),[
         n.set('App stroke',1),Node('pen_setPenSizeTo',{'SIZE':add(v('q'),.15)}),
         repeat(v('strokeCount'),[
             iff(gt(sx,0),[Node('pen_setPenColorToColor',{'COLOR':n.item('frameRGB',j)}),
                 transparency(n.item('frameTransparency',j)),go(sub(sx,div(v('q'),2)),sy),Node('pen_penDown'),
                 go(add(sx,div(v('q'),2)),sy),Node('pen_penUp')]),n.change('App stroke',1)]),transparency(0)]),
-        iff(OR(AND(eq(v('App panel slot'),8),gt(p,.48)),gt(p,.72)),[
-            n.set('UI ink opacity',mul(sub(p,.48),2.1)),iff(NOT(eq(v('App panel slot'),8)),[n.set('UI ink opacity',mul(sub(p,.72),4.5))]),*n.clip('UI ink opacity',0,1),
-            ghost(mul(100,sub(1,v('UI ink opacity')))),
+        iff(gt(p,.42),[
+            n.set('App row alpha',clamp1(mul(sub(p,.42),2.08))),
+            n.set('App incoming',clamp1(v('App child'))),
+            n.set('App row travel',mul(16,v('App direction'))),
             n.set('App option',1),n.set('App line y',add(cy,mul(div(v('App option pitch'),2),sub(v('App count'),1)))),
+            iff(gt(v('App hot'),.001),[
+                n.call(LINE,cx,sub(y,mul(sub(v('App band'),1),v('App option pitch'))),
+                       sub(w,17),sub(v('App option pitch'),5),0xEDF6FF,sub(100,mul(20,mul(alpha,v('App hot')))))]),
             repeat(v('App count'),[
-                iff(eq(v('App hit'),add(200,k)),[n.call(LINE,cx,y,sub(w,17),sub(v('App option pitch'),5),0xEDF6FF,80)]),
+                iff(lt(incoming,.999),[
+                    *sprite_alpha(n,mul(alpha,sub(1,incoming))),
+                    n.call(TITLE,n.item('UI choice labels',add(v('App old first'),k)),
+                           text_x,add(y,mul(travel,incoming)),125,sub(.97,mul(.17,incoming)),'left')]),
+                *sprite_alpha(n,mul(alpha,incoming)),
                 iff(eq(v('App selected'),k),[
                     iff(eq(v('App panel slot'),8),[
                         n.call(SYMBOL,'check',sub(v('App carry x'),14),v('App carry y'),mul(.8,p))],[
-                        n.call(SYMBOL,'check',add(sub(cx,div(w,2)),16),y,.8)])]),
+                        n.call(SYMBOL,'check',add(sub(cx,div(w,2)),16),sub(y,mul(travel,sub(1,incoming))),.8)])]),
                 iff(NOT(AND(eq(v('App panel slot'),8),eq(v('App selected'),k))),[
-                    n.call(TITLE,n.item('UI choice labels',add(v('App first'),k)),add(sub(cx,div(w,2)),30),y,125,.97,'left')]),
+                    n.call(TITLE,n.item('UI choice labels',add(v('App first'),k)),text_x,sub(y,mul(travel,sub(1,incoming))),
+                           minimum(125,sub(w,38)),add(.65,mul(.32,mul(alpha,incoming))),'left')]),
                 iff(AND(eq(v('App popup'),32),eq(k,1)),[n.call(SYMBOL,'next',sub(add(cx,div(w,2)),17),y,.9)]),
                 n.change('App option',1),n.change('App line y',mul(-1,v('App option pitch')))]),
             n.set('UI ink opacity',1),ghost(0)]),
@@ -542,8 +580,8 @@ def draw(n):
         return n.call(SYMBOL,k,n.item('x',i),n.item('y',i),div(mul(n.item('w',i),n.item('scaleX',i)),40))
     return [n.set('UI draw layer',0),n.set('UI ink opacity',1),ghost(0),
             iff(eq(screen,0),[icon(1,'settings'),*[
-                iff(NOT(eq(v('App panel slot'),i)),[icon(i,symbol)],[
-                    iff(lt(v('App size'),.72),[n.call(SYMBOL,symbol,v('App pop x'),v('App pop y'),1)])])
+                iff(NOT(eq(v('App panel slot'),i)),[icon(i,symbol)],
+                    dissolve(n,symbol,v('App pop x'),v('App pop y'),v('App size'),div(v('App diameter home'),40)))
                 for i,symbol in [(5,'info'),(7,'more')]]]),
             iff(eq(screen,1),[n.call(ART),
                 iff(gt(mul(v('App diameter home'),v('App dock neighbors')),2),[
@@ -584,6 +622,7 @@ def install_presentation(n,studio):
         (SYMBOL,symbol,('name','x','y','scale'),None),
         (DOCK,home,('diameter','reflection','distortion','edge','highlight','light','tint','color','transparency','brightness','blur','quality','bounce'),
          (40,.5,1,1,1,-30,.05,'#364254',64,0,6,2,.3)),
+        (KEY,shortcut,('index','value'),None),(RESET,reset_pose,(),None),
         (BADGE,badge,('index','x','y','color'),None),(ROWS,page,('section',),None),(OPEN,show,('source',),None),
         *[(key,fn,(),None) for key,fn in [(START,init),(SYNC,sync),(FRAME,layout),(EVENT,events),
               (ART,art),(PRINT,print_choices),(DRAW,draw),(DEMO,demo)]]]
@@ -613,7 +652,8 @@ def install_presentation(n,studio):
     append('UI foreground',[iff(running,[n.call(DRAW)])])
     append('UI foreground signature',[iff(running,[
         n.set('preparedScene',join(v('preparedScene'),join('/',v(key)))) for key in
-        ('App screen','App section','App hit','App popup','App reveal','App child','App page','App values key','App selected')])])
+        ('App screen','App section','App hit','App popup','App reveal','App child','App page','App values key',
+         'App selected','App column','App size','App carry x','App carry y','App side','App side y','App band','App hot')])])
     append(SYNC,[n.change('App values key',1)])
     bands=next(k for k in procs(n,n.definition('LG render'),'control_repeat') if b[k]['inputs'].get('TIMES')==[1,[4,'45']])
     insert_before(n,bands,[iff(AND(running,eq(v('App flat'),1)),[n.set('strokeTop',180),n.set('strokeBottom',-180)])])
@@ -632,12 +672,7 @@ def install_presentation(n,studio):
             idx={'1':21,'2':21,'3':21,'space':22,'m':23,'p':24,'b':4,'q':5}[key]
             end=k
             while b[end]['next']:end=b[end]['next']
-            after(end,[iff(running,[n.change('App values key',1),n.replace('App values',idx,v(DATA[idx-1][1])),
-                iff(OR(eq(v('App popup'),idx),AND(eq(idx,4),eq(v('App popup'),33))),
-                    [n.set('App selected',v(DATA[idx-1][1]))]),
-                *([n.replace('App values',22,0)] if key in ('1','2','3') else []),
-                *([n.replace('App values',23,0)] if key=='p' else []),
-                *([n.set('PullDemo',0),n.replace('App values',24,0)] if key=='m' else [])])])
+            after(end,[n.call(KEY,idx,v(DATA[idx-1][1]))])
     for key,active in [('h',1),('c',0)]:
         n.hat(key,Node('event_whenkeypressed',fields={'KEY_OPTION':[key,None]}),
               [n.set('App running',active),n.set('App flat',0),n.set('UI view',1),n.set('System demo',0),

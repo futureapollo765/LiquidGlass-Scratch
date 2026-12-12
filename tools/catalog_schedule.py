@@ -216,6 +216,7 @@ def edit_clock(n):
 
 
 def calendar(n):
+    from .catalog_panels import item_focus
     v,i=n.v,arg('slot')
     get,_=slot_ops(n,i)
     s,x,w,top = v(SCALE),v(PX),v(PW),v(TOP)
@@ -235,12 +236,13 @@ def calendar(n):
             label(n,v(YEAR),add(x,mul(.29,w)),sub(top,mul(26,s)),mul(.16,w),mul(.97,font))]
     for cmd,rel in [(-10,-.41),(-11,.04),(-12,.17),(-13,.41)]:
         header.append(label(n,'‹' if cmd in (-10,-12) else '›',add(x,mul(rel,w)),sub(top,mul(26,s)),
-                            mul(w,.11),mul(font,add(1.25,mul(.24,eq(hit,cmd))))))
+                            mul(w,.11),mul(font,add(1.25,mul(.30,item_focus(n,cmd))))))
     day_x,day_y=v('UI day x'),v('UI day y')
-    mark=[n.set('UI day color',WHITE), n.set('UI day wash',78),
+    focus=v('UI day emphasis')
+    mark=[n.set('UI day color',WHITE), n.set('UI day wash',sub(100,mul(32,focus))),
           iff(today,[n.set('UI day color',ACCENT),n.set('UI day wash',52)]),
           iff(selected,[n.set('UI day color',0x187AF8),n.set('UI day wash',0)]),
-          n.set('UI day size',mul(s,add(28,mul(2,eq(hit,j))))),
+          n.set('UI day size',mul(s,add(28,mul(2,focus)))),
           n.call(LINE,day_x,day_y,v('UI day size'),v('UI day size'),v('UI day color'),v('UI day wash'))]
     return [*date_grid(n,get),
         n.set('UI calendar opacity',v('UI ink opacity')),
@@ -253,12 +255,14 @@ def calendar(n):
         n.set('UI date number',1),n.set('UI cell number',v('UI week offset')),
         repeat(v(DAYS),[
             n.set('UI day x',add(left,mul(5,v(ROLL)))),n.set('UI day y',yy),
-            iff(OR(OR(today,selected),eq(hit,j)),mark),
+            n.set('UI day emphasis',item_focus(n,j)),
+            iff(OR(OR(today,selected),gt(focus,.001)),mark),
             label(n,j,day_x,day_y,sub(pitch,4),mul(font,.92)),
             n.change('UI date number',1),n.change('UI cell number',1)])]
 
 
 def dials(n):
+    from .catalog_panels import item_focus
     x,y,w,s,top = (n.v(k) for k in (PX,PY,PW,SCALE,TOP))
     v=n.v
     j=v('UI dial')
@@ -282,7 +286,7 @@ def dials(n):
          n.change('UI wheel index',1)]
     return [*time_grid(n),n.set('UI wheel opacity',v('UI ink opacity')),
             *[label(n,title,add(x,mul(side,sub(div(w,2),38))),sub(top,mul(25,s)),56,
-                    mul(font,add(.85,mul(.10,eq(v(HIT),code))))) for title,side,code in
+                    mul(font,add(.85,mul(.12,item_focus(n,code))))) for title,side,code in
               [('Cancel',-1,-2),('Done',1,-3)]],
             n.call(LINE,x,v('UI wheel center'),sub(w,15),mul(s,34),WHITE,82),
             n.set('UI dial',1), repeat(v('UI clock columns'),[

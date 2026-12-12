@@ -65,7 +65,8 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
         files['tools/compact_project.py'] = 'tools/compact_project.py'
     for name in ('README.md', 'build_ui.py', 'ui_components.py', 'ui_labels.py', 'test_ui_components.cjs',
                  'catalog.py', 'catalog_art.py', 'catalog_demo.py', 'catalog_panels.py', 'test_catalog.cjs',
-                 'catalog_fields.py', 'catalog_schedule.py', 'catalog_color.py', 'test_fields.cjs',
+                 'catalog_fields.py', 'catalog_schedule.py', 'catalog_color.py', 'test_fields.cjs', 'test_views.cjs',
+                 'compact_stacks.py', 'slot_capacity.py', 'live_backdrop.py', 'optical_profile.py', 'catalog_views.py', 'presentation_icons.py',
                  'photo_strips.py', 'compact_ranges.py', 'compact_glyphs.py',
                  'compact_blur.py', 'share_reporters.py', 'compact_helpers.py', 'test_scratch_save.cjs',
                  'test_ui_highlights.cjs', 'menu_layers.py', 'glass_material.py', 'material_api.py',
@@ -77,7 +78,7 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
                  'test_body_ink.cjs', 'menu_timing.py', 'disclosure.py', 'menu_handoff.py',
                  'stretch_gesture.py', 'reference_refraction.py', 'test_menu_timing.cjs',
                  'test_disclosure.cjs', 'test_menu_handoff.cjs', 'test_stretch_gesture.cjs',
-                 'test_reference_refraction.cjs', 'check_spring_upgrade.py',
+                 'test_reference_refraction.cjs', 'test_optical_profile.cjs', 'check_spring_upgrade.py',
                  'button_feedback.py', 'gesture_spring.py', 'handoff_settle.py', 'ink_opacity.py', 'menu_padding.py',
                  'test_gesture_spring.cjs', 'test_handoff_settle.cjs', 'test_ink_opacity.cjs',
                  'submenu_timing.py', 'test_submenu_timing.cjs', 'ink_sample_textures.py',

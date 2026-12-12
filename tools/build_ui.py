@@ -112,6 +112,11 @@ def compact_ids(target, original_ids, document, *, studio):
     new_codes={block['mutation']['proccode'] for key,block in blocks.items()
                if key not in original_ids and isinstance(block,dict)
                and block['opcode']=='procedures_prototype'}
+    # These private coordinates are passed from the original Menu, Button
+    # and Background definitions to Glass. An internal call can be rebound
+    # in full. Preserve identifiers used in the author's main loop, public
+    # sockets, comments, loose examples and monitored variables.
+    scratch_space={'UI slot','UI cx','UI cy','UI width','UI height','UI shape','UI shine','UI tint'}
     for bid,block in blocks.items():
         if isinstance(block,list):
             if block[0] in (12,13):protected.add(block[2])
@@ -127,13 +132,24 @@ def compact_ids(target, original_ids, document, *, studio):
             # Newly generated calls have no saved binding in the input.
             # Do not pin a long internal ID merely because today's builder
             # passes it into an older, public procedure.
+            root=bid
+            while blocks[root]['parent']:
+                root=blocks[root]['parent']
+            internal=False
+            if blocks[root]['opcode']=='procedures_definition':
+                prefix=blocks[blocks[root]['inputs']['custom_block'][1]]['mutation']['proccode']
+                internal=prefix.startswith(('Button %s x ','Menu %s x ','Background %s x '))
             for binding in block['inputs'].values():
                 for ref in binding[1:]:
                     if isinstance(ref,str):protected.add(ref)
-                    if isinstance(ref,list) and ref[0] in (12,13):protected.add(ref[2])
+                    if isinstance(ref,list) and ref[0] in (12,13):
+                        if not (internal and ref[0]==12 and ref[1] in scratch_space):
+                            protected.add(ref[2])
 
     def identifiers():
-        alphabet='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+        # Use the same XML-safe characters as the Scratch editor's UID
+        # generator so more private references fit in two bytes.
+        alphabet='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%()*+,-./:;=?@[]^_`{|}~'
         for width in itertools.count(1):
             for seq in itertools.product(alphabet,repeat=width):
                 ident=''.join(seq)
@@ -268,11 +284,17 @@ def add_ui(target, assets, document, studio):
     if 'UI track controls' not in codes:
         apply_safe_geometry(target,studio=studio)
         apply_system_controls(target,studio=studio)
+    from .live_backdrop import install_backdrop
+    install_backdrop(target,studio)
     from .catalog import install_catalog
     install_catalog(target,studio)
     if studio:
+        from .presentation_icons import install_icons
+        install_icons(target,assets)
         from .effect_sliders import install_effect_sliders
         install_effect_sliders(target)
+    from .optical_profile import install_optics
+    install_optics(target,studio)
     compact_ui(target,document,studio)
     from .compact_blur import compact_blur
     compact_blur(target,studio)
@@ -282,10 +304,16 @@ def add_ui(target, assets, document, studio):
     compact_glyphs(target,studio)
     from .compact_ranges import compact_ranges
     compact_ranges(target,studio)
+    from .compact_stacks import simplify_stacks
+    simplify_stacks(target,studio)
     from .share_reporters import share_reporters
     share_reporters(target,studio)
     from .compact_helpers import factor_helpers
     factor_helpers(target,studio)
+    from .compact_stacks import compact_stacks
+    compact_stacks(target,studio)
+    from .slot_capacity import expand_slots
+    expand_slots(target)
     compact_ids(target,original_ids,document,studio=studio)
 
 

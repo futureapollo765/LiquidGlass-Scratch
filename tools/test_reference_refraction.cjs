@@ -42,7 +42,11 @@ async function engine(file){
             if(y===v&&attr.diameter>=1&&attr.color4f[3]>.99)pixels.set((x+u)/2+','+y,attr.color4f.slice(0,3).map(c=>Math.round(c*255)));
         }};
     function setup(kind,geometry={}){
-        call('LG initialize');set('UI view',1);set('Background',1);set('Original RGB',strip.slice());call('UI begin');
+        call('LG initialize');
+        if(Object.values(target.blocks._blocks).some(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode==='Lens profile %s')){
+            call('Lens profile %s','EffOnly');
+        }
+        set('UI view',1);set('Background',1);set('Original RGB',strip.slice());call('UI begin');
         const proto=Object.values(target.blocks._blocks).find(b=>b.opcode==='procedures_prototype'&&b.mutation.proccode.startsWith(kind+' %s '));
         const defaults=JSON.parse(proto.mutation.argumentdefaults),names=JSON.parse(proto.mutation.argumentnames);
         const values={id:3,x:0,y:0,width:2*radius,height:2*radius,shape:'circle',launcher:'circle',radius,

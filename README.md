@@ -2,16 +2,18 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## Studio 0.11.0
+## Studio 0.12.0
 
-Choose **More → Components** or press **U** to try 19 My Blocks in one project. Pages 4–6 add search, a hierarchical list, date and time pickers, a context menu, text entry and a color well. [Watch the seven new controls](versions/0.11.0/validation/fields.mp4) or open the [component guide](COMPONENTS.md) for inputs and examples.
+Choose **More → Components** or press **U** to try 26 My Blocks on ten pages. The four new pages demonstrate scrolling and zoom, a gauge, a collection, a disclosure group, a split view, a text view and an edit menu. [Watch the walkthrough](versions/0.12.0/validation/motion.mp4) or see the [block inputs and examples](COMPONENTS.md).
+
+**Try the refraction.** Choose **Backdrop** on page 7. Drag the photo, tap **Zoom**, then switch to **Grid**. Open a date on **Schedule**. Press **A** to move the grid behind the stationary picker. **L** compares the new Liquid lens with the earlier EffOnly curve. Click outside any text field first.
 
 Click the green flag. The three circles at the lower left expand in place into **About**, **Settings** and **More**, from top to bottom.
 
 - **About** shows the version. Click outside a popover to dismiss it.
 - **Settings** opens a dark, blurred sidebar beside a flat pane. Switch sections to adjust the material, lighting, motion, demo and menus. Drag a slider, tap or drag a switch, or click a choice like **Quality** to expand a checked list. **Reset** restores only the current section.
 - **More → Background** selects Photo or Grid. **More → Demo view** opens three draggable shapes. Join them, pull them apart or change the first shape with **1**, **2** and **3**. Use the top-left arrow to return.
-- **More → Components** opens a six-page gallery. Drag across the page dots or use **Next**. **Home** returns to the launcher. While a field has focus, shortcut letters type into it. Click outside the field to restore shortcuts.
+- **More → Components** opens a ten-page gallery. Drag across the page dots or use **Next**. **Home** returns to the launcher. While a field has focus, shortcut letters type into it. Click outside the field to restore shortcuts.
 - **H** returns to the launcher with the presentation settings preserved. **R** restores defaults in the current mode. **N** opens the separate controls gallery, **C** opens the original menu demo and **G** switches to the raw renderer. The gallery and classic examples have their own settings.
 
 ![Settings on the photo background](versions/0.9.3/validation/settings.png)
@@ -42,9 +44,9 @@ The **Studio** includes the presentation and shape demo. The **Component** keeps
 
 ## Component library
 
-Press **U** in either file. Edit the example calls in **UI component library** on the **Liquid Glass** sprite. Each new control occupies one of the existing eight IDs, including its associated panel.
+Press **U** in either file. Edit the example calls in **UI component library** on the **Liquid Glass** sprite. Each control and its associated panel use a single ID. Up to twelve IDs can be active together.
 
-![Search results showing a matching file and its two parent folders](versions/0.11.0/validation/fields.png)
+![Backdrop, Swatches, Intervals and Edit in the Scratch component library](versions/0.12.0/validation/views.png)
 
 | Page | Blocks to try |
 | --- | --- |
@@ -54,6 +56,10 @@ Press **U** in either file. Edit the example calls in **UI component library** o
 | Browse | Search Field, Hierarchical List |
 | Schedule | Date Picker, Time Picker, Context Menu |
 | Customize | Text Field, Color Well |
+| Backdrop | Scroll View, Gauge, Slider, Pop-Up Button |
+| Swatches | Collection View, Disclosure Group |
+| Intervals | Split View, Text View |
+| Edit | Edit Menu |
 | Every page | Toolbar, Page Control |
 
 Try typing **sket** on Browse. The list reveals **Studio → Artwork → Sketches**. On Schedule, tap the event to mark it complete or hold it and slide to **Set to noon**. On Customize, edit the event and pick a tint, then choose **View in Schedule** to see both changes. The [component guide](COMPONENTS.md) shows how to connect controls through their values and events. The [earlier walkthrough](versions/0.10.0/validation/components.mp4) covers the first three pages.
@@ -102,11 +108,11 @@ The starting dimensions use one logical Scratch stage unit per design point. Act
 
 The tab and segment end selections share their outer capsule’s arc center with a 6-unit inset at rest. The gallery sidebar uses the same inset on its first and last rows. The horizontal [tab group](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/tab-bars.md) is 346 × 62. The [segmented control](https://skills.haythamasalama.me/skills/apple-ios-27-design/references/segmented-controls.md) uses the 48-unit height. The labeled rows, navigation and sidebar adapt to the 480 × 360 stage. The demo positions and widths can be edited.
 
-The switch uses the original EffOnly displacement profile from `LG shade`. Each sample moves inward along the rounded capsule normal by `max(0, band + signed distance)² × distortion / 10`. The same material sampler reads the photo or grid with the requested blur. The projected track is clipped to the lens and shaded separately. Run `node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json` to check the live source coordinates on the sides, curves and center for four distortion settings.
+The switch and slider use the same lens profile as the other glass surfaces. The projected track is clipped to the lens and shaded separately. The corners follow the capsule normal as the thumb stretches. Run `node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json` to check the live sample coordinates on the sides, curves and center.
 
 ### Using the blocks
 
-Select the **Liquid Glass** sprite and open **Code**. The system examples are in the green-flag loop between `UI begin` and `UI input`. Duplicate a call and give it an unused ID from 1 to 8. Each control, including its thumb or selection indicator, uses one ID. Keep the frame, input and rendering calls in place. `UI system layout` and `UI system actions` supply the demo’s settings and navigation. Replace those sample bindings with your own variables when building an app.
+Select the **Liquid Glass** sprite and open **Code**. The system examples are in the green-flag loop between `UI begin` and `UI input`. Duplicate a call and give it an unused ID from 1 to 12. Each control, including its thumb or selection indicator, uses one ID. Keep the frame, input and rendering calls in place. `UI system layout` and `UI system actions` supply the demo’s settings and navigation. Replace those sample bindings with your own variables when building an app.
 
 | Custom block | Behavior and inputs |
 | --- | --- |
@@ -240,18 +246,18 @@ This is one Scratch custom block; the line breaks above make its inputs easier t
 
 In the raw renderer branch the loop is `LG demo targets → Glass 1 → Glass 2 → Glass 3 → LG advance → LG render → wait 0`. `LG demo targets` supplies the keyboard-controlled dimensions and positions. The separate `LG demo` helper is retained for validation convenience; it is not the place you need to edit.
 
-An `id` selects one of eight persistent component slots. Calling the same ID again updates its target and settings; it does not create a duplicate. New slots appear at their initial size and position. Existing visible slots animate toward new targets. Use another ID for another component.
+An `id` selects one of twelve persistent component slots. Calling the same ID again updates its target and settings. A new slot starts at the requested size and position. A visible slot animates toward its new target.
 
 | Input | Meaning and accepted values | Example |
 | --- | --- | --- |
-| `id` | Slot 1–8; rounded and clamped to this range. | `1` |
+| `id` | Slot 1–12, rounded and clamped to this range. | `1` |
 | `x` | Target center x in Scratch stage coordinates. | `-70` |
 | `y` | Target center y in Scratch stage coordinates. | `10` |
 | `width` | Full width in stage pixels, 8–440. For a circle this is its **diameter**. | `156` |
 | `height` | Full height, 8–300. Ignored for a circle, whose height becomes its width. | `96` |
 | `shape` | `1` or `rounded rectangle`; `2` or `capsule`; `3` or `circle`; `0` or `hidden` to remove the slot from rendering and hit testing. | `1` |
 | `radius` | Rounded-rectangle corner radius in pixels, clamped to 0…half the smaller dimension. Capsule and circle radii are calculated automatically. | `24` |
-| `reflection` | EffOnly edge-refraction profile, 0–1. Sets how far the refracting band extends into the shape as a fraction of its half-thickness. | `0.5` |
+| `reflection` | Edge band, 0–1. Sets the nominal band as a fraction of the shorter half-axis. The Liquid profile softens the depth on large surfaces. | `0.5` |
 | `distortion` | Refraction multiplier, −3…3. `0` disables displacement; negative values reverse its direction. | `1` |
 | `edge` | Highlight rim thickness, 0–6 pixels. `0` removes the rim. Rendering resolution also affects visible edge softness. | `1` |
 | `highlight` | Rim brightness multiplier, 0–3. | `1` |
@@ -295,7 +301,15 @@ The background, glyphs, icons, configuration and logic travel together in the on
 
 **How the effects work**
 
-The renderer uses the quadratic falloff from the **Reflection** block in `LiquidGlassRenderer_EffOnly.sb3`. Its background sample moves inward by `distortion × max(0, reflection × halfThickness − depth)² / 10` along the local surface direction. This gives the original strong displacement on a straight edge and a smoothly changing direction around rounded corners. Fractional source coordinates blend neighboring backdrop pixels. A child pane samples the underlying glass before the parent’s interaction dimming is applied. Separating the distance a sample moves from the direction it moves is also used in Kube’s implementation. [Liquid Glass in the Browser](https://kube.io/blog/liquid-glass-css-svg/)
+**Liquid** is the default. Light bends most at the rounded rim and tapers into a diffuse center. The renderer computes a surface normal at each sample and looks up the travel distance through a rounded lens. The table holds slopes and travel factors only. The current frame supplies the distance to the edge, the direction and the backdrop coordinates. A narrower blur near the lip keeps a moving edge visible. Large panels approach a 32-point optical band so the rim stays local to the edge.
+
+**EffOnly** retains the displacement from the older **Reflection** block, `distortion × max(0, reflection × halfThickness − depth)² / 10`. Use **Lens profile (EffOnly)** or **Lens profile (Liquid)** after **LG initialize**. **L** switches between them while the project runs.
+
+![Liquid on the left and EffOnly on the right, over the same photo and grid](versions/0.12.0/validation/refraction.png)
+
+**Backdrop x (0) y (0) zoom (100)** moves the supplied image and its sampling coordinates together. Use zoom from 100 to 150 percent. Offsets are in Stage points and stop before exposing empty pixels. Changes invalidate the retained frame even when no control moves. The gallery's **A** shortcut animates these same inputs. See the [Scroll View example](COMPONENTS.md#move-content-behind-a-stationary-control).
+
+A picker or menu carries its original face into one moving surface while it expands. Its slot stays out of the base rendering pass until the closing spring finishes. A context preview and a nested menu intentionally retain their parent. See Apple's [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) for the visual reference and Kube's [refraction analysis](https://kube.io/blog/liquid-glass-css-svg/) for the relationship between cross-section and displacement. The curve and coefficients here are tuned for Scratch.
 
 To compare the rim on the included demo, choose **Options → Background → Grid**, then **Options → Menu finish → Clear**. The straight grid lines make it easy to see where the lens bends the image. Increase `reflection` for a wider rim, or increase `distortion` to move the sample farther within the same rim.
 
@@ -315,13 +329,13 @@ Anchored **Button** and **Menu** controls measure each pull from the point where
 
 **Practical limits**
 
-- The current background is a static 480×360 RGB image paired with a matching costume: the source photo or the calibration grid. The renderer does not capture arbitrary live sprites, pen drawings or video behind it. Replacing only a costume or stage backdrop does not update the refraction data; a new background needs matching RGB data as well.
+- Photo and Grid each pair a 480 × 360 source with a matching costume. The renderer follows their pan and zoom, the glass layers it paints and the Settings surface. Pen has no general framebuffer reader for other sprites, external pen drawings or video. A new photo needs matching RGB data in addition to its costume.
 - The included photo and grid each have four prefiltered sizes. The native blur block interpolates within and between them at the refracted position, including fractional radii. If you edit the source RGB list, run **LG rebuild blur (1)** for the photo or **(2)** for the grid once after editing, not inside the forever loop. It keeps the old lookup available until the replacement is ready.
 - The photo stores horizontal groups of three pixels. Its first blur level predicts the middle pixel and exact differences recover all three colors. `Original RGB` is normally empty. In a working copy, run **LG expand photo for editing**, change the RGB values, then run **LG rebuild blur (1)** to refresh the blur and repack the image. Wait for the rebuild to finish before saving. The expanded list temporarily adds about 1.37 MB. Large replacements can exceed the Scratch upload limit, so check the saved JSON size.
 - The calibration grid uses a 480-sample horizontal profile and a 360-entry vertical profile. Edited rows are stored separately. This recovers all 172,800 original pixels exactly. To edit the conventional full `Grid RGB` list, run **LG expand grid for editing**. When done, **LG rebuild blur (2)** refreshes the blur and packs the edited rows for saving.
 - Pen is one shared canvas. The renderer replaces affected horizontal strips; other Pen drawings in those strips can be overwritten. Paint overlays after the glass updates or use an ordinary foreground sprite. When replacing a sampled background, regenerate its strip costumes as well as its RGB list.
 - Rendered shapes are clipped by the 480×360 stage. The demo drag area is x −220…220 and y −150…125; large shapes can still extend offscreen. Programmatic target positions use the supplied x/y values.
-- Eight slots are available. Rendering cost increases with covered area, active components and connections. TurboWarp's compiler is recommended; native Scratch execution is slower. Pixel steps 2–3 are useful for interaction, while step 1 is best for detailed inspection. Results depend on the machine and scene; no fixed frame rate is promised.
+- Twelve slots are available. Rendering cost increases with covered area, active components and connections. TurboWarp's compiler is recommended for interactive motion. Native Scratch can take several seconds per frame on large panels. Try pixel steps 2–3 for interaction and step 1 for close inspection. The walkthrough uses a controlled 30 Hz clock.
 - Resting connections preserve overall group bounds. During pulling, conservative deformation bounds permit the intentional contour stretch. Multiple-component blending follows stable ID order; changing ID order can slightly change a multiway join. The algorithm is an Apple-inspired Scratch implementation, not Apple's proprietary Liquid Glass shader or a claim of identical behavior.
 
 **Keep project.json below the Scratch upload limit**
@@ -330,7 +344,7 @@ Scratch documents a 5 MB `project.json` limit in its [official help center](http
 
 Version `0.2.1` is a data-only cleanup of the latest native editor save. Its `project.json` is **3,231,258 bytes**, down from **8,452,882 bytes**. Only the saved contents of eight per-frame lists were emptied: `field`, `pixelBand`, `pixelDistortion`, `pixelEdge`, `pixelHighlight`, `pixelLightX`, `pixelLightY`, and `pixelTint`. Every list definition, Scratch block, scalar variable, component setting, fixed eight-slot cache, RGB lookup list and asset was preserved from that input.
 
-These buffers are cleared and rebuilt by the existing initialization/rendering code. The RGB lists are required background data and are intentionally retained. The fixed eight-slot caches must not be emptied: Scratch's `replace item` does not allocate missing slots.
+These buffers are cleared and rebuilt by the existing initialization/rendering code. The RGB lists are required background data and are intentionally retained. Keep the fixed slot caches populated because Scratch's `replace item` does not allocate missing slots.
 
 Running the renderer fills the buffers again. The existing **Stop → R → Save** workflow clears them without adding any blocks; **R also resets the demo/component state to its existing defaults**. For a cleanup that preserves every saved setting, use the export tool below instead.
 
@@ -386,6 +400,14 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
+For **0.12.0**, Studio's uncompressed `project.json` is **4,969,767 bytes** and the component's `sprite.json` is **4,696,161 bytes**. The largest of [17 Scratch saves](versions/0.12.0/validation/scratch_save.json) used **4,992,276 bytes** during a swatch preview. That leaves **7,724 bytes** for edits in that state. Check the size of a fresh save after adding scripts or changing the lists.
+
+The [Scratch editor round trip](versions/0.12.0/validation/editor.json) preserved all 227 procedure definitions and their bindings. My Blocks showed separate rows before and after reopening. Both editor saves had identical JSON. The [compatibility checks](versions/0.12.0/validation/budget.json) cover the previous public inputs and artwork. The [twelve-control example](versions/0.12.0/validation/mixed.json) exercises all twelve slots together.
+
+The [TurboWarp stage checks](versions/0.12.0/validation/visual.json) include real-clock runs and a controlled 30 Hz [walkthrough](versions/0.12.0/validation/motion.mp4). In one hardware-accelerated run the backdrop moved at 29 frames per second on its own page and 23 behind the open date picker. The picker held its position through 96 distinct offsets. Restoring the background reproduced the original frame pixel for pixel. Software rendering was much slower on large moving panels.
+
+The [optical tests](versions/0.12.0/validation/optical_profile.json) compare Scratch samples to the lens equation used here. The visual comparison with Apple's examples is qualitative.
+
 For **0.11.0**, Studio's uncompressed `project.json` is **4,917,160 bytes**. The component's `sprite.json` is **4,610,492 bytes**. The seven new controls share the original project. More compact storage for the photo and glyph rows reduced the saved lists by 223,943 bytes. The [compatibility checks](versions/0.11.0/validation/budget.json) compare the previous public signatures, artwork, logical pixels and glyph data with this build.
 
 The largest of [13 saves with the Scratch Foundation VM](versions/0.11.0/validation/scratch_save.json) used **4,929,719 bytes**, during a swatch preview. That leaves **70,281 bytes** at a 5,000,000-byte budget. Check again after adding scripts, importing the sprite into another project or changing artwork. The [walkthrough](versions/0.11.0/validation/fields.mp4) shows the project in TurboWarp with a controlled 30 Hz clock and a pointer marker. Playback speed on your device can vary.
@@ -394,12 +416,14 @@ The [Scratch editor round trip](versions/0.11.0/validation/editor.json) preserve
 
 For **0.10.0**, Studio's `project.json` is **4,790,498 bytes** and the component's `sprite.json` is **4,472,514 bytes**. Studio gained 12 controls while its uncompressed JSON shrank by 177,503 bytes from 0.9.4. The largest of seven saves in the Scratch Foundation VM was **4,798,738 bytes**. Additional scripts or expanded editing lists use the remaining space.
 
-The builder shares repeated calculations inside Scratch blocks and packs identical grid blur channels. The background and every prefiltered color remain exact. Studio and the imported sprite use only native Scratch blocks and Pen. See the [validation results](versions/0.11.0/validation/) and [verification instructions](tools/README.md).
+The builder shares repeated calculations inside Scratch blocks and packs identical grid blur channels. The background and every prefiltered color remain exact. Studio and the imported sprite use only native Scratch blocks and Pen. See the [validation results](versions/0.12.0/validation/) and [verification instructions](tools/README.md).
 
 ```sh
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog.json LiquidGlass_Component.sprite3
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog_interpreted.json LiquidGlass_Component.sprite3 --interpreted
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.11.0
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views.json LiquidGlass_Component.sprite3 --views
+node tools/test_optical_profile.cjs LiquidGlass_Studio.sb3 optical_profile.json
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.0
 ```
 
 For **0.9.4**, Studio’s `project.json` is **4,968,001 bytes** and the component’s `sprite.json` is **4,505,555 bytes**. The validation folder includes launcher measurements at three bounce settings, slider checks with the compiler on and off, and stage recordings. Run the examples below from the project root with TurboWarp Desktop available. [Validation results](versions/0.9.4/validation/)

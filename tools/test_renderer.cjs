@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const H = require('./vm_harness.cjs');
+const {expected: opticalOffset} = require('./test_optical_profile.cjs');
 const {gridPixel, photoReader} = require('./test_grid_pixels.cjs');
 let API, inputNames;
 const defaults = {id:1,x:0,y:0,width:80,height:80,shape:3,radius:20,reflection:.5,distortion:1,edge:1,highlight:1,light:-30,tint:.05,join:24,group:1,transition:.45,spring:18,damping:.85,pull:.9,drag:1,quality:2};
@@ -57,11 +58,12 @@ async function run(compiler) {
   vm.on('COMPILE_ERROR',(...args)=>compileErrors.push(args.map(String)));
   const clock=vm.runtime.ioDevices.clock._projectTimer;
   time=0;clock.nowObj={now:()=>time*1000};clock.startTime=0;
-  test('Initialization creates eight independent component slots',()=>{reset();assert.equal(list('active').length,8);assert.ok(list('active').every(x=>Number(x)===0));near(get('Frames'),0);});
+  test('Initialization creates twelve independent component slots',()=>{reset();assert.equal(list('active').length,12);assert.ok(list('active').every(x=>Number(x)===0));near(get('Frames'),0);});
   test('Public API clamps dimensions, radii, effect strengths and quality',()=>{
     glass({width:-900,height:0,shape:1,radius:500,reflection:7,distortion:-9,edge:99,highlight:99,tint:99,join:99,transition:99,spring:0,damping:0,pull:9,quality:99});
     for(const [name,expected] of Object.entries({w:440,h:8,r:4,reflection:1,distortion:-3,edge:6,highlight:3,tint:.75,join:60,transition:3,spring:1,damping:.1,pull:2,quality:4}))near(at(name),expected);
-    glass({id:0,quality:0});near(at('quality',1),1);glass({id:99});near(at('active',8),1);
+    glass({id:0,quality:0});near(at('quality',1),1);
+    glass({id:8,width:92});glass({id:99,width:120});near(at('active',12),1);near(at('w',8),92);near(at('w',12),120);
   });
   test('Rounded rectangle, capsule and circle are exact distance-field cases',()=>{
     reset();glass({shape:1,width:120,height:80,radius:16});near(shape(1,60,0).d,0);near(shape(1,0,40).d,0);assert.ok(shape(1,59,39).d>0);near(shape(1,0,0).d,-40);
@@ -179,14 +181,17 @@ async function run(compiler) {
   });
   test('Shading keeps the full refraction while bounding the stage sample, RGB and opacity',()=>{
     reset();glass({reflection:1,distortion:3,highlight:3,tint:.75,edge:6});set('q',2);set('cols',3);set('D',0);set('field',[0,0,0,-2,0,2,0,0,0]);setOpticsFixture();
-    invoke('LG shade %s %s %s',239,179,5);near(get('refraction'),get('shadeBand')**2*get('shadeDistortion')/10);for(const c of ['R','G','B'])assert.ok(get(c)>=0&&get(c)<=255);near(get('sampleY'),179);assert.ok(get('sampleX')>=-240&&get('sampleX')<=239);
+    invoke('LG shade %s %s %s',239,179,5);near(get('refraction'),opticalOffset('Liquid',get('shadeBand'),0,get('shadeDistortion')));for(const c of ['R','G','B'])assert.ok(get(c)>=0&&get(c)<=255);near(get('sampleY'),179);assert.ok(get('sampleX')>=-240&&get('sampleX')<=239);
+    invoke('Lens profile %s','EffOnly');
+    invoke('LG shade %s %s %s',239,179,5);near(get('refraction'),get('shadeBand')**2*get('shadeDistortion')/10);
+    invoke('Lens profile %s','Liquid');
     const pen=vm.runtime.targets.find(t=>t.getName()===sprite)._customState['Scratch.pen'];near(pen.transparency,50);assert.ok(pen.penAttributes.color4f.every(v=>v>=0&&v<=1));
     put('distortion',1,0);put('tint',1,0);put('highlight',1,0);setOpticsFixture();invoke('LG shade %s %s %s',50,-35,5);near(get('refraction'),0);near(get('sampleX'),50);near(get('sampleY'),-35);const expected=Number(photoReader(list)((179+35)*480+50+241));near(get('R')*65536+get('G')*256+get('B'),expected);
   });
   test('Optics fade smoothly where merged gradients cancel while preserving ordinary edge refraction',()=>{
     reset();glass({width:80,shape:3,reflection:.5,distortion:1,highlight:0,tint:0});set('q',1);set('cols',3);set('D',-10);setOpticsFixture();
     const shadeGradient=(g)=>{set('field',[-10,-10,-10,-10-g,-10,-10+g,-10,-10,-10]);invoke('LG shade %s %s %s',0,0,5);return {gain:get('opticalGain'),ref:get('refraction'),sampleX:get('sampleX'),sampleY:get('sampleY')};};
-    const edge=shadeGradient(1);near(edge.gain,1);near(edge.ref,10);near(edge.sampleX,-10);
+    const edge=shadeGradient(1);near(edge.gain,1);near(edge.ref,opticalOffset('Liquid',20,-10,1));near(edge.sampleX,Math.round(-edge.ref));
     const weak=shadeGradient(.02);assert.ok(weak.gain<.01);assert.ok(Math.abs(weak.ref)<.1);near(weak.sampleX,0);
     const zero=shadeGradient(0);near(zero.gain,0);near(zero.ref,0);near(zero.sampleX,0);near(zero.sampleY,0);
     const left=shadeGradient(-.001),right=shadeGradient(.001);assert.ok(Math.abs(left.ref)+Math.abs(right.ref)<.001);

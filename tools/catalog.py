@@ -29,12 +29,16 @@ POPOVER = 'Popover'
 SEARCH, ENTRY, TREE = 'Search Field', 'Text Field', 'Hierarchical List'
 WELL = 'Color Well'
 DATE, TIME, CONTEXT = 'Date Picker', 'Time Picker', 'Context Menu'
-PANELS = (POPUP, PULL, ACTIONS, ALERT, SHEET, POPOVER, DATE, TIME, CONTEXT, WELL)
+EDIT = 'Edit Menu'
+PANELS = (POPUP, PULL, ACTIONS, ALERT, SHEET, POPOVER, DATE, TIME, CONTEXT, WELL, EDIT)
 PALETTE = ('#FFB5C2|#FFCC91|#FCE681|#8FE5BC|#88DBFC|#B9B5FF|'
            '#F94665|#FF9429|#FFCF00|#32C969|#157CFF|#9763FF|'
            '#AE213F|#C95518|#AC8417|#008E6C|#155CB4|#5831A1|'
            '#F4F6FF|#C5CED8|#8495A5|#506475|#26384F|#171923')
-PASSIVE = (SPIN, RING)
+GAUGE, SCROLL, COLLECTION = 'Gauge', 'Scroll View', 'Collection View'
+GROUP, SPLIT, READER = 'Disclosure Group', 'Split View', 'Text View'
+VIEWS = (COLLECTION, GROUP, SPLIT, READER, SCROLL)
+PASSIVE = (SPIN, RING, GAUGE)
 # Public defaults are also used by the example stacks and the API guide.
 FIELDS = {
     STEPPER: ('label', 'value', 'minimum', 'maximum', 'step', 'repeat', 'wrap'),
@@ -56,6 +60,13 @@ FIELDS = {
     DATE: ('value', 'week start', 'panel width'),
     TIME: ('value', 'minute step', '24 hour', 'panel width'),
     CONTEXT: ('label', 'items', 'destructive', 'hold', 'panel width'),
+    GAUGE: ('label', 'value', 'minimum', 'maximum', 'unit', 'color'),
+    SCROLL: ('content width', 'content height'),
+    COLLECTION: ('items', 'colors', 'columns', 'value', 'row height'),
+    GROUP: ('label', 'items', 'value', 'expanded', 'row height'),
+    SPLIT: ('items', 'details', 'value', 'sidebar width', 'row height'),
+    READER: ('items', 'line height', 'text scale'),
+    EDIT: ('label', 'items', 'hold', 'panel width'),
 }
 DEFAULT = {
     STEPPER: (1, 0, 54, 242, 48, 'Copies', 2, 1, 10, 1, 1, 0),
@@ -74,14 +85,24 @@ DEFAULT = {
     ENTRY: (4, 0, 62, 304, 46, 'Event name', 'Design review', 348, 32),
     WELL: (5, 0, 0, 304, 48, 'Glass tint', PALETTE, '#26384F', 286),
     TREE: (6, 0, -24, 332, 218, 'Projects|>Sketches|>Posters|Notes|>Ideas', 2, '1', '', 34),
-    DATE: (1, -94, 40, 172, 48, 20261211, 1, 320),
-    TIME: (2, 94, 40, 172, 48, 570, 5, 0, 280),
+    DATE: (1, -117, 40, 194, 48, 20261211, 1, 310),
+    TIME: (2, 117, 40, 194, 48, 570, 5, 0, 282),
     CONTEXT: (3, 0, -40, 228, 52, 'Design review', 'Open|Duplicate|Remove', 3, .4, 196),
+    GAUGE: (2, -116, 28, 148, 148, 'Zoom', 125, 100, 150, '%', '#71E5FF'),
+    SCROLL: (1, 0, 0, 480, 360, 600, 450),
+    COLLECTION: (5, -92, 6, 216, 204, 'Lake|Moss|Iris|Rose|Clay|Sun',
+                 '#1866AC|#127865|#684BB9|#AE365A|#B7553F|#BF7718', 2, 1, 64),
+    GROUP: (6, 118, 84, 172, 48, 'Finish', 'Frosted|Clear|Smoked', 1, 0, 42),
+    SPLIT: (2, 0, 46, 394, 126, 'Focus|Break|Sleep', '25 minutes|5 minutes|8 hours', 1, 146, 38),
+    READER: (3, 0, -60, 394, 72, 'Notes|Drag to read more|One line per item', 24, .96),
+    EDIT: (4, 0, 48, 292, 44, 'Design review', 'Cut|Copy|Paste', .38, 344),
 }
-NAMES = {k: (*RECT, *fields, *(('pull',) if k in PANELS else ()), *(('enabled',) if k not in PASSIVE else ()), *MATERIAL)
+NAMES = {k: (*RECT, *fields, *(('pull',) if k in PANELS else ()), *(('enabled',) if k not in PASSIVE else ()),
+             *(MATERIAL[-2:] if k == SCROLL else MATERIAL))
          for k, fields in FIELDS.items()}
 API = {k: signature(k, names) for k, names in NAMES.items()}
-DEFAULTS = {k: (*values, *((1,) if k in PANELS else ()), *((1,) if k not in PASSIVE else ()), *FINISH)
+DEFAULTS = {k: (*values, *((1,) if k in PANELS else ()), *((1,) if k not in PASSIVE else ()),
+                *(FINISH[-2:] if k == SCROLL else FINISH))
             for k, values in DEFAULT.items()}
 TRACK = 'UI track widget %s'
 PAINT_WIDGET = 'UI draw widget %s'
@@ -102,7 +123,9 @@ LIST_INPUT = 'UI options for %s required %s'
 BIND = 'UI bind %s initial %s type %s'
 PANEL_STYLE = 'UI menu size %s minimum %s pull %s'
 SLOTS = ('widget', 'part', 'origin', 'repeat delay', 'wrap', 'panel span',
-         'detail', 'danger', 'medium', 'large', 'section', 'window')
+         'detail', 'danger', 'medium', 'large', 'section', 'window',
+         'scroll x','scroll y','glide x','glide y','goal x','goal y','hold x','hold y',
+         'view focus','focus speed','last part','fold','fold speed','pane item','pane old')
 HELPERS = {key: ('slot',) for key in (TRACK, PAINT_WIDGET, CONTACT, PAGE_TRACK, WHEEL_TRACK, INDICATORS,
                                        PARTS, PICKERS, PRESENT, DRAW_PANEL, PANEL_INPUT, GEOMETRY, TRANSFER)}
 HELPERS[ADJUST] = ('slot', 'side')
@@ -151,18 +174,21 @@ def panel_style(n):
 
 
 def wrapper(n, kind):
+    from .catalog_views import view_wrapper
+    if kind in VIEWS:
+        return view_wrapper(n,kind)
     a = arg
     i = n.v('UI slot')
     get, put = slot_ops(n, i)
     fields = FIELDS[kind]
-    minimum_w = {STEPPER: 106, WHEEL: 88, PAGES: 60, SPIN: 44, RING: 44, TOOLS: 52,
+    minimum_w = {STEPPER: 106, WHEEL: 88, PAGES: 60, SPIN: 44, RING: 44, GAUGE:104, TOOLS: 52,
                  SEARCH: 138, ENTRY:138, WELL:130, TREE: 144, DATE: 126, TIME: 112}.get(kind, 88)
     label = a('label') if 'label' in fields else ''
-    body = [surface_call(n, minimum_w, {WHEEL:112, TREE:80}.get(kind,44),
+    body = [surface_call(n, minimum_w, {WHEEL:112, TREE:80, GAUGE:104}.get(kind,44),
                          1 if kind in (WHEEL, TREE) else 2, 24, label,
                          a('enabled') if kind not in PASSIVE else 0)]
     if kind in PANELS:
-        low = {SHEET:220, DATE:258, TIME:208, WELL:248}.get(kind,138)
+        low = {SHEET:220, DATE:258, TIME:208, WELL:248, EDIT:240}.get(kind,138)
         body += [n.call(PANEL_STYLE, a('panel width'), low, a('pull'))]
     if 'items' in fields:
         body += [n.call(LIST_INPUT, a('items'),int(kind not in (TREE,ALERT,POPOVER)))]
@@ -177,7 +203,7 @@ def wrapper(n, kind):
                             ('destructive', 'danger'), ('medium', 'medium'), ('large', 'large')]:
             if field in fields:
                 body.append(put(dest, a(field)))
-        if kind == CONTEXT:
+        if kind in (CONTEXT,EDIT):
             body.append(put('step', bound(a('hold'), .15, 2)))
         if kind == TREE:
             body += [put('choices', minimum(64, get('choices'))), put('leading', a('expanded')),
@@ -205,6 +231,10 @@ def wrapper(n, kind):
     elif kind == RING:
         body += [put('minimum', 0), put('maximum', maximum(.000001, a('total'))),
                  put('accent', a('color'))]
+    elif kind == GAUGE:
+        body += [put('minimum', minimum(a('minimum'), a('maximum'))),
+                 put('maximum', maximum(a('minimum'), a('maximum'))),
+                 put('detail', a('unit')),put('accent',a('color'))]
     body += [n.call(BIND,kind,a('value') if 'value' in fields else 1,2 if kind in PANELS else 1)]
     return body
 
@@ -235,12 +265,12 @@ def page_track(n):
     v = n.v
     get, put = slot_ops(n, i)
     x, y, w, h = space(n, i)
-    visible = minimum(9, get('maximum'))
+    visible = minimum(10, get('maximum'))
     step = minimum(18, div(sub(w, 12), visible))
     position = add(div(add(visible, 1), 2), div(sub(v('UI pointer x'), x), step))
     # Freeze the grab origin while the window follows the chosen page.
     return [put('section', visible),
-            put('window', bound(sub(get('value'), 5), 0, sub(get('maximum'), visible))),
+            put('window', bound(sub(get('value'), 6), 0, sub(get('maximum'), visible))),
             iff(eq(v('UI hover id'), i), [put('part', add(get('window'), bound(rnd(position), 1, visible)))]),
             iff(AND(eq(get('enabled'), 1), eq(v('UI pressed id'), i)), [
                 iff(eq(v('UI edge'), 1), [put('origin', get('value'))]),
@@ -283,6 +313,7 @@ def wheel_track(n):
 
 
 def track(n):
+    from .catalog_views import MOVE, focus
     from .catalog_fields import FIND, OUTLINE
     from .catalog_schedule import FORMAT
     i = arg('slot')
@@ -314,12 +345,13 @@ def track(n):
                 [iff(AND(eq(get('continuous'), 1), gt(get('lift time'), get('repeat delay'))),
                      [n.call(ADJUST, i, part),
                       put('repeat delay', add(get('lift time'), maximum(.055, sub(.20, mul(.075, get('lift time'))))))])])])]
+    dial = OR(eq(k, RING),eq(k, GAUGE))
     return [put('part', 0),
-            iff(OR(eq(k, SPIN), eq(k, RING)), [
+            iff(OR(eq(k, SPIN), dial), [
                 iff(eq(k, SPIN), [
                     iff(eq(get('continuous'), 1), [put('indicator', mod(floor(mul(v('UI motion now'), 12)), 12))],
                         [put('indicator', 0)])],
-                    [put('value', bound(get('initial'), 0, get('maximum')))])],
+                    [put('value', bound(get('initial'), get('minimum'), get('maximum')))])],
                 [iff(OR(eq(k, STEPPER), OR(eq(k, PAGES), OR(eq(k, WHEEL), OR(eq(k, POPUP), eq(k, SHEET))))),
                      [iff(lt(current, get('minimum')), [put('value', get('minimum'))]),
                       iff(gt(current, get('maximum')), [put('value', get('maximum'))]),
@@ -327,6 +359,7 @@ def track(n):
                  iff(eq(get('fresh'), 1), [put('indicator', current), put('origin', 0)]),
                  iff(OR(eq(k, SEARCH),eq(k,ENTRY)), [n.call(FIND, i)]),
                  iff(eq(k, TREE), [n.call(OUTLINE, i)]),
+                 iff(eq(get('widget'), 3),[n.call(MOVE,i)]),
                  iff(OR(eq(k, DATE), eq(k, TIME)), [n.call(FORMAT, i)]),
                  iff(eq(k, PAGES), [n.call(PAGE_TRACK, i)]),
                  iff(eq(get('enabled'), 1), [
@@ -334,15 +367,17 @@ def track(n):
                      iff(gt(get('choices'), 0), [iff(eq(k, TOOLS), tools),
                          iff(eq(k, WHEEL), [n.call(WHEEL_TRACK, i)])]),
                      iff(eq(get('widget'), 2), [n.call(PRESENT, i)])])]),
-            iff(eq(k, RING), [n.set('UI widget target', div(current, get('maximum')))],
+            iff(dial, [n.set('UI widget target', div(sub(current,get('minimum')),
+                    maximum(.000001, sub(get('maximum'),get('minimum')))))],
                 [n.set('UI widget target', current)]),
-            iff(AND(eq(k, RING), eq(get('fresh'), 1)), [put('indicator', v('UI widget target'))]),
-            iff(OR(eq(k, RING), OR(eq(k, PAGES), AND(eq(k, WHEEL), OR(NOT(down), release)))),
+            iff(AND(dial, eq(get('fresh'), 1)), [put('indicator', v('UI widget target'))]),
+            iff(OR(dial, OR(eq(k, PAGES), AND(eq(k, WHEEL), OR(NOT(down), release)))),
                 spring(n, get, put, 'indicator', 'momentum', v('UI widget target'))),
             n.set('UI contact', 0),
             iff(AND(hover, eq(get('enabled'), 1)), [
                 n.set('UI contact', .45), iff(down, [n.set('UI contact', 1)])]),
             *spring(n, get, put, 'lift', 'lift speed', v('UI contact')),
+            *focus(n,get,put),
             put('preview', current),
             iff(eq(k, WHEEL), [put('preview', bound(rnd(get('indicator')), 1, get('maximum')))]),
             iff(AND(OR(eq(k, SHEET), OR(eq(k,TIME),eq(k,WELL))), eq(v('UI modal'), i)), [put('preview', v('UI draft'))]),
@@ -378,6 +413,7 @@ def install_catalog(target, studio):
     from . import catalog_color
     from . import catalog_art as art, catalog_panels as panels, catalog_fields as fields, catalog_schedule as schedule
     from .presentation import TITLE, text
+    from . import catalog_views
     from .system_controls import SURFACE, SURFACE_NAMES, surface
     from .ui_components import UIProgram
     n = UIProgram(target, exporting=not studio)
@@ -398,6 +434,7 @@ def install_catalog(target, studio):
     fields.define(n)
     catalog_color.define(n)
     schedule.define(n)
+    catalog_views.define(n)
     bodies = {**{code: wrapper(n, k) for k, code in API.items()},
               BIND:bind(n), LIST_INPUT: options(n), PANEL_STYLE: panel_style(n),
               TRACK: track(n), CONTACT: contact(n), PAINT_WIDGET: art.paint(n), PAGE_TRACK: page_track(n),
@@ -452,7 +489,9 @@ def install_catalog(target, studio):
             panels.reset(n))])])
     append('UI foreground signature', [
         iff(gt(modal, 0), [n.set('preparedScene', join(v('preparedScene'), join('/', v(key))))
-                            for key in ('UI modal hit', 'UI modal press', 'UI draft', 'UI panel start')])])
+                            for key in ('UI modal hit', 'UI modal press', 'UI draft', 'UI panel start',
+                                        'UI opening', 'UI detent', 'UI tip x', 'UI presenting',
+                                        'UI panel hover','UI prior hover','UI panel weight','UI prior weight')])])
     panels.install_compositor(n)
     art.install_edge_clip(n)
     from .catalog_demo import install

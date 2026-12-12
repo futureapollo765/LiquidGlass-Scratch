@@ -254,9 +254,13 @@ def share_reporters(target, studio):
             name = next((s for s in pool if s not in occupied[definition]), None)
             if name is None:
                 suffix = 1
-                while f'·{hint} {suffix}' in n.var_ids:
+                # Scratch repeats the variable name at every input. Give
+                # private registers short mnemonic labels. Public keys,
+                # argument names and component state remain descriptive.
+                stem = {'expr': 't', 'slot': 'id', 'layer': 'z', 'owner': 'src'}.get(hint, hint)
+                while f'·{stem}{suffix}' in n.var_ids:
                     suffix += 1
-                name = f'·{hint} {suffix}'
+                name = f'·{stem}{suffix}'
                 pool.append(name)
             occupied[definition].add(name)
             insert_before(n, anchor, [n.set(name, 0)])

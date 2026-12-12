@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "sha256": "f63f1ce12d56774b87db84bed9f2c83a6e157bf74cb4276f74344805ec778531",
+  "editor": "@scratch/scratch-gui 16.0.1",
+  "runtime": "Official Scratch standalone GUI hosted offline in an isolated Chromium browser, with software graphics.",
+  "steps": [
+    "Load Studio using File > Load from your computer. Inspect the green flag stack. Choose My Blocks, Motion and My Blocks again.",
+    "Serialize the live editor with its native save function. Import that file into a fresh GUI. Check the palette positions and save it again.",
+    "In Studio, open the library, zoom, change source, disclose Finish, select Moss, switch the split view to Break, copy one note and paste it into another.",
+    "On reopen run the green flag. Press U, select Browse, focus the field, type sket and then open the calendar on Schedule."
+  ],
+  "categorySequence": [
+    "My Blocks",
+    "Motion",
+    "My Blocks"
+  ],
+  "separateVisiblePositions": [
+    14,
+    14,
+    14
+  ],
+  "newBlockNames": [
+    "Backdrop",
+    "Collection View",
+    "Disclosure Group",
+    "Edit Menu",
+    "Gauge",
+    "Lens profile",
+    "Scroll View",
+    "Split View",
+    "Text View"
+  ],
+  "nonOverlappingNewPaletteEntries": true,
+  "identicalProcedureDeclarations": 227,
+  "editorProjectJsonBytes": 4962569,
+  "reopenedProjectJsonBytes": 4962569,
+  "identicalJsonAfterSecondSave": true,
+  "editorJsonSHA256": "75374e75c5ef99f38443b1ea0b4dc03dfcbaac028f6b610c5e6be7ece7e1a0e4",
+  "typedQuery": "sket",
+  "initialCheckpoints": [
+    "start",
+    "playing",
+    "panning",
+    "zoom",
+    "picker",
+    "grid",
+    "swatches",
+    "group",
+    "second",
+    "notes",
+    "detail",
+    "edit",
+    "copying",
+    "copied",
+    "pasting",
+    "pasted"
+  ],
+  "reopenedCheckpoints": [
+    "start",
+    "playing",
+    "browse",
+    "focused",
+    "search",
+    "schedule",
+    "calendar"
+  ],
+  "runtimeErrors": []
+}

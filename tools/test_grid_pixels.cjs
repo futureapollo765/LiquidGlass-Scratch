@@ -47,6 +47,8 @@ function photoReader(get) {
     const bases = get('LG photo bases'), deltas = get('LG photo deltas'), codes = get('LG photo indices');
     if (codes.length === width * height / 3) {
         const row = get(Number(get('matActiveBank')[0]) ? 'matBlurPhoto B' : 'matBlurPhoto');
+        let packed = false;
+        try { packed = get('LG tone column')?.length === 160; } catch { /* earlier releases */ }
         const lane = (p, right) => {
             const r = Math.floor(Math.sqrt(p)), s = p-r*r;
             return s < r ? (right ? r : s) : (right ? s-r : r);
@@ -56,7 +58,12 @@ function photoReader(get) {
         return index => {
             const k = Math.floor((index-1)/3);
             const tile = 160*Math.floor(k/480) + k%160;
-            const center = color(lane(bases[Math.floor(k/2)], k%2), Number(row[tile]));
+            let tone = Number(row[tile]);
+            if (packed) {
+                const parent = 19200 + 60*Math.floor(Math.floor(tile/160)*3/8) + Math.floor((tile%160)*3/8);
+                tone = color(tone,Number(row[parent]));
+            }
+            const center = color(lane(bases[Math.floor(k/2)], k%2), tone);
             return index%3===2 ? center : color(lane(codes[k], index%3===0), center);
         };
     }

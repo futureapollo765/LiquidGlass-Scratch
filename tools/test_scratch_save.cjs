@@ -71,7 +71,8 @@ function workspace(vm, state) {
     for (const [code, args] of calls) assert.deepEqual(args, defs.get(code), code);
     const widgets = ['Stepper','Page Control','Toolbar','Wheel Picker','Activity Indicator',
         'Circular Progress','Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover',
-        'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well'];
+        'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well',
+        'Scroll View','Gauge','Disclosure Group','Collection View','Split View','Text View','Edit Menu'];
     for (const kind of widgets) {
         const names = [...defs.keys()].filter(code => code.startsWith(kind+' %s x '));
         assert.equal(names.length, 1, kind);
@@ -142,7 +143,7 @@ async function run() {
     advance(600);
     assert.equal(Number(get('UI value')[1]), 7);
     await save(vm, 'stepper changed');
-    click(118,-136);
+    click(112,-136);
     advance(900);
     advance(333);
     assert.equal(get('UI kind')[1], 'Sheet');
@@ -159,7 +160,7 @@ async function run() {
     await save(vm, 'expanded sheet');
     const settle=()=>{advance(950);advance(500);};
     click(219,0);settle();
-    click(136,-136);settle();
+    click(127,-136);settle();
     assert.equal(get('UI kind')[4],'Search Field');
     click(0,85);settle();
     for(const k of ['g','u','r','n','ArrowLeft']) key(k);
@@ -176,7 +177,7 @@ async function run() {
     assert.equal(Number(get('UI text focus')),0);
     click(0,-39);settle();
     assert.equal(Number(get('Library folder')),3);
-    click(154,-136);settle();
+    click(143,-136);settle();
     click(-94,57);settle();
     assert.equal(get('UI modal kind'),'Date Picker');
     click(-68,85);settle();
@@ -199,7 +200,7 @@ async function run() {
     point(0,-105,false);settle();
     assert.equal(Number(get('Library time')),720);
     assert.equal(Number(get('UI modal')),0);
-    click(172,-136);settle();
+    click(159,-136);settle();
     click(0,67);settle();click(101,67);settle();key('g');key('o');key('Enter');settle();
     assert.equal(get('Library name'),'go');
     click(0,5);settle();
@@ -212,6 +213,38 @@ async function run() {
     assert.equal(get('UI label')[2],'go');
     assert.equal(get('matToken')[2],'@#9763FF');
     await save(vm,'event with customized name and tint');
+    click(175,-136);settle();
+    assert.equal(get('UI kind')[0],'Scroll View');
+    assert.equal(get('UI kind')[1],'Gauge');
+    point(6,106,true);point(56,142,true);
+    assert.equal(Number(get('LG view x')),50);
+    assert.equal(Number(get('LG view y')),36);
+    await save(vm,'moving backdrop under stationary controls');
+    point(56,142,false);settle();
+    click(145,53);settle();
+    assert.equal(Number(get('Library zoom')),145);
+    click(91,-16);settle();click(91,-50);settle();
+    assert.equal(Number(get('Background')),2);
+    click(191,-136);settle();
+    assert.equal(Number(get('LG view scale')),1);
+    click(118,84);settle();
+    assert.equal(Number(get('UI open')[5]),1);
+    click(111,-5);settle();
+    assert.equal(Number(get('Library finish')),2);
+    click(-38,70);settle();
+    assert.equal(get('Library color'),'#127865');
+    await save(vm,'disclosure group and collection selection');
+    click(206,-136);settle();click(-116,42);settle();
+    assert.equal(Number(get('Library interval')),2);
+    point(44,-77,true);point(48,-2,true);point(48,-2,false);settle();
+    assert.equal(Number(get('UI scroll y')[2]),84);
+    await save(vm,'split detail and scrolled text');
+    click(222,-136);settle();click(0,48);settle();
+    assert.equal(get('UI modal items'),'Cut|Copy');
+    click(89,92);settle();click(0,-48);settle();
+    await save(vm,'edit commands over the second selection');
+    click(108,-4);settle();
+    assert.deepEqual(get('Library notes'),['Design review','Design review']);
     vm.stopAll();
     const second = instance();
     await second.vm.loadProject(filtered);
@@ -236,6 +269,9 @@ async function run() {
                        'Typed launcher keys into a focused search, cleared it, selected a filtered leaf and reopened the search save.',
                        'Paged across New Year, selected a day, dragged a minute wheel, committed its draft and swept to a context action.',
                        'Changed an event name and tint through the field, swatch grid and the link back to Schedule.',
+                       'Panned and zoomed the backdrop, switched to the grid and selected a swatch and finish.',
+                       'Selected the second interval and scrolled the reader to its final line.',
+                       'Copied text in the first edit strip and pasted it into the second note.',
                        'Reopened a saved sheet and confirmed the green flag returns to the three buttons.');
     if (component) {
         const host = instance();

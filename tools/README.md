@@ -21,10 +21,16 @@ Run from the project root. Replace the two input paths with the numbered archive
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog.json LiquidGlass_Component.sprite3
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 interpreted.json LiquidGlass_Component.sprite3 --interpreted
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 mixed.json LiquidGlass_Component.sprite3 --mixed
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.11.0
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views.json LiquidGlass_Component.sprite3 --views
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views_interpreted.json LiquidGlass_Component.sprite3 --views --interpreted
+node tools/test_optical_profile.cjs LiquidGlass_Studio.sb3 optical_profile.json
+node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.0
 ```
 
-The first two runs exercise all 19 gallery controls in Studio and in a fresh Stage with the sprite imported. A fixed Scratch clock makes intermediate positions reproducible. The compiled run follows the six gallery pages and tests input blocking behind a sheet. Both modes compare the progress spring with an independent damped oscillator. The mixed test fills all eight slots with the seven new controls and a Stepper. It checks focus transfer, retained values and serialized size. Add `--interpreted` to repeat it with the compiler off.
+The first two runs check the gallery in Studio and on a fresh Stage with the sprite imported. The compiled run visits ten pages, including a reversed jump across several pages. Both modes compare the progress spring with an independent damped oscillator. The mixed test combines the seven fields and pickers with a Stepper. Add `--interpreted` to repeat it with the compiler off.
+
+**Views** exercises scrolling, bounds, a passive gauge, disclosure, item selection, editing commands, twelve independent slots and ten expanding controls in both artifacts. Each transition keeps one replacement surface until the reverse spring settles. **Optical profile** compares the Scratch table with an independent angular calculation. It also checks that panning behind a stationary control changes the rendered samples and returning to the same pose restores them.
 
 `test_catalog.cjs` also runs `test_fields.cjs`. It checks shortcut routing while typing, prompt input, limits and focus transfer, filtered disclosure and scrolling, the Gregorian calendar against UTC, wheel steps and midnight transitions, interrupted panel motion, context gestures, color previews and cancellation. The Stage example sends the custom title and tint back to the same event. Run the two commands above after changing a public block, even if its caption looks unchanged.
 
@@ -36,12 +42,12 @@ npm install --prefix "$deps" --ignore-scripts @scratch/scratch-vm@16.0.1 @scratc
 NODE_PATH="$deps/node_modules" node tools/test_scratch_save.cjs LiquidGlass_Studio.sb3 scratch_save.json LiquidGlass_Component.sprite3
 ```
 
-The builder shares repeated pure expressions only inside no-refresh procedures. It verifies that each temporary is assigned before use and cannot be overwritten by a nested call. The grid shares identical blur channels. The photo uses exact differences within horizontal groups of three and references the first blur level. The glyph table stores row offsets. Check the original artwork, every logical background pixel, glyph rows, public bindings and size inside the numbered 0.11.0 directory.
+The builder shares pure expressions inside no-refresh procedures, combines consecutive frame keys and compacts repeated initialization stacks. `slot_capacity.py` checks the exact loop and ID limits before growing the original eight slots to twelve. It leaves the eight effect controls alone. Photo strips and their first blur level share a dictionary of exact RGB differences. The glyph table stores row offsets. Check the original artwork, logical pixels, blur levels, glyph rows, public bindings and size inside the numbered 0.12.0 directory.
 
 ```sh
-python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.11.0.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.11.0.sprite3 upgrade.json
-node tools/test_native_save.cjs LiquidGlass_Studio_0.11.0.sb3 native_save.json
-node tools/test_grid_pixels.cjs LiquidGlass_Studio_0.11.0.sb3 grid_pixels.json
+python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.12.0.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.12.0.sprite3 upgrade.json
+node tools/test_native_save.cjs LiquidGlass_Studio_0.12.0.sb3 native_save.json
+node tools/test_grid_pixels.cjs LiquidGlass_Studio_0.12.0.sb3 grid_pixels.json
 ```
 
 ## VM harness

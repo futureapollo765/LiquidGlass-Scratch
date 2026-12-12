@@ -58,7 +58,7 @@ def upgrade_archive(source, output, *, overwrite=False, json_output=None, transf
         still_used = {a['md5ext'] for t in targets for a in t.get('costumes', []) + t.get('sounds', [])}
         if retired - sample_textures or retired & still_used:
             raise ValueError('The upgrade attempted to retire a protected or referenced asset')
-        encoded = json.dumps(document, separators=(',', ':'), allow_nan=False).encode('utf-8')
+        encoded = json.dumps(document, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')
         if len(encoded) >= 5_000_000:
             raise ValueError(f'{entry} would be {len(encoded):,} bytes. Compact the saved frame buffers first.')
 
