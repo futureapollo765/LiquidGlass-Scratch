@@ -65,6 +65,8 @@ def snapshot(version=None, minor=False, note="", input_studio=None, input_compon
         files['tools/compact_project.py'] = 'tools/compact_project.py'
     for name in ('README.md', 'build_ui.py', 'ui_components.py', 'ui_labels.py', 'test_ui_components.cjs',
                  'catalog.py', 'catalog_art.py', 'catalog_demo.py', 'catalog_panels.py', 'test_catalog.cjs',
+                 'catalog_fields.py', 'catalog_schedule.py', 'catalog_color.py', 'test_fields.cjs',
+                 'photo_strips.py', 'compact_ranges.py', 'compact_glyphs.py',
                  'compact_blur.py', 'share_reporters.py', 'compact_helpers.py', 'test_scratch_save.cjs',
                  'test_ui_highlights.cjs', 'menu_layers.py', 'glass_material.py', 'material_api.py',
                  'test_ui_layers.cjs', 'test_materials.cjs', 'test_native_save.cjs',

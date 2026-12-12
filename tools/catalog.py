@@ -26,7 +26,14 @@ ACTIONS = 'Action Sheet'
 ALERT = 'Alert'
 SHEET = 'Sheet'
 POPOVER = 'Popover'
-PANELS = (POPUP, PULL, ACTIONS, ALERT, SHEET, POPOVER)
+SEARCH, ENTRY, TREE = 'Search Field', 'Text Field', 'Hierarchical List'
+WELL = 'Color Well'
+DATE, TIME, CONTEXT = 'Date Picker', 'Time Picker', 'Context Menu'
+PANELS = (POPUP, PULL, ACTIONS, ALERT, SHEET, POPOVER, DATE, TIME, CONTEXT, WELL)
+PALETTE = ('#FFB5C2|#FFCC91|#FCE681|#8FE5BC|#88DBFC|#B9B5FF|'
+           '#F94665|#FF9429|#FFCF00|#32C969|#157CFF|#9763FF|'
+           '#AE213F|#C95518|#AC8417|#008E6C|#155CB4|#5831A1|'
+           '#F4F6FF|#C5CED8|#8495A5|#506475|#26384F|#171923')
 PASSIVE = (SPIN, RING)
 # Public defaults are also used by the example stacks and the API guide.
 FIELDS = {
@@ -42,6 +49,13 @@ FIELDS = {
     ALERT: ('label', 'title', 'message', 'items', 'destructive', 'panel width'),
     SHEET: ('label', 'title', 'items', 'value', 'panel width', 'medium', 'large'),
     POPOVER: ('label', 'title', 'message', 'items', 'panel width'),
+    SEARCH: ('placeholder', 'value', 'focused width', 'limit'),
+    ENTRY: ('placeholder', 'value', 'focused width', 'limit'),
+    WELL: ('label', 'items', 'value', 'panel width'),
+    TREE: ('items', 'value', 'expanded', 'filter', 'row height'),
+    DATE: ('value', 'week start', 'panel width'),
+    TIME: ('value', 'minute step', '24 hour', 'panel width'),
+    CONTEXT: ('label', 'items', 'destructive', 'hold', 'panel width'),
 }
 DEFAULT = {
     STEPPER: (1, 0, 54, 242, 48, 'Copies', 2, 1, 10, 1, 1, 0),
@@ -56,6 +70,13 @@ DEFAULT = {
     ALERT: (4, 0, 0, 158, 46, 'Reset', 'Reset changes?', 'This clears your changes.', 'Cancel|Reset', 2, 274),
     SHEET: (5, 0, -80, 158, 46, 'Options', 'Format', 'PDF|PNG|JPEG|TIFF', 1, 340, 180, 300),
     POPOVER: (6, 0, 80, 158, 46, 'Info', 'Selection', 'Choose a size to continue.', 'Done', 236),
+    SEARCH: (5, 0, 116, 288, 44, 'Search folders', '', 332, 36),
+    ENTRY: (4, 0, 62, 304, 46, 'Event name', 'Design review', 348, 32),
+    WELL: (5, 0, 0, 304, 48, 'Glass tint', PALETTE, '#26384F', 286),
+    TREE: (6, 0, -24, 332, 218, 'Projects|>Sketches|>Posters|Notes|>Ideas', 2, '1', '', 34),
+    DATE: (1, -94, 40, 172, 48, 20261211, 1, 320),
+    TIME: (2, 94, 40, 172, 48, 570, 5, 0, 280),
+    CONTEXT: (3, 0, -40, 228, 52, 'Design review', 'Open|Duplicate|Remove', 3, .4, 196),
 }
 NAMES = {k: (*RECT, *fields, *(('pull',) if k in PANELS else ()), *(('enabled',) if k not in PASSIVE else ()), *MATERIAL)
          for k, fields in FIELDS.items()}
@@ -77,12 +98,18 @@ PANEL_INPUT = 'UI control panel input %s'
 GEOMETRY = 'UI position control panel %s'
 HIGHLIGHT = 'UI menu selection x %s y %s width %s height %s role %s'
 TRANSFER = 'UI animate selection label %s'
+LIST_INPUT = 'UI options for %s required %s'
+BIND = 'UI bind %s initial %s type %s'
+PANEL_STYLE = 'UI menu size %s minimum %s pull %s'
 SLOTS = ('widget', 'part', 'origin', 'repeat delay', 'wrap', 'panel span',
          'detail', 'danger', 'medium', 'large', 'section', 'window')
 HELPERS = {key: ('slot',) for key in (TRACK, PAINT_WIDGET, CONTACT, PAGE_TRACK, WHEEL_TRACK, INDICATORS,
                                        PARTS, PICKERS, PRESENT, DRAW_PANEL, PANEL_INPUT, GEOMETRY, TRANSFER)}
 HELPERS[ADJUST] = ('slot', 'side')
 HELPERS[HIGHLIGHT] = ('x', 'y', 'width', 'height', 'role')
+HELPERS[LIST_INPUT] = ('items','required')
+HELPERS[BIND] = ('kind','initial','type')
+HELPERS[PANEL_STYLE] = ('width', 'minimum', 'pull')
 
 
 def bound(x, lo, hi):
@@ -103,34 +130,66 @@ def spring(n, get, put, name, speed, target):
             put(name, n.v('UI spring p')), put(speed, n.v('UI spring v'))]
 
 
+def options(n):
+    get, put = slot_ops(n, n.v('UI slot'))
+    return [put('trailing',arg('items')),put('first choice', n.length('UI choice labels')), n.call(PARSE, arg('items')),
+            put('choices', sub(n.length('UI choice labels'), get('first choice'))),
+            iff(AND(eq(arg('required'),1),eq(get('choices'),0)),[put('enabled',0)]),
+            put('minimum', 1), put('maximum', maximum(1, get('choices')))]
+
+
+def bind(n):
+    i=n.v('UI slot')
+    return [n.set('UI supplied',arg('initial')),n.call(REGISTER,arg('kind'),i),
+            n.replace('UI widget',i,arg('type'))]
+
+
+def panel_style(n):
+    i = n.v('UI slot')
+    return [n.replace('UI panel span', i, bound(abs_(arg('width')), arg('minimum'), 452)),
+            n.replace('pull', i, bound(arg('pull'), 0, 2))]
+
+
 def wrapper(n, kind):
     a = arg
     i = n.v('UI slot')
     get, put = slot_ops(n, i)
     fields = FIELDS[kind]
-    minimum_w = {STEPPER: 106, WHEEL: 88, PAGES: 60, SPIN: 44, RING: 44, TOOLS: 52}.get(kind, 88)
+    minimum_w = {STEPPER: 106, WHEEL: 88, PAGES: 60, SPIN: 44, RING: 44, TOOLS: 52,
+                 SEARCH: 138, ENTRY:138, WELL:130, TREE: 144, DATE: 126, TIME: 112}.get(kind, 88)
     label = a('label') if 'label' in fields else ''
-    body = [surface_call(n, minimum_w, 112 if kind == WHEEL else 44,
-                         1 if kind == WHEEL else 2, 24, label,
+    body = [surface_call(n, minimum_w, {WHEEL:112, TREE:80}.get(kind,44),
+                         1 if kind in (WHEEL, TREE) else 2, 24, label,
                          a('enabled') if kind not in PASSIVE else 0)]
+    if kind in PANELS:
+        low = {SHEET:220, DATE:258, TIME:208, WELL:248}.get(kind,138)
+        body += [n.call(PANEL_STYLE, a('panel width'), low, a('pull'))]
     if 'items' in fields:
-        body += [put('first choice', n.length('UI choice labels')), n.call(PARSE, a('items')),
-                 put('choices', sub(n.length('UI choice labels'), get('first choice')))]
+        body += [n.call(LIST_INPUT, a('items'),int(kind not in (TREE,ALERT,POPOVER)))]
         if kind == ALERT:
             body.append(iff(eq(get('choices'), 0), [
                 n.add('UI choice labels', 'OK'), put('choices', 1)]))
-        elif kind in (TOOLS, WHEEL, POPUP, PULL, ACTIONS, SHEET):
-            body.append(iff(eq(get('choices'), 0), [put('enabled', 0)]))
+        elif kind == WELL:
+            body.append(put('choices',minimum(36,get('choices'))))
         if kind == ALERT:
             body += [put('choices', minimum(3, get('choices')))]
-        if kind in PANELS:
-            body += [put('panel span', bound(abs_(a('panel width')), 220 if kind == SHEET else 138, 452)),
-                     n.replace('pull', i, bound(a('pull'), 0, 2))]
-        for field, dest in [('items', 'trailing'), ('title', 'leading'), ('message', 'detail'),
+        for field, dest in [('title', 'leading'), ('message', 'detail'),
                             ('destructive', 'danger'), ('medium', 'medium'), ('large', 'large')]:
             if field in fields:
                 body.append(put(dest, a(field)))
-        body += [put('minimum', 1), put('maximum', maximum(1, get('choices')))]
+        if kind == CONTEXT:
+            body.append(put('step', bound(a('hold'), .15, 2)))
+        if kind == TREE:
+            body += [put('choices', minimum(64, get('choices'))), put('leading', a('expanded')),
+                     put('detail', a('filter')), put('step', bound(a('row height'), 24, 52)),
+                     n.replace('tr', i, add(6, div(get('step'), 2)))]
+    elif kind in (SEARCH,ENTRY):
+        body += [put('label', a('placeholder')), put('maximum', bound(rnd(a('limit')), 1, 96)),
+                 put('panel span', bound(abs_(a('focused width')), 182, 440))]
+    elif kind in (DATE, TIME):
+        body += [put('choices', 0), put('trailing', ''), put('step', rnd(a('week start' if kind==DATE else 'minute step')))]
+        if kind == TIME:
+            body.append(put('continuous', a('24 hour')))
     elif kind == PAGES:
         body += [put('minimum', 1), put('maximum', maximum(1, rnd(a('pages')))),
                  put('axis', a('interaction'))]
@@ -146,8 +205,7 @@ def wrapper(n, kind):
     elif kind == RING:
         body += [put('minimum', 0), put('maximum', maximum(.000001, a('total'))),
                  put('accent', a('color'))]
-    body += [n.set('UI supplied', a('value') if 'value' in fields else 1),
-             n.call(REGISTER, kind, i), put('widget', 2 if kind in PANELS else 1)]
+    body += [n.call(BIND,kind,a('value') if 'value' in fields else 1,2 if kind in PANELS else 1)]
     return body
 
 
@@ -225,6 +283,8 @@ def wheel_track(n):
 
 
 def track(n):
+    from .catalog_fields import FIND, OUTLINE
+    from .catalog_schedule import FORMAT
     i = arg('slot')
     v = n.v
     get, put = slot_ops(n, i)
@@ -265,6 +325,9 @@ def track(n):
                       iff(gt(current, get('maximum')), [put('value', get('maximum'))]),
                       iff(NOT(eq(k, STEPPER)), [put('value', rnd(current))])]),
                  iff(eq(get('fresh'), 1), [put('indicator', current), put('origin', 0)]),
+                 iff(OR(eq(k, SEARCH),eq(k,ENTRY)), [n.call(FIND, i)]),
+                 iff(eq(k, TREE), [n.call(OUTLINE, i)]),
+                 iff(OR(eq(k, DATE), eq(k, TIME)), [n.call(FORMAT, i)]),
                  iff(eq(k, PAGES), [n.call(PAGE_TRACK, i)]),
                  iff(eq(get('enabled'), 1), [
                      iff(eq(k, STEPPER), stepper),
@@ -282,7 +345,7 @@ def track(n):
             *spring(n, get, put, 'lift', 'lift speed', v('UI contact')),
             put('preview', current),
             iff(eq(k, WHEEL), [put('preview', bound(rnd(get('indicator')), 1, get('maximum')))]),
-            iff(AND(eq(k, SHEET), eq(v('UI modal'), i)), [put('preview', v('UI draft'))]),
+            iff(AND(OR(eq(k, SHEET), OR(eq(k,TIME),eq(k,WELL))), eq(v('UI modal'), i)), [put('preview', v('UI draft'))]),
             *[n.set('UI control paint', join(v('UI control paint'), join('/', get(key))))
               for key in ('part', 'detail', 'window', 'continuous', 'wrap', 'danger',
                           'minimum', 'maximum', 'value')]]
@@ -312,7 +375,8 @@ def contact(n):
 
 
 def install_catalog(target, studio):
-    from . import catalog_art as art, catalog_panels as panels
+    from . import catalog_color
+    from . import catalog_art as art, catalog_panels as panels, catalog_fields as fields, catalog_schedule as schedule
     from .presentation import TITLE, text
     from .system_controls import SURFACE, SURFACE_NAMES, surface
     from .ui_components import UIProgram
@@ -331,7 +395,11 @@ def install_catalog(target, studio):
     for code, names in HELPERS.items():
         n.declare(code, names)
     n.declare(art.ARC, ('x', 'y', 'radius', 'amount', 'color'))
+    fields.define(n)
+    catalog_color.define(n)
+    schedule.define(n)
     bodies = {**{code: wrapper(n, k) for k, code in API.items()},
+              BIND:bind(n), LIST_INPUT: options(n), PANEL_STYLE: panel_style(n),
               TRACK: track(n), CONTACT: contact(n), PAINT_WIDGET: art.paint(n), PAGE_TRACK: page_track(n),
               WHEEL_TRACK: wheel_track(n), ADJUST: adjust(n), INDICATORS: art.indicators(n),
               PARTS: art.parts(n), PICKERS: art.pickers(n), art.ARC: art.arc(n),
@@ -378,7 +446,8 @@ def install_catalog(target, studio):
                 AND(eq(get('widget'), 2), eq(get('enabled'), 1)))
     press = n.sequence(n.definition('UI input'))[-4]
     assert b[press]['opcode'] == 'control_if' and b[b[press]['inputs']['SUBSTACK'][1]]['fields']['VARIABLE'][0] == 'UI scan'
-    insert_before(n, press, [iff(gt(modal, 0), [
+    insert_before(n, press, [iff(gt(v('UI keyboard'),0), [n.set('UI hover id',0),n.set('UI hover layer',0)]),
+        iff(gt(modal, 0), [
         iff(valid, [n.set('UI hover id', 0), n.set('UI hover row', 0), n.set('UI hover layer', 0)],
             panels.reset(n))])])
     append('UI foreground signature', [
@@ -388,4 +457,5 @@ def install_catalog(target, studio):
     art.install_edge_clip(n)
     from .catalog_demo import install
     install(n, studio)
+    fields.keyboard(n)
 

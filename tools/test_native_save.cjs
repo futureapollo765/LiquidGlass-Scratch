@@ -105,6 +105,23 @@ const report={sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).d
                 assert.equal(Number(get('LG photo RGB')),photo[i]);
             }
         }
+        if(get('LG photo indices').length===57600) {
+            vm.setCompilerOptions({enabled:true});
+            report.photoBankChecks=[];
+            for (const [index,color] of [[481,0xfedcab],[172798,0xff0066]]) {
+                const old=Number(get('matActiveBank')[0]);
+                call('LG expand photo for editing');
+                assert.deepEqual(get('Original RGB').map(Number),photo);
+                get('Original RGB')[index]=color;
+                photo[index]=color;
+                call('LG rebuild blur %s',1);
+                assert.equal(Number(get('matActiveBank')[0]),1-old);
+                assert.equal(get('Original RGB').length,0);
+                assert.deepEqual(logicalPhoto(get).map(Number),photo,'Bank switch changed neighboring pixels');
+                save('photo rebuilt in bank '+(1-old));
+                report.photoBankChecks.push({index,bank:1-old,matchingPixels:photo.length});
+            }
+        }
         report.photoPixelsRoundTripped=photo.length;
     }
     report.passed=true;

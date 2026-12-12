@@ -45,6 +45,21 @@ function photoReader(get) {
     const full = get('Original RGB');
     if (full.length === width * height) return index => full[index - 1];
     const bases = get('LG photo bases'), deltas = get('LG photo deltas'), codes = get('LG photo indices');
+    if (codes.length === width * height / 3) {
+        const row = get(Number(get('matActiveBank')[0]) ? 'matBlurPhoto B' : 'matBlurPhoto');
+        const lane = (p, right) => {
+            const r = Math.floor(Math.sqrt(p)), s = p-r*r;
+            return s < r ? (right ? r : s) : (right ? s-r : r);
+        };
+        const color = (c, ref) => c < deltas.length ? ref+Number(deltas[c]) : c-deltas.length;
+        assert.equal(bases.length, width * height / 6);
+        return index => {
+            const k = Math.floor((index-1)/3);
+            const tile = 160*Math.floor(k/480) + k%160;
+            const center = color(lane(bases[Math.floor(k/2)], k%2), Number(row[tile]));
+            return index%3===2 ? center : color(lane(codes[k], index%3===0), center);
+        };
+    }
     assert.equal(bases.length, width * height / 16);
     const paired = codes.length === width * height / 2;
     if (!paired) assert.equal(codes.length, width * height);

@@ -20,10 +20,13 @@ Run from the project root. Replace the two input paths with the numbered archive
 ```sh
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog.json LiquidGlass_Component.sprite3
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 interpreted.json LiquidGlass_Component.sprite3 --interpreted
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.10.0
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 mixed.json LiquidGlass_Component.sprite3 --mixed
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.11.0
 ```
 
-The first two runs exercise the twelve public controls in the Studio project and in a fresh Stage with the sprite imported. A fixed Scratch clock makes intermediate positions reproducible. The compiled run also follows the three gallery pages and tests input blocking behind a sheet. Both modes compare the progress spring with an independent damped oscillator.
+The first two runs exercise all 19 gallery controls in Studio and in a fresh Stage with the sprite imported. A fixed Scratch clock makes intermediate positions reproducible. The compiled run follows the six gallery pages and tests input blocking behind a sheet. Both modes compare the progress spring with an independent damped oscillator. The mixed test fills all eight slots with the seven new controls and a Stepper. It checks focus transfer, retained values and serialized size. Add `--interpreted` to repeat it with the compiler off.
+
+`test_catalog.cjs` also runs `test_fields.cjs`. It checks shortcut routing while typing, prompt input, limits and focus transfer, filtered disclosure and scrolling, the Gregorian calendar against UTC, wheel steps and midnight transitions, interrupted panel motion, context gestures, color previews and cancellation. The Stage example sends the custom title and tint back to the same event. Run the two commands above after changing a public block, even if its caption looks unchanged.
 
 To check serialization with Scratch's own VM, install these test packages in a temporary folder outside the repository. The test imports the sprite, opens the gallery, saves different states and restarts a saved project. It checks the UTF-8 byte length of the JSON inside each archive.
 
@@ -33,10 +36,12 @@ npm install --prefix "$deps" --ignore-scripts @scratch/scratch-vm@16.0.1 @scratc
 NODE_PATH="$deps/node_modules" node tools/test_scratch_save.cjs LiquidGlass_Studio.sb3 scratch_save.json LiquidGlass_Component.sprite3
 ```
 
-The builder shares repeated pure expressions only inside no-refresh procedures. It verifies that each temporary is assigned before use and cannot be overwritten by a nested call. Grid blur packing also verifies a lossless round trip before writing either archive. To check the source artwork, background data, public bindings and size, run the following inside the numbered 0.10.0 directory.
+The builder shares repeated pure expressions only inside no-refresh procedures. It verifies that each temporary is assigned before use and cannot be overwritten by a nested call. The grid shares identical blur channels. The photo uses exact differences within horizontal groups of three and references the first blur level. The glyph table stores row offsets. Check the original artwork, every logical background pixel, glyph rows, public bindings and size inside the numbered 0.11.0 directory.
 
 ```sh
-python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.10.0.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.10.0.sprite3 upgrade.json
+python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.11.0.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.11.0.sprite3 upgrade.json
+node tools/test_native_save.cjs LiquidGlass_Studio_0.11.0.sb3 native_save.json
+node tools/test_grid_pixels.cjs LiquidGlass_Studio_0.11.0.sb3 grid_pixels.json
 ```
 
 ## VM harness
@@ -67,4 +72,4 @@ Native pen transparency accepts `0` (opaque) through `100` (transparent). Settin
 python3 tools/repair_editor_ids.py input.sb3 fixed.sb3 --report repair.json
 ```
 
-This palette regression must also be checked in the current vanilla Scratch editor; the older TurboWarp editor and VM can accept an ID that modern Blockly rejects.
+Check the palette in the vanilla Scratch editor too. Older editors can accept an ID that modern Blockly rejects. Load Studio through **File → Load from your computer**, select **Liquid Glass** and switch from **My Blocks** to **Motion** and back. The rows must be separate on both visits. Look for the seven new blocks by name. Save a copy, reopen it in a fresh editor and repeat the test. The gallery opens with **U**. On **Browse**, type **sket** and look for **Studio → Artwork → Sketches**. On **Schedule**, check that tapping the date opens the calendar. Compare the uncompressed `project.json` before and after the second save.

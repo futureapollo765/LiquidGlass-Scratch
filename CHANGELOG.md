@@ -2,6 +2,13 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.11.0 — search, selection and contextual actions
+
+- Add Search Field, Text Field, Hierarchical List, Date Picker, Time Picker, Context Menu and Color Well. Each uses a single My Block in Studio and the standalone sprite.
+- Add Browse, Schedule and Customize to **More → Components** or **U**. Filter nested rows, choose a day and time, then hold the event for actions. A chosen name and tint follow the event across pages.
+- Support inline typing and Scratch's own input prompt. Keep unfiltered disclosures when the search changes. Fit panels to the stage, spring the clock wheels into place and preview colors during a drag.
+- Store exact photo differences and glyph row offsets, and share repeated calculations. Studio fits in one project at 4,917,160 bytes of uncompressed JSON. All existing artwork stays intact.
+
 ## 0.10.0 — component library
 
 - Open **More → Components** or press **U** for three interactive pages. The same examples work in the importable sprite.

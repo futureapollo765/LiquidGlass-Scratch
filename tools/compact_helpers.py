@@ -11,6 +11,7 @@ from .ui_components import UIProgram, join, length, maximum, minimum
 
 LOW, HIGH = 'UI smaller of %s and %s', 'UI larger of %s and %s'
 APPEND = 'UI add scene key %s'
+CONTROL = 'UI add paint key %s'
 RESULT = 'UI limit result'
 HOT = ('LG sample ', 'LG shade ', 'LG shape ', 'LG material ', 'LG generate blur ',
        'UI continuous ', 'UI layer rounded shade ', 'UI foreground cover ', 'UI covered wash ',
@@ -34,9 +35,47 @@ def signature(n, code, field):
         template = n.emit(join(n.v('preparedScene'), join(length(n.v(field)), join(':', n.v(field)))), None)
         matches = same(b, value, template)
         n.remove(template)
-        if matches:
-            n.attach(k, [n.call(APPEND, n.v(field))], b[nxt]['next'])
+        if matches and not b[k].get('comment') and not b[nxt].get('comment'):
+            # Pass the value directly into this synchronous call. Only the
+            # immediately following signature builder reads this temporary.
+            insert_before(n,k,[n.call(APPEND,0)])
+            call = b[k]['parent']
+            move_value(b,call,b[k]['inputs'].pop('VALUE'))
+            b[call]['next']=b[nxt]['next']
+            if b[call]['next']:
+                b[b[call]['next']]['parent']=call
+            n.remove(k)
             n.remove(nxt)
+
+
+def move_value(blocks,call,binding):
+    (slot,)=blocks[call]['inputs']
+    blocks[call]['inputs'][slot]=binding
+    if isinstance(binding[1],str):
+        blocks[binding[1]]['parent']=call
+
+
+def paint_keys(n):
+    """Collapse repeated slash-delimited control keys without reordering."""
+    b=n.blocks
+    for key,item in list(b.items()):
+        if not isinstance(item,dict) or item['opcode']!='data_setvariableto' or item.get('comment'):
+            continue
+        if item['fields']['VARIABLE'][0]!='UI control paint':
+            continue
+        root=binary(b,key,'VALUE',('operator_join',))
+        if not root or b[root]['inputs']['STRING1'][1]!=n.v('UI control paint'):
+            continue
+        inner=binary(b,root,'STRING2',('operator_join',))
+        if not inner or b[inner]['inputs']['STRING1'][1]!=[10,'/']:
+            continue
+        insert_before(n,key,[n.call(CONTROL,0)])
+        call=item['parent']
+        move_value(b,call,b[inner]['inputs'].pop('STRING2'))
+        b[call]['next']=item['next']
+        if item['next']:
+            b[item['next']]['parent']=call
+        n.remove(key)
 
 
 def same(blocks, a, b):
@@ -121,11 +160,14 @@ def factor_helpers(target, studio):
     for code in (LOW, HIGH):
         n.declare(code, ('a', 'b'))
     n.declare(APPEND, ('value',))
+    n.declare(CONTROL, ('value',))
     for code, field in (('LG render', 'sceneValue'), ('UI foreground signature', 'UI signature value')):
         signature(n, code, field)
+    paint_keys(n)
     bounds(n)
     for j, (code, op) in enumerate(((LOW, minimum), (HIGH, maximum))):
         n.define(code, [n.set(RESULT, op(arg('a'), arg('b')))], (312000, 2000 + j * 1200))
     val = arg('value')
     n.define(APPEND, [n.set('preparedScene', join(n.v('preparedScene'),
                                                   join(length(val), join(':', val))))], (312000, 4700))
+    n.define(CONTROL,[n.set('UI control paint',join(n.v('UI control paint'),join('/',val)))],(312000,5400))

@@ -5,12 +5,13 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const H = require('./vm_harness.cjs');
 const [studio, output, sprite] = process.argv.slice(2).filter(x => !x.startsWith('--'));
-if (!output) throw Error('Usage: node tools/test_catalog.cjs Studio.sb3 result.json [Component.sprite3] [--interpreted]');
+if (!output) throw Error('Usage: node tools/test_catalog.cjs Studio.sb3 result.json [Component.sprite3] [--interpreted] [--mixed]');
 const compiler = !process.argv.includes('--interpreted');
 const report = {compiler, runs: []};
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const kinds = ['Stepper','Page Control','Toolbar','Wheel Picker','Activity Indicator','Circular Progress',
-    'Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover'];
+    'Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover',
+    'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well'];
 const close = (actual, expected, tolerance = .001) =>
     assert.ok(Math.abs(actual - expected) < tolerance, 'Expected ' + expected + ', got ' + actual);
 
@@ -59,8 +60,8 @@ function clockwork(vm) {
     };
     const point = (x,y,down,n=1) => {mouse(x,y,down);step(n);};
     const key = name => {
-        for(const isDown of [true,false]) vm.postIOData('keyboard',{key:name,isDown});
-        step(2);
+        vm.postIOData('keyboard',{key:name,isDown:true});step();
+        vm.postIOData('keyboard',{key:name,isDown:false});step();
     };
     const click = (x,y) => {point(x,y,true);point(x,y,false);};
     return {get,num,item,events,mouse,elapse,step,point,key,click};
@@ -119,6 +120,12 @@ function api(vm, s, run) {
     function tap(x,y) { frame(x,y,true);frame(x,y,false); }
     const value=()=>item('UI value');
     const settle=(x=225,y=158)=>frame(x,y,false,3);
+    if (process.argv.includes('--mixed')) {
+        return require('./test_fields.cjs').mixedChecks({
+            s,run,call,frame,tap,settle,replace:controls=>{active=controls;},
+            byteLength:()=>Buffer.byteLength(vm.toJSON())
+        });
+    }
     setup('Stepper',{width:-220,height:-50,value:2,minimum:3,maximum:1,step:1,wrap:1});
     assert.equal(item('w'),220);
     tap(88,0);assert.equal(value(),3);
@@ -177,7 +184,7 @@ function api(vm, s, run) {
     const spoke=item('UI indicator');frame(0,0,false,.1);assert.notEqual(item('UI indicator'),spoke);
     run.springSamples=rates;
     run.checks.push('Wheel tap, resistant overscroll, fling and snap. Circular progress matched an independent spring equation. Stopped activity can hide.');
-    for (const [index,kind] of kinds.slice(6).entries()) {
+    for (const [index,kind] of kinds.slice(6,12).entries()) {
         const x=index%2?166:-166, y=index%3?146:-146;
         setup(kind,{x,y,width:-120,height:-44,items:'One|Two|Three','panel width':-280});
         frame(x,y,false,.1);assert.ok(item('scaleX')>1);
@@ -281,6 +288,8 @@ function api(vm, s, run) {
     active=[];settle();
     assert.equal(num('UI modal'),0);assert.equal(get('UI layer owner').length,0);
     run.checks.push('Tested all six overlays at the edges, reduced motion, press-and-sweep menus, long menus, interrupted dismissal, sheet drafts and removal.');
+    require('./test_fields.cjs').apiChecks({s,run,call,setup,frame,tap,settle,value,
+        replace:controls=>{active=controls;}});
 }
 
 async function exercise(imported) {
@@ -291,7 +300,7 @@ async function exercise(imported) {
     vm.on('COMPILE_ERROR',(...args)=>errors.push(args.map(String)));
     const s=clockwork(vm);
     const {get,num,item,step,click,key,mouse}=s;
-    if (process.argv.includes('--api-only')) {
+    if (process.argv.includes('--api-only') || process.argv.includes('--mixed')) {
         vm.greenFlag();step(2);vm.stopAll();
         api(vm,s,run);
         assert.deepEqual(errors,[]);
@@ -313,7 +322,7 @@ async function exercise(imported) {
         click(94,52);step(2,.6);assert.equal(num('UI modal'),5);
         click(94,16);step(2,.6);
         assert.equal(get('Library format name'),'JPEG');
-        click(145,-136);step(2,.7);assert.equal(num('Library page'),3);
+        click(118,-136);step(2,.7);assert.equal(num('Library page'),3);
         click(95,52);step(2,.6);
         assert.equal(num('UI modal'),2);verifyPanel(s);
         click(0,10);step(2,.7);
@@ -325,8 +334,9 @@ async function exercise(imported) {
         assert.ok(run.liveJsonBytes<5000000);
         click(220,0);step(2,.7);
         assert.equal(num('UI modal'),0);
+        await require('./test_fields.cjs').galleryChecks(vm,s,run);
         click(-66,-136);step(4);assert.equal(num('Library open'),0);
-        run.checks.push('Green flag to all three pages and Home, with no action sent through a presented sheet.');
+        run.checks.push('Green flag to all six pages and Home, with no action sent through a presented sheet.');
     } else run.checks.push('Compiler off: green flag, U, click Stepper, observe ring value.');
     vm.stopAll();
     api(vm,s,run);

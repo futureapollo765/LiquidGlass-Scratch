@@ -1,0 +1,66 @@
+{
+  "compiler": false,
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+      "checks": [
+        "All seven new controls registered together with a Stepper. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. Values in the other slots were unchanged."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well"
+      ],
+      "mixedPeakVmJsonBytes": 4915132
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "e03a93070488df209412ca086614a6acfb73cd9c7ecc2e7b4b6e7be6d91b135f",
+      "checks": [
+        "All seven new controls registered together with a Stepper. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. Values in the other slots were unchanged."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well"
+      ],
+      "mixedPeakVmJsonBytes": 4460086
+    }
+  ],
+  "passed": true
+}

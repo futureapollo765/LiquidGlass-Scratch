@@ -50,6 +50,9 @@ def logical_photo(lists):
     if len(lists[SOURCE]) == COUNT:
         return list(map(int, lists[SOURCE]))
     bases, deltas, codes = lists[BASES], lists[DELTAS], lists[CODES]
+    if len(codes) == COUNT // 3:
+        from .photo_strips import decode
+        return decode(lists)
     if len(bases) != COUNT // (TILE * TILE):
         raise ValueError('Incomplete photo bases')
     if len(codes) == COUNT:
@@ -119,7 +122,7 @@ def compact_ui(target, document, studio):
     migrating = READ in n.procs
     if migrating:
         logical_photo(lists)
-        if len(lists[CODES]) == COUNT//2:
+        if len(lists[CODES]) in (COUNT//2, COUNT//3):
             return
         packed = {CODES: _pair_codes(lists[CODES],len(lists[DELTAS]))}
     else:

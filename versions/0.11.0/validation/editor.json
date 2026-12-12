@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+  "editor": "@scratch/scratch-gui 16.0.1",
+  "runtime": "Official Scratch standalone GUI hosted offline in an isolated Chromium browser, with software graphics.",
+  "steps": [
+    "Load Studio using File > Load from your computer. Inspect the green flag stack. Choose My Blocks, Motion and My Blocks again.",
+    "Serialize the live editor with its native save function. Import that file into a fresh GUI. Check the palette positions and save it again.",
+    "Run the green flag. Press U, select Browse, focus the field, type sket and then open the calendar on Schedule."
+  ],
+  "categorySequence": [
+    "My Blocks",
+    "Motion",
+    "My Blocks"
+  ],
+  "separateVisiblePositions": [
+    14,
+    14,
+    14
+  ],
+  "newBlockNames": [
+    "Color Well",
+    "Context Menu",
+    "Date Picker",
+    "Hierarchical List",
+    "Search Field",
+    "Text Field",
+    "Time Picker"
+  ],
+  "nonOverlappingNewPaletteEntries": true,
+  "identicalProcedureDeclarations": 240,
+  "editorProjectJsonBytes": 4901126,
+  "reopenedProjectJsonBytes": 4901126,
+  "identicalJsonAfterSecondSave": true,
+  "editorJsonSHA256": "9e85e0b15f715367d93e732df9374eeb487d847305c07c79e0ed910b5323ae26",
+  "typedQuery": "sket",
+  "runtimeErrors": [],
+  "standalonePlayer": {
+    "sourceSHA256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+    "query": "sket",
+    "visibleRows": [
+      1,
+      2,
+      4
+    ],
+    "labels": [
+      "Studio",
+      "Artwork",
+      "Sketches"
+    ],
+    "allOtherRowsHidden": true,
+    "runtimeErrors": []
+  }
+}

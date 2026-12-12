@@ -315,8 +315,22 @@ async function validatePackaging(){
     const keys=Object.values(blocks).filter(b=>b.opcode==='event_whenkeypressed').map(b=>b.fields.KEY_OPTION[0]);
     const system=Object.values(blocks).some(b=>code(b)==='UI track controls');
     const library=Object.values(blocks).some(b=>code(b)==='UI component library');
-    const expected=['g','r',...(system?['n']:[]),...(library?['u']:[])];
+    const keyboard=Object.values(blocks).some(b=>code(b)==='UI type %s');
+    const shortcuts=['g','r',...(system?['n']:[]),...(library?['u']:[])];
+    const expected=keyboard?[...'abcdefghijklmnopqrstuvwxyz0123456789','space','left arrow','right arrow','any']:shortcuts;
     assert.deepEqual(keys.sort(),expected.sort(),'Unexpected or missing shortcut in the portable sprite');
+    if(keyboard) {
+      const sensor=Object.values(blocks).find(b=>b.opcode==='sensing_keypressed'&&b.inputs.KEY_OPTION[0]===3);
+      assert.equal(blocks[sensor.inputs.KEY_OPTION[1]].opcode,'operator_join');
+      assert.equal(blocks[sensor.inputs.KEY_OPTION[2]].opcode,'sensing_keyoptions');
+      for (const key of shortcuts) {
+        const hat=Object.values(blocks).find(b=>b.opcode==='event_whenkeypressed'&&b.fields.KEY_OPTION[0]===key);
+        const guard=blocks[hat.next];
+        assert.equal(guard.opcode,'control_if_else');
+        assert.equal(code(blocks[guard.inputs.SUBSTACK[1]]),'UI type %s');
+        assert.ok(blocks[guard.inputs.SUBSTACK2[1]],'Missing shortcut fallback: '+key);
+      }
+    }
     assert.ok(!Object.values(blocks).some(b=>b.mutation&&['LG demo','LG demo targets'].includes(b.mutation.proccode)));
   });
   const stage=project.targets.find(t=>t.isStage),bare=new JSZip();

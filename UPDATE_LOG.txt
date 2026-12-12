@@ -69,3 +69,6 @@ Refine how About, Settings and More settle back into circles. Animate slider tra
 
 0.10.0 - 121126
 Add 12 controls and a three-page gallery under More → Components or U. Reduce project.json to 4,790,498 bytes.
+
+0.11.0 - 121126
+Add search and text fields, hierarchical lists, date and time pickers, context menus and a color well. Try Browse, Schedule and Customize under U. Keep project.json at 4,917,160 bytes.

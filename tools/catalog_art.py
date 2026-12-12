@@ -1,5 +1,5 @@
 """Glass control artwork. Positions and masks refer to the same stage coordinates as input."""
-from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL,
+from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL, SEARCH, TREE, ENTRY, WELL, DATE, TIME, CONTEXT,
                       RING, SHEET, SPIN, STEPPER, TOOLS, WHEEL, bound, choice, space)
 from .menu_layers import COVER, clamp1, count, insert_before, mix, sprite_alpha
 from .presentation import TITLE
@@ -198,16 +198,31 @@ def pickers(n):
 
 
 def paint(n):
+    from .catalog_fields import FIELD, ROWS
+    from .catalog_color import FACE
     i = arg('slot')
     get, _ = slot_ops(n, i)
     k = get('kind')
+    v=n.v
+    # Fade the label as one unit before a larger panel cuts it in two.
+    # The time field transfers its title to the panel and the context menu
+    # keeps its source visible as a preview.
+    cover=AND(lt(abs_(sub(v('UI panel x'),n.item('x',i))),add(div(v('UI panel w'),2),mul(.24,n.item('w',i)))),
+              lt(abs_(sub(v('UI panel y'),n.item('y',i))),div(add(v('UI panel h'),n.item('h',i)),2)))
+    overlay=OR(eq(v('UI modal kind'),DATE),OR(eq(v('UI modal kind'),TIME),eq(v('UI modal kind'),WELL)))
     return [n.set('UI draw layer', 0), n.call('UI artwork face %s', 'background'),
             n.set('UI focus lift', clamp1(get('lift'))), n.set('UI ink strength', 1),
             iff(AND(eq(get('enabled'), 0), NOT(OR(eq(k, RING), eq(k, SPIN)))), [n.set('UI ink strength', .44)]),
             iff(gt(n.v('UI modal layer'), 0), [
-                n.set('UI ink strength', mul(n.v('UI ink strength'), sub(1, mul(.34, n.v('UI opening')))))]),
+                n.set('UI ink strength', mul(n.v('UI ink strength'), sub(1, mul(.34, n.v('UI opening'))))),
+                iff(AND(overlay,AND(cover,NOT(OR(eq(k,PAGES),eq(k,TOOLS))))),[n.set('UI ink strength',mul(v('UI ink strength'),
+                                                                  clamp1(sub(1,mul(v('UI opening'),3))))) ]),
+                iff(AND(eq(k,CONTEXT),eq(v('UI modal'),i)),[n.set('UI ink strength',1)])]),
             *sprite_alpha(n, n.v('UI ink strength')),
             iff(gt(n.v('UI ink strength'), .002), [
-                iff(OR(eq(k, PAGES), eq(k, WHEEL)), [n.call(PICKERS, i)],
-                    [iff(OR(eq(k, SPIN), eq(k, RING)), [n.call(INDICATORS, i)], [n.call(PARTS, i)])])]),
+                iff(OR(eq(k, SEARCH),eq(k,ENTRY)), [n.call(FIELD,i)], [
+                    iff(eq(k, TREE), [n.call(ROWS,i)], [
+                        iff(OR(eq(k, PAGES), eq(k, WHEEL)), [n.call(PICKERS, i)],
+                            [iff(OR(eq(k, SPIN), eq(k, RING)), [n.call(INDICATORS, i)],
+                                 [iff(eq(k,WELL),[n.call(FACE,i)],[n.call(PARTS,i)])])])])])]),
             *sprite_alpha(n, 1)]

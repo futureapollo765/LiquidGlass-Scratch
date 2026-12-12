@@ -1,12 +1,15 @@
 # Liquid Glass component guide
 
-Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Press **U** again to leave. Use the toolbar or drag across the dots to change pages.
+Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Use the toolbar or drag across the dots to change pages. Click outside an active text field before using **U** to leave. [Watch the new examples](versions/0.11.0/validation/fields.mp4).
 
 | Page | Try this |
 | --- | --- |
 | Progress | Hold **+** until the ring finishes. Tap **−** to restart the activity indicator. |
 | Selection | Flick the wheel. Open **PNG** and choose **TIFF**, then hold **Presets** and slide to **For print**. The export summary reflects the scale and format. These controls set example values. They do not write files. |
 | Presentation | Use **Canvas** to switch backgrounds. Open **Paper size**, drag the handle upward, select a size and choose **Done**. Try **Cancel**, **Help** and **Reset**. Reset affects the example selections, leaving the chosen background in place. |
+| Browse | Expand **Artwork** or type **post**. Select **Posters** and cancel the filter to get back to the full list. Drag the rows to scroll. |
+| Schedule | Tap the date to pick a day. Drag the minutes and tap **Done**. Tap the event to toggle completion, or hold it and slide to **Set to noon**. |
+| Customize | Rename the event, scrub across the colors and release on the tint you want. Choose **View in Schedule** to see the new event. |
 
 ## Use a block in your own project
 
@@ -43,7 +46,48 @@ forever
 end
 ~~~
 
-**Reading events.** A constant value initializes an interactive control. Changing the supplied value updates it. Read item **id** in **UI value** for the committed value or **UI preview** for the wheel position or sheet draft. A change or command broadcasts **UI activated**. **UI source** is its ID, **UI action** is the selected word or control label, and **UI path** is the numeric value or one-based index. The example checks **UI fired** immediately after **UI input**. Use that same pattern if you need the event in the current frame.
+**Reading events.** A constant value initializes an interactive control. Changing the supplied value updates it. Read item **id** in **UI value** for the committed value or **UI preview** for a draft. A change or command broadcasts **UI activated**. **UI source** gives the ID. **UI action** names the event, command or selection. **UI path** carries its value, which may be text, a color, a number or a one-based index. For same-frame handling, check **UI fired** immediately after **UI input**.
+
+## Fields, lists and pickers in 0.11.0
+
+Start each call with **id, x, y, width, height**. Add the inputs below in order, then **enabled** and the eight [finish inputs](#common-inputs). Each block uses one ID, including any open panel.
+
+| My Block | Inputs in order | What it returns |
+| --- | --- | --- |
+| **Search Field** | placeholder, value, focused width, limit | Current text in **UI value** and **UI path**. **Search** submits. **Cancel** clears the query and exits. |
+| **Text Field** | placeholder, value, focused width, limit | The same text values. **Done** submits and fires **Submit**. |
+| **Hierarchical List** | items, value, expanded, filter, row height | Tap a parent to unfold or fold it. Tap a leaf for its label in **UI action** and original row number in **UI value** and **UI path**. |
+| **Date Picker** | value, week start, panel width, pull | A day tap commits a numeric **YYYYMMDD**, such as **20270106** for January 6, 2027. |
+| **Time Picker** | value, minute step, 24 hour, panel width, pull | **Done** commits minutes from midnight, **0–1439**. For example, **575** means 9:35 AM. |
+| **Context Menu** | label, items, destructive, hold, panel width, pull | A quick tap sends the label with **UI path** equal to **0**. A command sends its own label and one-based index. |
+| **Color Well** | label, items, value, panel width, pull | A selected **#RRGGBB** string in **UI value** and **UI path**. **UI action** carries the well's label. |
+
+### Connect search to an outline
+
+Use these calls in the loop above in place of Stepper and Circular Progress. Remove the copies assignment. In this example the list reads the query from slot 1 on the following frame. Both controls keep their state when the initial inputs stay constant.
+
+~~~
+Search Field (1) x (0) y (108) width (304) height (44)
+    placeholder (Search folders) value () focused width (348) limit (40) enabled (1)
+    distortion (1) tint color (#26384F) transparency (49) brightness (0)
+    blur (7) quality (2) bounce (0.23) response (0.34)
+Hierarchical List (2) x (0) y (-40) width (348) height (212)
+    items (Studio|>Artwork|>>Posters|>>Sketches|>Layouts|Archive|>Drafts|>Notes)
+    value (5) expanded (1|2) filter (item (1) of [UI value]) row height (34) enabled (1)
+    distortion (1) tint color (#26384F) transparency (49) brightness (0)
+    blur (7) quality (2) bounce (0.23) response (0.34)
+~~~
+
+**Typing.** Click inside either field to type lowercase letters, digits and spaces. Use **←** to erase one character and **→** or **Enter** to submit. Click the magnifier or keyboard icon for Scratch's built-in input prompt, which also accepts pasted text and touch input. **×** clears the text. Clicking elsewhere keeps the current value and restores keyboard shortcuts. Both fields also send **Change**, **Clear** and **Keyboard** events. Focused width is 182–440 units and limit is 1–96 characters. The renderer covers Latin letters and common symbols. Typed text can be saved with the project, so use sample data.
+
+**Rows.** Separate up to 64 nonempty names with `|`. Each leading `>` indents one level under the closest preceding parent. In the example, `1|2` opens Studio and Artwork. A filter reveals matching rows and their ancestors. Folding a branch during search affects only the current filter. Clear it to restore the earlier open branches. **Posters** always returns row 3. Row height accepts 24–52 units.
+
+### Pick a value or run a command
+
+- **Date** uses the Gregorian calendar, years 1–9999. Set **week start** to 1 for Sunday, 2 for Monday or up to 7 for Saturday. Swipe sideways or use the month and year arrows. Tap outside to dismiss. The picker limits a day to the length of its month.
+- **Time** uses hour and minute wheels. Set **24 hour** to 0 to add AM/PM or 1 for a 24-hour clock. **Minute step** rounds to a whole number. If the result falls outside 1–30 or doesn't divide 60 evenly, the picker uses 1. The initial time rounds down to a step. Tap a row, drag or flick. Read **UI preview** while editing. **Cancel** and outside taps discard the draft. Both date and time send a formatted caption in **UI action** and the number in **UI path**.
+- **Context Menu** accepts a hold duration of 0.15–2 seconds, with a default of 0.4. Hold, slide and release on a command, or lift at the source and tap a row. Tapping outside dismisses it. For `Open|Duplicate|Remove`, set **destructive** to 3 to mark Remove in red. Use 0 for no destructive command. Your event handler decides what each command does.
+- **Color Well** accepts up to 36 colors such as `#26384F|#0A84FF|#9763FF`. Give **value** an initial color. Drag across the six-column palette for a live preview. Release on a swatch to commit or drag out to cancel. To tint another component, use this slot's **UI value** as its **tint color**. Use **transparency** separately to control the tint strength.
 
 ## New controls in 0.10.0
 
@@ -75,10 +119,10 @@ For lists longer than seven entries, the panels show six choices and a navigatio
 | distortion, tint color, transparency, brightness | 1, #324965, 56, 1. Distortion ranges from −3 to 3. A transparency of 100 removes the colored coat. Brightness accepts −100 to 100. |
 | blur, quality | 6 and 2. Blur accepts fractional radii from 0 to 20. Quality is a sampling step from 1 to 4. Smaller steps add detail and cost more rendering time. |
 | bounce, response | 0.23 and 0.34 seconds for the new controls. Bounce accepts 0 to 0.70. Set response to 0 for immediate settling or up to 4 seconds for slower motion. |
-| pull | The six presentation buttons take this before enabled. Use 0 to suppress pulling, 1 for normal travel or up to 2 for more movement. |
-| panel width, medium, large | Panel width is limited to 138–452, with a 220 minimum for a Sheet. Medium and large specify sheet heights. The renderer reserves space for the header and rows, at least 30 units between stops, and stage margins. |
+| pull | The ten controls with panels take this before enabled. Use 0 to suppress pulling, 1 for normal travel or up to 2 for more movement. |
+| panel width, medium, large | Width is capped at 452. Minimum widths are 258 for Date Picker, 208 for Time Picker, 248 for Color Well, 220 for Sheet and 138 otherwise. Medium and large specify sheet heights. The renderer reserves space for the header and rows, at least 30 units between stops, and stage margins. |
 
-The gallery calls use a darker #26384F coat, 49% transparency, brightness 0 and blur 7. Change the call itself to try another finish.
+The gallery calls normally use a #26384F coat, 49% transparency, brightness 0 and blur 7. The event and its preview button use the chosen tint at 40% transparency. Change the call itself to try another finish.
 
 ## Other available blocks
 
@@ -101,4 +145,4 @@ See [the main guide](README.md) for the original block inputs, keyboard shortcut
 
 These are Scratch approximations. The timing, dimensions, colors and optical constants are tuned for the 480 × 360 stage. Pen samples the supplied photo or grid and the renderer's own glass layers. It cannot read arbitrary sprites underneath. The editable glyphs cover Latin text and common symbols. Keep labels short. The sheet is a list of choices, and the wheel is a single column. The input model uses one Scratch pointer.
 
-The collection is still growing. Search and editable text, date and time selection, hierarchical lists, contextual menus and system pickers remain candidates for later releases.
+Apple's [search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields), [text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) and [SwiftUI search example](https://developer.apple.com/videos/play/wwdc2025/323/?time=506) informed the focus transition and clear action. The outline combines [lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) with [disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls). The Schedule examples use the [compact date and time picker patterns](https://developer.apple.com/design/human-interface-guidelines/pickers), [minute intervals](https://developer.apple.com/documentation/uikit/uidatepicker/minuteinterval) and [context menu guidance](https://developer.apple.com/design/human-interface-guidelines/context-menus). The Scratch [color well](https://developer.apple.com/design/human-interface-guidelines/color-wells) offers preset swatches. It has no system eyedropper or color space conversion.

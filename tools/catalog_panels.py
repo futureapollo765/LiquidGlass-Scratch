@@ -4,7 +4,7 @@ The modal owns the pointer until it has returned to its source. Add a
 temporary last entry to the existing private glass stack only during the
 render pass. The other menus retain their own rows, state and event paths.
 """
-from .catalog import (ACTIONS, ALERT, DRAW_PANEL, GEOMETRY, HIGHLIGHT, PANEL_INPUT,
+from .catalog import (ACTIONS, ALERT, DRAW_PANEL, GEOMETRY, HIGHLIGHT, PANEL_INPUT, CONTEXT, DATE, TIME, WELL,
                       POPOVER, POPUP, PULL, SHEET, TRANSFER, bound, choice, space)
 from .catalog_art import WHITE, label
 from .menu_layers import (COVER, PRIVATE, SHADE, TOP, clamp1, count, insert_before, mix, procs,
@@ -24,6 +24,7 @@ def reset(n):
 
 def present(n):
     """Tap to present. A sheet edits a draft until Done commits it."""
+    from .catalog_schedule import START, INPUT
     i, v = arg('slot'), n.v
     get, put = slot_ops(n, i)
     k = get('kind')
@@ -41,25 +42,42 @@ def present(n):
               AND(eq(v('UI hover id'), i), eq(v('UI moved'), 0))))
     # A press-and-hold can flow into a menu row in a single gesture.
     held = AND(eq(v('UI pressed id'), i), AND(eq(v('UI down'), 1), eq(v('UI moved'), 0)))
-    supports_slide = OR(eq(k, POPUP), OR(eq(k, PULL), eq(k, ACTIONS)))
+    context = eq(k, CONTEXT)
+    pick = OR(eq(k,DATE),eq(k,TIME))
+    picker_input = OR(pick,eq(k,WELL))
+    supports_slide = OR(context, OR(eq(k, POPUP), OR(eq(k, PULL), eq(k, ACTIONS))))
+    threshold = mix(.30, get('step'), mul(1,context))
+    # Both the option list and the pickers use the rendered corner radius.
+    # The transparent corners belong to the outside-dismiss region.
+    def overhang(axis, size):
+        delta = sub(v('UI pointer '+axis),v('UI panel '+axis))
+        return maximum(0,sub(abs_(delta),sub(div(v('UI panel '+size),2),v('UI panel radius'))))
+    def square(key):
+        return mul(v(key),v(key))
+    inside = [n.set('UI corner x',overhang('x','w')),n.set('UI corner y',overhang('y','h')),
+              n.set('UI modal hit',-4),
+              iff(NOT(gt(add(square('UI corner x'),square('UI corner y')),square('UI panel radius'))),
+                  [n.set('UI modal hit',0)])]
     body = [iff(eq(v('UI modal'), 0), [
                 iff(AND(held, supports_slide), [
                     iff(eq(v('UI edge'), 1), [put('lift time', 0)],
                         [put('lift time', add(get('lift time'), v('UI motion dt')))])]),
-                iff(OR(tap, AND(AND(held, supports_slide), gt(get('lift time'), .30))), [
-                    *launch, n.set('UI tracking menu', v('UI down'))])]),
+                iff(AND(tap,context), [n.call(FIRE,i,get('label'),0)]),
+                iff(OR(AND(tap,NOT(context)), AND(AND(held, supports_slide), gt(get('lift time'), threshold))), [
+                    *launch, n.set('UI tracking menu', v('UI down')),iff(pick,[n.call(START,i)])])]),
             iff(eq(v('UI modal'), i), [
                 # Live bindings can replace the choices while this menu is
                 # open. Never commit a missing draft or read a sibling slot.
                 iff(NOT(eq(v('UI modal items'), get('trailing'))), [
                     *bindings, n.set('UI modal press', 0), n.set('UI tracking menu', 0), n.call(GEOMETRY, i)]),
                 # A tap on a returning button keeps the current pose and speed.
-                iff(AND(eq(v('UI presenting'), 0), AND(eq(v('UI edge'), 1),
+                iff(AND(AND(eq(v('UI presenting'), 0),NOT(context)), AND(eq(v('UI edge'), 1),
                     AND(lt(abs_(sub(v('UI pointer x'), n.item('x', i))), div(n.item('w', i), 2)),
                         lt(abs_(sub(v('UI pointer y'), n.item('y', i))), div(n.item('h', i), 2))))),
-                    [n.set('UI presenting', 1), n.set('UI modal press', 0), n.set('UI modal hit', 0)],
+                    [n.set('UI presenting', 1), n.set('UI modal press', 0), n.set('UI modal hit', 0),
+                     iff(pick,[n.set('UI draft',get('value')),n.call(START,i)])],
                     [iff(AND(gt(v('UI opening'), .05), eq(v('UI presenting'), 1)), [
-                        n.call(PANEL_INPUT, i)])]),
+                        *inside,iff(picker_input,[n.call(INPUT,i)],[n.call(PANEL_INPUT, i)])])]),
                 iff(eq(v('UI edge'), 0), [n.set('UI tracking menu', 0)]),
                 *advance(n, get, 'flight', v('UI presenting'), .84),
                 *advance(n, get, 'zoom', v('UI presenting')),
@@ -80,6 +98,7 @@ def advance(n, get, key, goal, factor=1):
 
 
 def geometry(n):
+    from .catalog_color import STEP, size
     i, v = arg('slot'), n.v
     get, _ = slot_ops(n, i)
     k = get('kind')
@@ -98,11 +117,20 @@ def geometry(n):
               iff(eq(k, ACTIONS), [n.set('UI head depth', 40)]),
               iff(OR(eq(k, ALERT), eq(k, POPOVER)), [n.set('UI head depth', 69)]),
               n.set('UI destination height', add(add(header, mul(rows, pitch)), 6)),
+              iff(eq(k,WELL),size(n,get)),
               n.set('UI destination x', x),
               # Inline actions open toward the side with room.
               n.set('UI destination y', sub(y, div(sub(height, h), 2))),
               iff(lt(sub(cy, div(height, 2)), -172),
                   [n.set('UI destination y', add(y, div(sub(height, h), 2)))]),
+              iff(eq(k, CONTEXT), [
+                  n.set('UI preview gap',add(9,div(add(h,height),2))),
+                  n.set('UI destination y',sub(y,v('UI preview gap'))),
+                  iff(lt(sub(cy,div(height,2)),-172),[n.set('UI destination y',add(y,v('UI preview gap')))])]),
+              iff(OR(eq(k,DATE),eq(k,TIME)), [
+                  n.set('UI destination height',add(228,mul(56,eq(k,DATE)))),
+                  n.set('UI destination y',sub(y,div(sub(height,h),2))),
+                  iff(lt(y,0),[n.set('UI destination y',add(y,div(sub(height,h),2)))])]),
               iff(eq(k, POPUP), [
                   n.set('UI destination y', add(y, mul(pitch, sub(minimum(rows, v('UI anchor option')),
                                                                 div(add(rows, 1), 2))))) ]),
@@ -137,9 +165,10 @@ def geometry(n):
                                                    div(minimum(v('UI panel h'), v('UI panel w')), 2))),
                n.set('UI panel top', add(v('UI panel y'), div(v('UI panel h'), 2))),
                n.set('UI panel scale', div(v('UI panel h'), height)),
+               iff(eq(k,WELL),[n.set(STEP,div(sub(v('UI panel w'),18),6))]),
                n.set('UI row origin', sub(v('UI panel top'), mul(header, v('UI panel scale')))),
                n.set('UI row pitch', mul(pitch, v('UI panel scale'))),
-               n.set('UI shared title', 0),
+               n.set('UI shared title', mul(1,eq(k,TIME))),
                iff(OR(AND(eq(k, SHEET), eq(get('label'), get('leading'))),
                       AND(eq(k, POPUP), OR(lt(get('choices'), 8),
                           eq(floor(div(sub(v('UI draft'), 1), 6)), div(v('UI panel start'), 6))))),
@@ -195,12 +224,7 @@ def panel_input(n):
                 n.change('UI panel start', 6),
                 iff(NOT(lt(offset, get('choices'))), [n.set('UI panel start', 0)])],
                 [n.set('UI draft', index), iff(NOT(eq(k, SHEET)), commit)])]
-    return [n.set('UI modal hit', -4),
-            n.set('UI corner x', maximum(0, sub(abs_(dx), sub(div(w, 2), v('UI panel radius'))))),
-            n.set('UI corner y', maximum(0, sub(abs_(sub(v('UI pointer y'), v('UI panel y'))),
-                                                sub(div(v('UI panel h'), 2), v('UI panel radius'))))),
-            iff(NOT(gt(add(mul(v('UI corner x'), v('UI corner x')), mul(v('UI corner y'), v('UI corner y'))),
-                       mul(v('UI panel radius'), v('UI panel radius')))), [
+    return [iff(eq(row,0), [
                 n.set('UI modal hit', add(1, floor(div(sub(v('UI row origin'), v('UI pointer y')), pitch)))),
                 iff(OR(lt(row, 1), gt(row, rows)), [n.set('UI modal hit', 0)]),
                 iff(AND(eq(k, SHEET), lt(dy, mul(54, v('UI panel scale')))), [
@@ -230,6 +254,7 @@ def transfer(n):
     Interpolate the anchor, alignment and scale in local text space. The
     text routine measures the visible characters even when truncated.
     """
+    from .catalog_schedule import NAME, NUM
     v, i = n.v, arg('slot')
     get, _ = slot_ops(n, i)
     popup = eq(get('kind'), POPUP)
@@ -245,6 +270,13 @@ def transfer(n):
             n.set('UI word width', mix(sub(w, 24), sub(pw, 138), t)),
             n.set('UI word x', mix(x, px, t)),
             n.set('UI word y', mix(y, sub(v('UI panel top'), mul(34, v('UI panel scale'))), t)),
+            iff(eq(get('kind'),TIME),[
+                n.set('UI word size',.93),
+                n.set('UI word text',get('label')),
+                iff(eq(v('UI presenting'),1),[n.call(NAME,v('UI draft'),get('continuous')),
+                                               n.set('UI word text',v(NUM))]),
+                n.set('UI word width',mix(sub(w,24),sub(pw,124),t)),
+                n.set('UI word y',mix(y,sub(v('UI panel top'),mul(25,v('UI panel scale'))),t))]),
             iff(popup, [
                 n.set('UI word size', .97),
                 n.set('UI word text', choice(n, get, v('UI draft'))),
@@ -260,6 +292,8 @@ def transfer(n):
 
 
 def panel_paint(n):
+    from .catalog_schedule import CALENDAR, DIALS
+    from .catalog_color import GRID
     v, i = n.v, arg('slot')
     get, _ = slot_ops(n, i)
     k, j, pos = get('kind'), v('UI painted row'), v('UI row center')
@@ -288,7 +322,7 @@ def panel_paint(n):
     role = v('UI row role name')
     row = [n.set('UI row center', sub(v('UI row origin'), mul(sub(j, .5), pitch))),
            n.set('UI row content', choice(n, get, idx)), n.set('UI row role name', ''),
-           iff(AND(OR(eq(k, ACTIONS), eq(k, ALERT)), eq(idx, get('danger'))),
+           iff(AND(OR(eq(k,CONTEXT),OR(eq(k, ACTIONS), eq(k, ALERT))), eq(idx, get('danger'))),
                [n.set('UI row role name', 'danger')]),
            iff(AND(selectable, eq(idx, v('UI draft'))), [n.set('UI row role name', 'checked')]),
            iff(more, [n.set('UI row role name', ''), n.set('UI row content', 'More…'),
@@ -305,7 +339,10 @@ def panel_paint(n):
             n.set('UI panel font', bound(scale, .45, 1.04)),
             *sprite_alpha(n, clamp1(mul(1.42, sub(v('UI opening'), .28)))),
             iff(gt(v('UI ink opacity'), .002), [
-                *head, n.set('UI painted row', 1), repeat(v('UI visible rows'), row)]),
+                iff(eq(k,DATE), [n.call(CALENDAR,i)], [
+                    iff(eq(k,TIME), [n.call(DIALS,i)], [
+                        iff(eq(k,WELL),[n.call(GRID,i)],[
+                            *head, n.set('UI painted row', 1), repeat(v('UI visible rows'), row)])])])]),
             *sprite_alpha(n, 1),
             iff(eq(v('UI shared title'), 1), [n.call(TRANSFER, i)]),
             n.set('UI draw layer', 0)]

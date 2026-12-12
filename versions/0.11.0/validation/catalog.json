@@ -1,0 +1,504 @@
+{
+  "compiler": true,
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+      "checks": [
+        "Typed all four launcher keys, space, number, erase, search and cancel. The native question accepted a mixed-case answer and selected the matching grandchild.",
+        "Changed day and minutes, used the primary tap, swept to noon and reset the event with a second context gesture.",
+        "Customized the real event title and glass tint. Swatch changes stay in preview until release.",
+        "Green flag to all six pages and Home, with no action sent through a presented sheet.",
+        "Bounded, wrapped and fractional steppers, accelerating repeat, release outside and disabled input.",
+        "Pointer and touch paging, more than nine pages, edge scrubs and toolbar cancellation.",
+        "Wheel tap, resistant overscroll, fling and snap. Circular progress matched an independent spring equation. Stopped activity can hide.",
+        "The pop-up stays anchored to its original row and carries the new selection through intermediate positions.",
+        "Tested all six overlays at the edges, reduced motion, press-and-sweep menus, long menus, interrupted dismissal, sheet drafts and removal.",
+        "Field focus transfers, explicit limits, zero, empty erase, outside blur, disabled and removed controls.",
+        "Three-level outline, animated disclosure, original leaf index, reverse scroll, filter ancestors, preserved disclosure, malformed depth, empty and 64-row boundaries.",
+        "Gregorian weekday and month lengths against UTC, leap-day selection, Monday start, year and month controls, reverse swipe, outside dismissal and bounds for years 1 through 9999.",
+        "Three independently sprung time wheels, slow drag, midnight and noon rollovers in both directions, minute intervals, cancel, reopen and Done.",
+        "Held context preview, movement cancellation, threshold, primary tap, sweep to commit, outside and disabled dismissal. New overlays fit stage corners and disappear on removal.",
+        "Field submission, palette limits, empty final cells, cancellation outside, single color commit and disabled empty palette."
+      ],
+      "poses": [
+        {
+          "kind": "Pop-Up Button",
+          "first": [
+            -152.81649655552286,
+            -140.14066513578794,
+            142.00155254778065,
+            54.450737460195796,
+            22.275019406847257
+          ],
+          "atRest": [
+            -94,
+            -114,
+            280,
+            120,
+            24
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "first": [
+            152.81649655552286,
+            139.04203984874817,
+            142.00155254778065,
+            54.450737460195796,
+            22.275019406847257
+          ],
+          "atRest": [
+            94,
+            108,
+            280,
+            120,
+            24
+          ]
+        },
+        {
+          "kind": "Action Sheet",
+          "first": [
+            -152.81649655552286,
+            135.92926820213552,
+            142.00155254778065,
+            59.126067376599224,
+            22.275019406847257
+          ],
+          "atRest": [
+            -94,
+            91,
+            280,
+            154,
+            24
+          ]
+        },
+        {
+          "kind": "Alert",
+          "first": [
+            135.60470039189994,
+            -119.26678468203248,
+            142.00155254778065,
+            63.113848775884435,
+            22.275019406847257
+          ],
+          "atRest": [
+            2.842170943040401e-14,
+            -2.842170943040401e-14,
+            280,
+            183,
+            24
+          ]
+        },
+        {
+          "kind": "Sheet",
+          "first": [
+            -135.60470039189994,
+            104.80155173600896,
+            142.00155254778065,
+            62.701319665613596,
+            22.550038813694513
+          ],
+          "atRest": [
+            -2.842170943040401e-14,
+            -78.99999999999997,
+            280,
+            180,
+            26
+          ]
+        },
+        {
+          "kind": "Popover",
+          "first": [
+            152.8164965555087,
+            123.02042107939366,
+            142.00155254780861,
+            63.11384877590871,
+            22.275019406847605
+          ],
+          "atRest": [
+            94,
+            20.500000000000014,
+            280,
+            183,
+            24
+          ]
+        },
+        {
+          "kind": "Date Picker",
+          "first": [
+            137.886429893479,
+            125.02749425922943,
+            178.5905759852327,
+            77.00232882162726,
+            22.275019406846894
+          ],
+          "atRest": [
+            8,
+            27.000000000000014,
+            452,
+            284,
+            24
+          ]
+        },
+        {
+          "kind": "Time Picker",
+          "first": [
+            -141.9709088209469,
+            -130.15441226540923,
+            178.5905759852327,
+            69.30178542991428,
+            22.275019406846894
+          ],
+          "atRest": [
+            -8,
+            -55.000000000000014,
+            452,
+            228,
+            24
+          ]
+        },
+        {
+          "kind": "Context Menu",
+          "first": [
+            17.550852136316053,
+            -64.33207082456909,
+            407.4941783396048,
+            109.32983455460555,
+            23.71920617248962
+          ],
+          "atRest": [
+            8,
+            -59.000000000000014,
+            452,
+            120,
+            24
+          ]
+        }
+      ],
+      "liveJsonBytes": 4905315,
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well"
+      ],
+      "repeatFrames": [
+        12,
+        18,
+        23,
+        28,
+        32,
+        36,
+        40,
+        43,
+        46,
+        49,
+        52,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ],
+      "springSamples": [
+        0.38250582205417527,
+        0.5373890521785337,
+        0.6835090586653234,
+        0.7915243685048862,
+        0.859123777350608,
+        0.8950130738677434,
+        0.9100965075678092,
+        0.913539404708402,
+        0.9116564278640746,
+        0.9081582127000655,
+        0.9048654721968471,
+        0.9024344998615657,
+        0.9009147432668512,
+        0.9001088915188267,
+        0.9
+      ],
+      "selectionLabelY": [
+        -62.355532861745594,
+        -33.49267330822672,
+        -13.551032320852103,
+        -4.639604296584761,
+        -1.303316650966518,
+        -0.1350373779671926,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "monthsChecked": 132
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "e03a93070488df209412ca086614a6acfb73cd9c7ecc2e7b4b6e7be6d91b135f",
+      "checks": [
+        "Typed all four launcher keys, space, number, erase, search and cancel. The native question accepted a mixed-case answer and selected the matching grandchild.",
+        "Changed day and minutes, used the primary tap, swept to noon and reset the event with a second context gesture.",
+        "Customized the real event title and glass tint. Swatch changes stay in preview until release.",
+        "Green flag to all six pages and Home, with no action sent through a presented sheet.",
+        "Bounded, wrapped and fractional steppers, accelerating repeat, release outside and disabled input.",
+        "Pointer and touch paging, more than nine pages, edge scrubs and toolbar cancellation.",
+        "Wheel tap, resistant overscroll, fling and snap. Circular progress matched an independent spring equation. Stopped activity can hide.",
+        "The pop-up stays anchored to its original row and carries the new selection through intermediate positions.",
+        "Tested all six overlays at the edges, reduced motion, press-and-sweep menus, long menus, interrupted dismissal, sheet drafts and removal.",
+        "Field focus transfers, explicit limits, zero, empty erase, outside blur, disabled and removed controls.",
+        "Three-level outline, animated disclosure, original leaf index, reverse scroll, filter ancestors, preserved disclosure, malformed depth, empty and 64-row boundaries.",
+        "Gregorian weekday and month lengths against UTC, leap-day selection, Monday start, year and month controls, reverse swipe, outside dismissal and bounds for years 1 through 9999.",
+        "Three independently sprung time wheels, slow drag, midnight and noon rollovers in both directions, minute intervals, cancel, reopen and Done.",
+        "Held context preview, movement cancellation, threshold, primary tap, sweep to commit, outside and disabled dismissal. New overlays fit stage corners and disappear on removal.",
+        "Field submission, palette limits, empty final cells, cancellation outside, single color commit and disabled empty palette."
+      ],
+      "poses": [
+        {
+          "kind": "Pop-Up Button",
+          "first": [
+            -152.81649655552286,
+            -140.14066513578794,
+            142.00155254778065,
+            54.450737460195796,
+            22.275019406847257
+          ],
+          "atRest": [
+            -94,
+            -114,
+            280,
+            120,
+            24
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "first": [
+            152.81649655552286,
+            139.04203984874817,
+            142.00155254778065,
+            54.450737460195796,
+            22.275019406847257
+          ],
+          "atRest": [
+            94,
+            108,
+            280,
+            120,
+            24
+          ]
+        },
+        {
+          "kind": "Action Sheet",
+          "first": [
+            -152.81649655552286,
+            135.92926820213552,
+            142.00155254778065,
+            59.126067376599224,
+            22.275019406847257
+          ],
+          "atRest": [
+            -94,
+            91,
+            280,
+            154,
+            24
+          ]
+        },
+        {
+          "kind": "Alert",
+          "first": [
+            135.60470039189994,
+            -119.26678468203248,
+            142.00155254778065,
+            63.113848775884435,
+            22.275019406847257
+          ],
+          "atRest": [
+            2.842170943040401e-14,
+            -2.842170943040401e-14,
+            280,
+            183,
+            24
+          ]
+        },
+        {
+          "kind": "Sheet",
+          "first": [
+            -135.60470039189994,
+            104.80155173600896,
+            142.00155254778065,
+            62.701319665613596,
+            22.550038813694513
+          ],
+          "atRest": [
+            -2.842170943040401e-14,
+            -78.99999999999997,
+            280,
+            180,
+            26
+          ]
+        },
+        {
+          "kind": "Popover",
+          "first": [
+            152.8164965555087,
+            123.02042107939366,
+            142.00155254780861,
+            63.11384877590871,
+            22.275019406847605
+          ],
+          "atRest": [
+            94,
+            20.500000000000014,
+            280,
+            183,
+            24
+          ]
+        },
+        {
+          "kind": "Date Picker",
+          "first": [
+            137.886429893479,
+            125.02749425922943,
+            178.5905759852327,
+            77.00232882162726,
+            22.275019406846894
+          ],
+          "atRest": [
+            8,
+            27.000000000000014,
+            452,
+            284,
+            24
+          ]
+        },
+        {
+          "kind": "Time Picker",
+          "first": [
+            -141.9709088209469,
+            -130.15441226540923,
+            178.5905759852327,
+            69.30178542991428,
+            22.275019406846894
+          ],
+          "atRest": [
+            -8,
+            -55.000000000000014,
+            452,
+            228,
+            24
+          ]
+        },
+        {
+          "kind": "Context Menu",
+          "first": [
+            17.550852136316053,
+            -64.33207082456909,
+            407.4941783396048,
+            109.32983455460555,
+            23.71920617248962
+          ],
+          "atRest": [
+            8,
+            -59.000000000000014,
+            452,
+            120,
+            24
+          ]
+        }
+      ],
+      "liveJsonBytes": 4451505,
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well"
+      ],
+      "repeatFrames": [
+        12,
+        18,
+        23,
+        28,
+        32,
+        36,
+        40,
+        43,
+        46,
+        49,
+        52,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ],
+      "springSamples": [
+        0.38250582205417527,
+        0.5373890521785337,
+        0.6835090586653234,
+        0.7915243685048862,
+        0.859123777350608,
+        0.8950130738677434,
+        0.9100965075678092,
+        0.913539404708402,
+        0.9116564278640746,
+        0.9081582127000655,
+        0.9048654721968471,
+        0.9024344998615657,
+        0.9009147432668512,
+        0.9001088915188267,
+        0.9
+      ],
+      "selectionLabelY": [
+        -62.355532861745594,
+        -33.49267330822672,
+        -13.551032320852103,
+        -4.639604296584761,
+        -1.303316650966518,
+        -0.1350373779671926,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "monthsChecked": 132
+    }
+  ],
+  "passed": true
+}

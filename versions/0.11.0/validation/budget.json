@@ -1,0 +1,78 @@
+{
+  "previousStudio": {
+    "sha256": "0e8e86219208fa84b7a881a9cc76143d9f825eef910881c91396f6e36e7c3267",
+    "json": "project.json",
+    "jsonBytes": 4790498,
+    "budgetBytes": 5000000,
+    "freeBytes": 209502,
+    "blocks": 18860,
+    "embeddedAssets": 342,
+    "storedListBytes": 1174218
+  },
+  "studio": {
+    "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+    "json": "project.json",
+    "jsonBytes": 4917160,
+    "budgetBytes": 5000000,
+    "freeBytes": 82840,
+    "blocks": 20646,
+    "embeddedAssets": 342,
+    "storedListBytes": 950275,
+    "unchangedArtworkAndBackgrounds": true,
+    "priorNonInternalSignaturesAndDefaultsChecked": 44,
+    "newBlocks": [
+      "Color Well",
+      "Context Menu",
+      "Date Picker",
+      "Hierarchical List",
+      "Search Field",
+      "Text Field",
+      "Time Picker"
+    ],
+    "increaseFromPreviousBytes": 126662
+  },
+  "previousComponent": {
+    "sha256": "cb5949bda2c6e942df4168e8cc908c1587872c47523b02f649411e46de83828d",
+    "json": "sprite.json",
+    "jsonBytes": 4472514,
+    "budgetBytes": 5000000,
+    "freeBytes": 527486,
+    "blocks": 17776,
+    "embeddedAssets": 342,
+    "storedListBytes": 1144835
+  },
+  "component": {
+    "sha256": "e03a93070488df209412ca086614a6acfb73cd9c7ecc2e7b4b6e7be6d91b135f",
+    "json": "sprite.json",
+    "jsonBytes": 4610492,
+    "budgetBytes": 5000000,
+    "freeBytes": 389508,
+    "blocks": 19606,
+    "embeddedAssets": 342,
+    "storedListBytes": 920892,
+    "unchangedArtworkAndBackgrounds": true,
+    "priorNonInternalSignaturesAndDefaultsChecked": 25,
+    "newBlocks": [
+      "Color Well",
+      "Context Menu",
+      "Date Picker",
+      "Hierarchical List",
+      "Search Field",
+      "Text Field",
+      "Time Picker"
+    ],
+    "increaseFromPreviousBytes": 137978
+  },
+  "largestScratchSave": {
+    "state": "palette with swatch preview",
+    "projectJsonBytes": 4929719,
+    "blocks": 19686
+  },
+  "largestScratchSaveMargin": 70281,
+  "largestTurboWarpSave": {
+    "state": "slider held during adjustment",
+    "projectJsonBytes": 4904647
+  },
+  "largestTurboWarpSaveMargin": 95353,
+  "passed": true
+}

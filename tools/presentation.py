@@ -8,7 +8,7 @@ from .glass_material import packed, rgb
 from .system_controls import API, LINE, TEXT, PAINT, SLIDE, SWITCH
 from .ui_labels import GLYPH, ICON, costume
 
-VERSION='0.10.0'
+VERSION='0.11.0'
 PANEL='Rectangle x %s y %s width %s height %s radius %s color %s'
 PICK='Picker %s x %s y %s width %s options %s value %s response %s bounce %s'
 TITLE='App label %s x %s y %s width %s scale %s align %s'

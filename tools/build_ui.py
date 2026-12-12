@@ -112,7 +112,7 @@ def compact_ids(target, original_ids, document, *, studio):
     new_codes={block['mutation']['proccode'] for key,block in blocks.items()
                if key not in original_ids and isinstance(block,dict)
                and block['opcode']=='procedures_prototype'}
-    for block in blocks.values():
+    for bid,block in blocks.items():
         if isinstance(block,list):
             if block[0] in (12,13):protected.add(block[2])
             continue
@@ -123,7 +123,10 @@ def compact_ids(target, original_ids, document, *, studio):
         reserved.update(args)
         if code.startswith(('LG ','UI ')) or code in new_codes:
             private[code]=args
-        else:
+        elif bid in original_ids:
+            # Newly generated calls have no saved binding in the input.
+            # Do not pin a long internal ID merely because today's builder
+            # passes it into an older, public procedure.
             for binding in block['inputs'].values():
                 for ref in binding[1:]:
                     if isinstance(ref,str):protected.add(ref)
@@ -273,6 +276,12 @@ def add_ui(target, assets, document, studio):
     compact_ui(target,document,studio)
     from .compact_blur import compact_blur
     compact_blur(target,studio)
+    from .photo_strips import compact_strips
+    compact_strips(target,studio)
+    from .compact_glyphs import compact_glyphs
+    compact_glyphs(target,studio)
+    from .compact_ranges import compact_ranges
+    compact_ranges(target,studio)
     from .share_reporters import share_reporters
     share_reporters(target,studio)
     from .compact_helpers import factor_helpers

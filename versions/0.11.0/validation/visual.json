@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+  "player": "TurboWarp WebGL with high-quality Pen on a 480 by 360 stage, captured at 960 by 720.",
+  "motion": "A simulated pointer drives Scratch inputs. The walkthrough uses a controlled 30 Hz project clock and starts at stage frame 7. The marker overlay and clock are for capture only. This is not a performance benchmark.",
+  "photoFramesRendered": 985,
+  "gridFramesRendered": 58,
+  "gridChecks": "Positions at rest with accelerated clock steps. No pointer overlay.",
+  "runtimeErrors": [],
+  "photoCheckpoints": {
+    "browse": 51,
+    "focus": 85,
+    "filtered": 123,
+    "selected": 158,
+    "focusAgain": 184,
+    "canceled": 213,
+    "expanded": 252,
+    "scrolled": 284,
+    "schedule": 325,
+    "calendar": 366,
+    "newYear": 392,
+    "jan6": 421,
+    "time": 453,
+    "minute": 470,
+    "snap": 482,
+    "done": 509,
+    "context": 549,
+    "sweep": 560,
+    "noon": 580,
+    "custom": 615,
+    "name": 651,
+    "clear": 670,
+    "submitted": 734,
+    "palette": 767,
+    "swatch": 792,
+    "tint": 816,
+    "event": 846,
+    "checked": 881,
+    "customHold": 911,
+    "customMenu": 922,
+    "dismissed": 951,
+    "home": 985
+  },
+  "gridCheckpoints": {
+    "presentation": 12,
+    "canvas": 15,
+    "grid": 18,
+    "browse": 21,
+    "focused": 24,
+    "search": 30,
+    "schedule": 33,
+    "calendar": 36,
+    "dismiss": 39,
+    "clock": 42,
+    "canceled": 45,
+    "hold": 47,
+    "menu": 49,
+    "out": 52,
+    "custom": 55,
+    "colors": 58
+  },
+  "checks": [
+    "Filtered and selected Posters as row 3 under two ancestors, cleared, expanded and scrolled.",
+    "Advanced December 2026 to January 2027 and chose the sixth. Moved the minute wheel from 30 to 35 before committing.",
+    "Held the event and slid to the second command. Time changed from 9:35 AM to noon.",
+    "Edited the name, scrubbed the swatches and committed #9763FF. Reopened the tinted event and its actions.",
+    "Panel bounds checked at rest on both backgrounds. Verified outside dismissal and cancel on the calibration grid."
+  ],
+  "media": {
+    "fields.mp4": {
+      "sha256": "367ccf7f2bc4682176b42e7d91ca9cffdac1e9d195636e020a199de4569b6818",
+      "bytes": 2929799
+    },
+    "fields.png": {
+      "sha256": "62ba64fedf69e0480daa069b9eb59335259c1ae3f4c9f6fa63817d6f1c1d120f",
+      "bytes": 217695
+    }
+  }
+}

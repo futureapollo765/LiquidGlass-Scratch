@@ -1,0 +1,119 @@
+{
+  "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+  "scratchVM": "16.0.1",
+  "saves": [
+    {
+      "state": "loaded",
+      "projectJsonBytes": 4901076,
+      "blocks": 19686
+    },
+    {
+      "state": "green flag",
+      "projectJsonBytes": 4924091,
+      "blocks": 19686
+    },
+    {
+      "state": "stepper changed",
+      "projectJsonBytes": 4926814,
+      "blocks": 19686
+    },
+    {
+      "state": "medium sheet",
+      "projectJsonBytes": 4928742,
+      "blocks": 19686
+    },
+    {
+      "state": "expanded sheet",
+      "projectJsonBytes": 4928313,
+      "blocks": 19686
+    },
+    {
+      "state": "focused search with matching ancestors",
+      "projectJsonBytes": 4927581,
+      "blocks": 19686
+    },
+    {
+      "state": "six-week calendar after New Year",
+      "projectJsonBytes": 4928417,
+      "blocks": 19686
+    },
+    {
+      "state": "minute wheel held",
+      "projectJsonBytes": 4928677,
+      "blocks": 19686
+    },
+    {
+      "state": "sweep over second context action",
+      "projectJsonBytes": 4928670,
+      "blocks": 19686
+    },
+    {
+      "state": "palette with swatch preview",
+      "projectJsonBytes": 4929719,
+      "blocks": 19686
+    },
+    {
+      "state": "event with customized name and tint",
+      "projectJsonBytes": 4928959,
+      "blocks": 19686
+    },
+    {
+      "state": "reopened and restarted",
+      "projectJsonBytes": 4925173,
+      "blocks": 19686
+    },
+    {
+      "state": "sprite imported into blank project",
+      "projectJsonBytes": 4467664,
+      "blocks": 17776
+    }
+  ],
+  "workspaces": [
+    {
+      "state": "loaded",
+      "blocksIncludingShadows": 53814,
+      "definitions": 240,
+      "calls": 1253,
+      "widgetExamples": 19,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "reopened focused search",
+      "blocksIncludingShadows": 53814,
+      "definitions": 240,
+      "calls": 1253,
+      "widgetExamples": 19,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "reopened",
+      "blocksIncludingShadows": 53814,
+      "definitions": 240,
+      "calls": 1253,
+      "widgetExamples": 19,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "sprite imported into blank project",
+      "blocksIncludingShadows": 47042,
+      "definitions": 217,
+      "calls": 1030,
+      "widgetExamples": 19,
+      "greenFlags": 3,
+      "renderLoops": 1
+    }
+  ],
+  "checks": [
+    "Saved the gallery, both sheet sizes and a running Stepper with the official Scratch VM.",
+    "Typed launcher keys into a focused search, cleared it, selected a filtered leaf and reopened the search save.",
+    "Paged across New Year, selected a day, dragged a minute wheel, committed its draft and swept to a context action.",
+    "Changed an event name and tint through the field, swatch grid and the link back to Schedule.",
+    "Reopened a saved sheet and confirmed the green flag returns to the three buttons.",
+    "Added the portable sprite to an empty Stage and opened the gallery with U."
+  ],
+  "spriteSHA256": "e03a93070488df209412ca086614a6acfb73cd9c7ecc2e7b4b6e7be6d91b135f",
+  "passed": true
+}

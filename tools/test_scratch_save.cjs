@@ -70,7 +70,8 @@ function workspace(vm, state) {
     assert.equal(flags.filter(f => f.procedures.includes('UI capture pointer')).length, 1);
     for (const [code, args] of calls) assert.deepEqual(args, defs.get(code), code);
     const widgets = ['Stepper','Page Control','Toolbar','Wheel Picker','Activity Indicator',
-        'Circular Progress','Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover'];
+        'Circular Progress','Pop-Up Button','Pull-Down Button','Action Sheet','Alert','Sheet','Popover',
+        'Search Field','Hierarchical List','Date Picker','Time Picker','Context Menu','Text Field','Color Well'];
     for (const kind of widgets) {
         const names = [...defs.keys()].filter(code => code.startsWith(kind+' %s x '));
         assert.equal(names.length, 1, kind);
@@ -101,17 +102,15 @@ function instance() {
         } while (get('Frames') === before);
     };
     const key = key => {
-        for (const isDown of [true, false]) vm.postIOData('keyboard', {key, isDown});
-        advance();
-        advance();
+        vm.postIOData('keyboard', {key, isDown:true});advance();
+        vm.postIOData('keyboard', {key, isDown:false});advance();
     };
-    const click = (x,y) => {
-        for (const isDown of [true, false]) {
-            vm.postIOData('mouse', {x:x+240, y:180-y, isDown, canvasWidth:480, canvasHeight:360});
-            advance();
-        }
+    const point = (x,y,isDown,dt) => {
+        vm.postIOData('mouse', {x:x+240, y:180-y, isDown, canvasWidth:480, canvasHeight:360});
+        advance(dt);
     };
-    return {vm, get, advance, key, click};
+    const click = (x,y) => {point(x,y,true);point(x,y,false);};
+    return {vm, get, advance, key, click, point};
 }
 async function save(vm, state) {
     const blob = await vm.saveProjectSb3();
@@ -129,7 +128,7 @@ async function save(vm, state) {
     return data;
 }
 async function run() {
-    const {vm, advance, get, click, key} = instance();
+    const {vm, advance, get, click, key, point} = instance();
     await vm.loadProject(bytes);
     workspace(vm, 'loaded');
     await save(vm, 'loaded');
@@ -143,7 +142,7 @@ async function run() {
     advance(600);
     assert.equal(Number(get('UI value')[1]), 7);
     await save(vm, 'stepper changed');
-    click(145,-136);
+    click(118,-136);
     advance(900);
     advance(333);
     assert.equal(get('UI kind')[1], 'Sheet');
@@ -158,7 +157,70 @@ async function run() {
     advance(400);
     assert.equal(Number(get('UI large stop')), 1);
     await save(vm, 'expanded sheet');
+    const settle=()=>{advance(950);advance(500);};
+    click(219,0);settle();
+    click(136,-136);settle();
+    assert.equal(get('UI kind')[4],'Search Field');
+    click(0,85);settle();
+    for(const k of ['g','u','r','n','ArrowLeft']) key(k);
+    assert.equal(get('Library filter'),'gur');
+    assert.equal(Number(get('Library open')),1);
+    click(101,85);settle();
+    assert.equal(get('Library filter'),'');
+    for(const k of 'post') key(k);
+    settle();
+    assert.equal(get('Library filter'),'post');
+    assert.equal(Number(get('UI section')[5]),102);
+    const filtered=await save(vm,'focused search with matching ancestors');
+    key('Enter');settle();
+    assert.equal(Number(get('UI text focus')),0);
+    click(0,-39);settle();
+    assert.equal(Number(get('Library folder')),3);
+    click(154,-136);settle();
+    click(-94,57);settle();
+    assert.equal(get('UI modal kind'),'Date Picker');
+    click(-68,85);settle();
+    assert.equal(Number(get('UI month index')),2026*12);
+    await save(vm,'six-week calendar after New Year');
+    click(-79,-9);settle();
+    assert.equal(Number(get('Library day')),20270106);
+    click(94,57);settle();
+    point(93,-51,true);point(93,-19,true);point(93,-19,true,300);
+    await save(vm,'minute wheel held');
+    point(93,-19,false);settle();
+    assert.equal(Number(get('UI draft')),575);
+    assert.equal(Number(get('Library time')),570);
+    click(196,56);settle();
+    assert.equal(Number(get('Library time')),575);
+    point(0,-10,true);point(0,-10,true,550);settle();
+    assert.equal(get('UI modal kind'),'Context Menu');
+    point(0,-105,true);
+    await save(vm,'sweep over second context action');
+    point(0,-105,false);settle();
+    assert.equal(Number(get('Library time')),720);
+    assert.equal(Number(get('UI modal')),0);
+    click(172,-136);settle();
+    click(0,67);settle();click(101,67);settle();key('g');key('o');key('Enter');settle();
+    assert.equal(get('Library name'),'go');
+    click(0,5);settle();
+    assert.equal(get('UI modal kind'),'Color Well');
+    point(-112,-70,true);point(67,-70,true);
+    assert.equal(get('UI preview')[4],'#157CFF');
+    await save(vm,'palette with swatch preview');
+    point(112,-70,false);settle();
+    click(0,-60);settle();
+    assert.equal(get('UI label')[2],'go');
+    assert.equal(get('matToken')[2],'@#9763FF');
+    await save(vm,'event with customized name and tint');
     vm.stopAll();
+    const second = instance();
+    await second.vm.loadProject(filtered);
+    workspace(second.vm, 'reopened focused search');
+    second.vm.greenFlag();second.advance();second.advance();
+    assert.equal(Number(second.get('UI text focus')),0);
+    second.key('u');
+    assert.equal(Number(second.get('Library open')),1);
+    second.vm.stopAll();
     const reopened = instance();
     await reopened.vm.loadProject(saved);
     workspace(reopened.vm, 'reopened');
@@ -171,6 +233,9 @@ async function run() {
     await save(reopened.vm, 'reopened and restarted');
     reopened.vm.stopAll();
     report.checks.push('Saved the gallery, both sheet sizes and a running Stepper with the official Scratch VM.',
+                       'Typed launcher keys into a focused search, cleared it, selected a filtered leaf and reopened the search save.',
+                       'Paged across New Year, selected a day, dragged a minute wheel, committed its draft and swept to a context action.',
+                       'Changed an event name and tint through the field, swatch grid and the link back to Schedule.',
                        'Reopened a saved sheet and confirmed the green flag returns to the three buttons.');
     if (component) {
         const host = instance();

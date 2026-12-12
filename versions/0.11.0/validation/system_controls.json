@@ -1,0 +1,259 @@
+{
+  "compiler": true,
+  "suite": "full",
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "b503c00437f9053b96048f8f1728499c9ed01daa91c788b65f3bc0ab956fd1fc",
+      "checks": [
+        "Home and back respond this frame, including with Animations off",
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Horizontal track taps slide and rapid retaps carry momentum",
+        "Lens stretch follows signed speed and settles during the same drag",
+        "Quick switch tap lifts fully, color matches travel and dragging has bounded overrun",
+        "Tab and segment lift, scrub between cells, then settle without duplicate actions",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press",
+        "Button anchor, size and radius use one response and forget an absent slot",
+        "Custom stepped range, release-only reporting, disabled switch and blank-label capsule"
+      ],
+      "trackClicks": [
+        {
+          "axis": "horizontal",
+          "start": 50,
+          "contact": 0.5551569967935768,
+          "release": 0.658988023916864,
+          "retarget": 0.6467737947257187
+        },
+        {
+          "axis": "vertical",
+          "start": 30,
+          "contact": 0.38273549519036276,
+          "release": 0.5384820358752841,
+          "retarget": 0.5753176888821622
+        }
+      ],
+      "velocity": {
+        "slow": {
+          "width": 58.08998038188934,
+          "height": 37.2869810896905,
+          "pull": 0.5449901909446694
+        },
+        "fast": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": 3.9966962857042634
+        },
+        "turn": {
+          "width": 60.32066334544857,
+          "height": 35.90809317854482,
+          "pull": 1.6603316727242876
+        },
+        "reverse": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": -4.8745270876213755
+        }
+      },
+      "tap": {
+        "position": 0.6427194707821854,
+        "dye": 0.6427194707821854,
+        "lift": 0.8238632483274309,
+        "peak": 1.020089942920976,
+        "overrun": 8.525840709933462
+      },
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "e03a93070488df209412ca086614a6acfb73cd9c7ecc2e7b4b6e7be6d91b135f",
+      "checks": [
+        "The classic shortcut after the green flag leads to the N system demo",
+        "Horizontal track taps slide and rapid retaps carry momentum",
+        "Lens stretch follows signed speed and settles during the same drag",
+        "Quick switch tap lifts fully, color matches travel and dragging has bounded overrun",
+        "Tab and segment lift, scrub between cells, then settle without duplicate actions",
+        "Slider follows a continuous scrub, reverses, clamps off-track and releases capture",
+        "Row switch lifts, tracks reversals and cancels outside its track",
+        "Tapping and dragging the switch update the value and the actual backdrop",
+        "Segments and tabs select independently and a tab drag snaps to the destination",
+        "Navigation hover invalidates the cached wash and cross-zone releases cancel",
+        "Sidebar preserves tab selection, relays row clicks and reflows the content",
+        "More presents a read-only progress indicator and a vertical slider",
+        "Standalone switch lifts, tracks reversals and cancels outside its track",
+        "Back restores the row binding and removes the detail controls",
+        "N returns to a working classic button and the green flag clears a held press",
+        "Button anchor, size and radius use one response and forget an absent slot"
+      ],
+      "trackClicks": [
+        {
+          "axis": "horizontal",
+          "start": 50,
+          "contact": 0.5551569967935763,
+          "release": 0.658988023916863,
+          "retarget": 0.6467737947257182
+        },
+        {
+          "axis": "vertical",
+          "start": 30,
+          "contact": 0.38273549519037564,
+          "release": 0.5384820358753022,
+          "retarget": 0.575317688882161
+        }
+      ],
+      "velocity": {
+        "slow": {
+          "width": 58.08998038188931,
+          "height": 37.28698108969052,
+          "pull": 0.5449901909446555
+        },
+        "fast": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": 3.996696285704194
+        },
+        "turn": {
+          "width": 60.320663345448466,
+          "height": 35.908093178544874,
+          "pull": 1.6603316727242365
+        },
+        "reverse": {
+          "width": 64.69500000000001,
+          "height": 33.480176211453745,
+          "pull": -4.874527087621287
+        }
+      },
+      "tap": {
+        "position": 0.6427194707821765,
+        "dye": 0.6427194707821765,
+        "lift": 0.8238632483274222,
+        "peak": 1.0200899429209782,
+        "overrun": 8.525840709933505
+      },
+      "switches": [
+        {
+          "id": 4,
+          "rest": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": 134,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": 112,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": 112,
+            "w": 38,
+            "h": 24
+          }
+        },
+        {
+          "id": 8,
+          "rest": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          },
+          "held": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "pulled": {
+            "x": -35,
+            "w": 58,
+            "h": 38
+          },
+          "reversed": {
+            "x": -57,
+            "w": 58,
+            "h": 38
+          },
+          "cancelled": {
+            "x": -57,
+            "w": 38,
+            "h": 24
+          }
+        }
+      ]
+    }
+  ],
+  "passed": true
+}
