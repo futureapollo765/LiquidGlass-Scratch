@@ -1,0 +1,242 @@
+{
+  "passed": true,
+  "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+  "player": "TurboWarp WebGL player with high-quality Pen in an isolated offline Chromium browser.",
+  "frames": 1004,
+  "clock": "Controlled 30 Hz Scratch clock. The stage recording includes the test pointer and frames 21 through 1004.",
+  "runtimeErrors": [],
+  "checkpoints": {
+    "presentationPress": 39,
+    "presentation": 63,
+    "helpIdle": 91,
+    "helpPress": 95,
+    "help": 124,
+    "gotHover": 152,
+    "dismissPress": 156,
+    "dismiss": 174,
+    "swatchesPress": 194,
+    "swatches": 217,
+    "mossHover": 250,
+    "mossPress": 254,
+    "moss": 269,
+    "compact": 300,
+    "openPress": 304,
+    "open": 325,
+    "frosted": 347,
+    "clear": 361,
+    "smoked": 381,
+    "return": 400,
+    "clearSelectedPress": 411,
+    "clearSelected": 429,
+    "closePress": 449,
+    "close": 470,
+    "intervalsPress": 490,
+    "intervals": 515,
+    "focus": 547,
+    "break": 562,
+    "sleep": 582,
+    "back": 599,
+    "selectedPress": 610,
+    "selected": 628,
+    "browsePress": 651,
+    "browse": 675,
+    "studio": 703,
+    "artwork": 717,
+    "layouts": 731,
+    "archive": 752,
+    "openedPress": 766,
+    "opened": 784,
+    "posters": 798,
+    "sketchesPress": 811,
+    "sketches": 833,
+    "selectionPress": 855,
+    "selection": 877,
+    "presetsPress": 897,
+    "presets": 916,
+    "print": 930,
+    "original": 948,
+    "screen": 966,
+    "appliedPress": 977,
+    "applied": 1004
+  },
+  "checks": [
+    "Help remained visible while its popover grew above the button. The near edge stayed at y = 22. Got it closed the popover.",
+    "Moss lifted on hover, gave stronger feedback on press and became selected on release. Finish opened from the label, Clear was chosen and the chevron closed it.",
+    "The hover band followed the visible row centers. The choice stayed unchanged until a click. Selected Break, expanded Artwork, chose Sketches and applied For print."
+  ],
+  "listChecks": {
+    "Browse": {
+      "checkpoints": [
+        "studio",
+        "artwork",
+        "layouts",
+        "archive"
+      ],
+      "rowHeight": 34,
+      "itemIndices": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "hoverCenterOffsets": [
+        17.058058869179042,
+        51.56568034584381,
+        85.56696593470555,
+        118.97143927690674
+      ]
+    },
+    "Intervals": {
+      "checkpoints": [
+        "focus",
+        "break",
+        "sleep"
+      ],
+      "rowHeight": 38,
+      "itemIndices": [
+        1,
+        2,
+        3
+      ],
+      "hoverCenterOffsets": [
+        19.053657952456295,
+        57.632150556647304,
+        94.9680321847667
+      ]
+    },
+    "Finish": {
+      "checkpoints": [
+        "frosted",
+        "clear",
+        "smoked"
+      ],
+      "rowHeight": 42,
+      "itemIndices": [
+        1,
+        2,
+        3
+      ],
+      "hoverCenterOffsets": [
+        21,
+        63.698604628516435,
+        104.96466716723657
+      ]
+    },
+    "Presets": {
+      "checkpoints": [
+        "presets",
+        "print",
+        "original",
+        "screen"
+      ],
+      "rowHeight": 36,
+      "itemIndices": [
+        1,
+        2,
+        3,
+        1
+      ],
+      "hoverCenterOffsets": [
+        17.976669328569837,
+        54.26526548512251,
+        89.92972138600325,
+        18.125704445353808
+      ]
+    }
+  },
+  "secondaryRun": {
+    "frames": 597,
+    "checkpoints": {
+      "presentation": 47,
+      "helpIdle": 59,
+      "helpEarly": 65,
+      "help": 83,
+      "helpBack": 87,
+      "reopen": 111,
+      "gotIt": 135,
+      "swatches": 159,
+      "finishHover": 173,
+      "finishHold": 179,
+      "finish": 202,
+      "firstFinish": 215,
+      "midFinish": 218,
+      "lastFinish": 233,
+      "smoked": 253,
+      "fold": 277,
+      "mossHover": 292,
+      "mossHold": 298,
+      "moss": 318,
+      "interval": 343,
+      "focus": 358,
+      "sleepMid": 361,
+      "sleep": 377,
+      "break": 396,
+      "browse": 419,
+      "first": 434,
+      "thirdMid": 437,
+      "third": 454,
+      "artwork": 477,
+      "sketches": 492,
+      "selection": 516,
+      "presets": 541,
+      "screen": 555,
+      "between": 558,
+      "original": 576,
+      "picked": 597
+    },
+    "checks": [
+      "Interrupted dismissal of Help and opened it again. Selected Smoked, folded Finish, selected Moss and used Original size."
+    ]
+  },
+  "media": {
+    "hover.mp4": {
+      "sha256": "9be650f3b93a1ae70b932b0045ee0eef5e6914a7553bd29ff084674795ba2d56",
+      "bytes": 2491037
+    }
+  },
+  "spriteComparison": {
+    "spriteSHA256": "2cd730057acff62060b9bab7072276c9d208dd14ac20cdd2d23d7b5eea5a1e81",
+    "passed": true,
+    "setup": "Create a stage with the Studio backdrops and empty scripts, variables, lists, comments and broadcasts. Import the actual sprite3 through the TurboWarp VM. The first six frames show different launchers. Enter the gallery with U and compare every recorded state from that step onward.",
+    "equalRecordedStatesAfterU": true,
+    "matchingStagePNGs": 36,
+    "stageSHA256": {
+      "presentation": "77302aacd37011f49b8affdf14a0585008f9b3165f39fb08d088c60e1b5eaf06",
+      "helpIdle": "64a2761f16fd69d4f44b1983831d03bb8a61294d4cc1054a8694223883f3eb5f",
+      "helpEarly": "0bd413289a5470b46cdcff00ce4ef21702e72ab14a1ba4c4aeaa0645332947b0",
+      "help": "ff85c82d51c9a7f3a8f10f1438b9e626572af04abb24ce72c64b9d621d27ada0",
+      "helpBack": "3c3c41220569014ba06ed67aedcb1da4353d3dd8f7a5e26cefc6d5416fcfc2d0",
+      "reopen": "ff85c82d51c9a7f3a8f10f1438b9e626572af04abb24ce72c64b9d621d27ada0",
+      "gotIt": "468227622fe624470f2def38151d78529f717b5084be125f740dd99e07e55a97",
+      "swatches": "020307e92b0663c846e0865be798179be7edf9e0f88be0bd4d18a3bfcbd85379",
+      "finishHover": "843d5a423a32f7fda600b8d32193d2919b388924137dd8faea86798883ba9d24",
+      "finishHold": "234cd57fede962a736ac2251a26507cf5565c1d6f01ca1f3ed9d976a6cb3c839",
+      "finish": "f76438474758449172cad78190bdce3c937ae34943ec5453fda18017df802eed",
+      "firstFinish": "600ebe17284b180adcabc45f00d66002a1c709f1445611abefeb80f50a80ce3d",
+      "midFinish": "fc54b067ee3d458fdc6abce444ec04a698ee4028eba4069263813c8849f13ca1",
+      "lastFinish": "2018fd37bd8af5205f5c8d335f67729897cd775ab3a63a17cafd2c59b759aa33",
+      "smoked": "331012392cef022130be73ed3ad9d87e1aed5cca87920bba1d3cbf337c5d30eb",
+      "fold": "bf91a2a7034c196343384bb0ed5650b32bd0e7a4674826dcd81a8d3d2a5fd441",
+      "mossHover": "2f4a82f57fc44cb1ee13706562f1bacef107ca8393955f152d96b3b5df1ca309",
+      "mossHold": "9cc1bf6ad1d30a0efe5154e22a31d9653da2718c3554159365f763ba757ad799",
+      "moss": "14552df355a320b5eee36f425bcb4d99c89acca5742a0d72f80cc24bf255a2c3",
+      "interval": "f2edabd0e53b67b0626915b4100b909ac2a639ff26aa0549b3280fef631c1dde",
+      "focus": "931466fd72fcd105a5db4058d727ea03bd95c914a97b071adc02bb0e662b59e0",
+      "sleepMid": "5b749e938c7391707eb0415e10b7981be6425c96036543a11364b5ab46c87c6e",
+      "sleep": "be8bea65d787785cfffbe518a76663b461c6d87939dc7075bea9e4a40de74c65",
+      "break": "7bb76a2cc097c0e0f1e5e350c66345343ef6568ca23429616d1ba5fac73d137d",
+      "browse": "973750ffbd9c5a77d61d2c94d2d307594c77ef85049b9da7d929ccb25894f2bd",
+      "first": "aa90a979006b6b08d542eb29a703f65d5793b85fce28f652a4681e2244bad3ba",
+      "thirdMid": "a505f30c398c16e3066728594b5252cfc8e2580836166dc2ba903493f5dc26ba",
+      "third": "36d79db544526da658c6e552e94806119249a7f4d6a95d33c462efbc2ecea712",
+      "artwork": "b889bbf3bdc73f171956fa8679c96a29295a058dd59e4776b3e4806320b9043c",
+      "sketches": "ad002de80e1dbd7941ef5c670577e60e80994619829a1303b7985baae7e45af0",
+      "selection": "982d94478a8ee992524ee9727f5bd824277d3d6d700e66667e5f4e2459d29e27",
+      "presets": "f8e1d664922aa1aa617ce1b4280fdde8ecd8fb33513c6156a64517a116f6e62e",
+      "screen": "4a2cc4d9d4ef2626eba687dae549965d8961be553eea0684ff0e7fda365ae9a7",
+      "between": "0d1921650f6c6841aea7525e828d5548103eae2cf608b0b5ae517809b8249f01",
+      "original": "41245af5f77663cb01b86faed5099c0c330820fd05e287c6fd851d47f8f57ef6",
+      "picked": "5150bc2a75c17ddedf4e23960e0a847c610d07beb846d8e239b183571b48d670"
+    }
+  }
+}

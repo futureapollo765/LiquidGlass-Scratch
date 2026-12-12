@@ -1,19 +1,29 @@
 # Liquid Glass component guide
 
-Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Use the toolbar or drag across the dots to change pages. Click outside an active text field before using shortcuts. [Watch the new examples](versions/0.12.0/validation/motion.mp4).
+Click the green flag and choose **More → Components** in Studio. In either the Studio project or the imported sprite, **U** opens the same examples. Use the toolbar or drag across the dots to change pages. Click outside an active text field before using shortcuts. [Watch the gallery](versions/0.12.0/validation/motion.mp4) or [follow the pointer](versions/0.12.1/validation/hover.mp4).
 
 | Page | Try this |
 | --- | --- |
 | Progress | Hold **+** until the ring finishes. Tap **−** to restart the activity indicator. |
 | Selection | Flick the wheel. Open **PNG** and choose **TIFF**, then hold **Presets** and slide to **For print**. The export summary reflects the scale and format. These controls set example values. They do not write files. |
-| Presentation | Use **Canvas** to switch backgrounds. Open **Paper size**, drag the handle upward, select a size and choose **Done**. Try **Cancel**, **Help** and **Reset**. Reset affects the example selections, leaving the chosen background in place. |
+| Presentation | Use **Canvas** to switch backgrounds. Open **Paper size**, drag the handle upward, select a size and choose **Done**. **Help** keeps its button visible while explaining the handle. Choose **Got it** or click outside to dismiss. **Reset** restores the example selections and keeps the background. |
 | Browse | Expand **Artwork** or type **post**. Select **Posters** and cancel the filter to get back to the full list. Drag the rows to scroll. |
 | Schedule | Tap the date to pick a day. Drag the minutes and tap **Done**. Tap the event to toggle completion, or hold it and slide to **Set to noon**. |
 | Customize | Rename the event, scrub across the colors and release on the tint you want. Choose **View in Schedule** to see the new event. |
 | Backdrop | Drag an empty area to pan. Tap the slider to zoom. Choose **Grid**, then try **A** to let the background move by itself. |
-| Swatches | Open **Finish** and choose a material. Tap a swatch to tint the same group. |
-| Intervals | Select a routine on the left. Drag the notes below the split view to read the next lines. |
+| Swatches | Hover a tile to lift it. Click to move the white selection ring and tint **Finish**. Press anywhere on the compact **Finish** header, including the label or chevron, then release to open the choices. Choose a finish and click the header again to fold it. |
+| Intervals | Move down the left column to preview the target. Click a routine to change its details. Drag the notes below the split view to read the next lines. |
 | Edit | Tap the top note and choose **Copy**. Tap the second note and choose **Paste**. Try holding a note and sliding to **Cut**. |
+
+## Pointer feedback
+
+**Browse**, **Intervals**, **Finish** and **Presets** share the **More** menu's sliding highlight. Move across a row boundary or reverse direction while the highlight is moving. A single light band follows the pointer. Hovering keeps the current choice and sends no action.
+
+In **Browse** and **Intervals**, the selected row stays blue so you can still see which item is active. Apple's [lists and tables guidance](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) distinguishes persistent navigation selection from feedback on a menu command.
+
+The gallery sets **response** to **0.34 seconds** and **bounce** to **0.30** on these calls. Adjust either input on a particular My Block to customize it. Apple's [pointing device guidance](https://developer.apple.com/design/human-interface-guidelines/pointing-devices) recommends consistent feedback and avoiding gaps between adjacent targets. The shared spring and its timing are choices for this project.
+
+On **Swatches**, each [collection](https://developer.apple.com/design/human-interface-guidelines/collections) tile responds independently. The [disclosure control](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls) has one target across the whole header. Its label and arrow grow together on hover and respond more strongly on press.
 
 ## Use a block in your own project
 
@@ -150,7 +160,7 @@ Each row below lists the inputs between the five placement inputs and the common
 | **Action Sheet** | label, title, items, destructive, panel width, pull | Presents actions at the source. Set destructive to an item number to mark it in red or 0 for none. Tap outside to dismiss without firing. |
 | **Alert** | label, title, message, items, destructive, panel width, pull | A centered decision with up to three actions. Empty items supplies **OK**. Choose an action to dismiss. Outside taps are ignored. |
 | **Sheet** | label, title, items, value, panel width, medium, large, pull | A floating single-choice sheet. Tap the handle or pull it between two heights. **Done** commits the draft. **Cancel**, an outside tap or pulling down past the lower stop discards it. Matching label and title travel together. |
-| **Popover** | label, title, message, items, panel width, pull | Shows context above or below its source with a curved pointer. Items are optional. A command or outside tap closes it. |
+| **Popover** | label, title, message, items, panel width, pull | The [popover](https://developer.apple.com/design/human-interface-guidelines/popovers) grows above or below its visible button. Allow space for the panel on one side of the button. Items are optional. A command or outside tap closes it. |
 
 For lists longer than seven entries, the panels show six choices and a navigation row. **More…** advances and **First…** returns to the first group. Only one of these panels is active at once. A disabled or removed source releases its panel.
 

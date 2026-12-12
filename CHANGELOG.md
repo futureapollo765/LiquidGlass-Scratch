@@ -2,6 +2,13 @@
 
 Numbered archives are preserved before loading a modified project in TurboWarp. The first digit stays 0. Patch revisions include fixes and compatibility changes; middle-digit revisions change the rendering framework.
 
+## 0.12.1 — Help, Swatches and list hover
+
+- Keep the **Help** button visible while its popover opens, closes or reverses. The explanation grows away from the button.
+- Show hover and press feedback on the compact **Finish** header and on each swatch. Select a color to move the ring and tint the disclosure group.
+- Slide one light highlight between rows in **Browse**, **Intervals**, **Finish** and vertical menus. The gallery uses the same spring as **More**. The selected row stays blue until you make a choice.
+- Rebuild glyph padding on demand and inline more single-use helpers. Studio uses 4,953,973 bytes of uncompressed JSON and the sprite uses 4,678,882 bytes. All public inputs and defaults are preserved.
+
 ## 0.12.0 — live refraction, views and editing
 
 - Add Scroll View, Gauge, Collection View, Disclosure Group, Split View, Text View and Edit Menu in both files. Try **U** and pages 7–10. The gallery now has 26 controls and skips intermediate pages when jumping across the dots.

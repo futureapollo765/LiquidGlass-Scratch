@@ -252,8 +252,10 @@ def outline(n):
              n.replace(P,key,v('UI spring p')),n.replace(SPEED,key,v('UI spring v')),sign(n,amount)]),
          n.set('UI node step',mul(pitch,maximum(0,amount))),
          n.replace(POS,key,sub(slot_y,div(height,2))),
-         iff(AND(hot,AND(gt(amount,.62),AND(lt(abs_(sub(v('UI pointer y'),pos)),div(height,2)),
-             lt(abs_(sub(pos,y)),sub(div(h,2),add(5,mul(.24,pitch))))))), [put('part',j)]),
+         # Inclusive edges give a shared boundary to the next visible row.
+         iff(AND(hot,AND(gt(amount,.62),AND(NOT(gt(abs_(sub(v('UI pointer y'),pos)),div(height,2))),
+             lt(abs_(sub(pos,y)),sub(div(h,2),add(5,mul(.24,pitch))))))), [
+                put('part',j), n.set('UI list aim',sub(origin,pos))]),
          n.change('UI outline sum',height), n.change('UI record',1),n.change('UI node',1)]
     selected=add(base,get('part'))
     branch=gt(n.item(CHILD,selected),0)
@@ -282,6 +284,17 @@ def outline(n):
                 *spring(n,get,put,'indicator','momentum',get('window'))])]
 
 
+def row_band(n,get,x,top,width,height,pitch):
+    """One moving wash per viewport. Clip it at both edges during a spring."""
+    offset=get('band')
+    # LINE skips nonpositive dimensions before moving the pen. A band
+    # whose center leaves the viewport therefore disappears without a dot.
+    return [iff(AND(gt(get('last part'),0),gt(n.v('UI item lift'),.001)),[
+        n.set('UI band room',sub(height,abs_(sub(height,mul(2,offset))))),
+        n.call(LINE,x,sub(top,offset),sub(width,5),sub(minimum(pitch,n.v('UI band room')),5),
+               0xEDF6FF,sub(100,mul(44,n.v('UI item lift'))))])]
+
+
 def outline_paint(n):
     i,v=arg('slot'),n.v
     get,_=slot_ops(n,i)
@@ -296,25 +309,21 @@ def outline_paint(n):
     fit=v('UI visible fraction')
     indent=v('UI indent')
     parent=gt(n.item(CHILD,key),0)
-    hot=eq(get('part'),j)
     checked=eq(get('value'),j)
     spare=sub(sub(div(h,2),abs_(sub(row,y))),5)
     line=[n.set('UI visible fraction',clamp1(div(mul(2,spare),pitch))),
           iff(AND(gt(fit,.48),gt(amount,.3)),[
             n.set('UI indent',minimum(mul(14,level),mul(.48,w))),
-            iff(OR(hot,checked),[
-                n.set('UI row dye',WHITE),iff(checked,[n.set('UI row dye',0x3C93FF)]),
-                n.call(LINE,x,row,sub(w,15),mul(sub(pitch,3),minimum(fit,amount)),v('UI row dye'),
-                       sub(84,add(mul(45,checked),mul(10,hot))))]),
             *sprite_alpha(n,mul(ink,clamp1(mul(sub(mul(fit,amount),.28),1.44)))),
+            iff(checked,[n.call(LINE,x,row,sub(w,17),mul(sub(pitch,5),minimum(fit,amount)),0x3C93FF,39)]),
             iff(parent,[
                 n.set('UI cx',add(add(left,22),indent)),n.set('UI cy',row),
                 n.set('UI ink scale x',.75),n.set('UI ink scale y',.75),
                 n.call(DISCLOSURE,mul(90,n.item(P,n.item(CHILD,key))))]),
-            label(n,choice(n,get,j),add(add(left,36),indent),row,sub(sub(w,54),indent),
-                  add(.92,mul(.035,hot)),'left')]),
+            label(n,choice(n,get,j),add(add(left,36),indent),row,sub(sub(w,54),indent),.92,'left')]),
           n.change('UI record',1),n.change('UI node',1)]
-    return [n.set('UI node',add(1,mul(sub(i,1),LIMIT))),n.set('UI record',1),repeat(get('choices'),line),
+    return [*row_band(n,get,x,sub(add(y,div(h,2)),6),sub(w,12),sub(h,12),pitch),
+            n.set('UI node',add(1,mul(sub(i,1),LIMIT))),n.set('UI record',1),repeat(get('choices'),line),
             iff(lt(get('section'),1),[*sprite_alpha(n,ink),label(n,'No results',x,y,sub(w,28),.96)]),
             iff(gt(get('section'),sub(h,11)),[
                 n.set('UI outline rail',sub(h,34)),

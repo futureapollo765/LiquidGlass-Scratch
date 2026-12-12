@@ -1,0 +1,576 @@
+{
+  "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+  "runs": [
+    {
+      "compiler": true,
+      "profiles": [
+        {
+          "profile": "Liquid",
+          "count": 448,
+          "maxError": 0.029399327529986863
+        },
+        {
+          "profile": "EffOnly",
+          "count": 448,
+          "maxError": 9.094947017729282e-13
+        }
+      ],
+      "samples": [
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 0,
+          "offset": 12.215822277763394,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 2,
+          "offset": 6.65997804052306,
+          "focus": 0.20198681050022893
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 6,
+          "offset": 1.931297671607466,
+          "focus": 0.7198001335061859
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 12,
+          "offset": 0,
+          "focus": 1
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 24,
+          "offset": 0,
+          "focus": 1
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 0,
+          "offset": 31.980403379163317,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 2,
+          "offset": 24.684015362718664,
+          "focus": 0.11637392467046381
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 6,
+          "offset": 16.121524643545744,
+          "focus": 0.23075221610252217
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 12,
+          "offset": 8.409424716258828,
+          "focus": 0.5233302288201767
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 24,
+          "offset": 0.21336603634575405,
+          "focus": 0.9958918305614132
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 0,
+          "offset": 37.33780708489828,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 2,
+          "offset": 29.806146924647255,
+          "focus": 0.11210936618305867
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 6,
+          "offset": 20.560357708069084,
+          "focus": 0.19854535991421796
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 12,
+          "offset": 11.987992400349544,
+          "focus": 0.4315478252570075
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 24,
+          "offset": 2.0463599198772853,
+          "focus": 0.9251223858291209
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 0,
+          "offset": 10,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 2,
+          "offset": 6.4,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 6,
+          "offset": 1.6,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 12,
+          "offset": 0,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 24,
+          "offset": 0,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 0,
+          "offset": 160,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 2,
+          "offset": 144.4,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 6,
+          "offset": 115.6,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 12,
+          "offset": 78.4,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 24,
+          "offset": 25.6,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 0,
+          "offset": 504.1,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 2,
+          "offset": 476.1,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 6,
+          "offset": 422.5,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 12,
+          "offset": 348.1,
+          "focus": 1
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 24,
+          "offset": 220.9,
+          "focus": 1
+        }
+      ],
+      "images": [
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "e665ff39b992c44b9fbb7acfb4937dcb2240e4fa42ec28f04dd2f889547decb2"
+        },
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "88da20f7c0c896b138b9e700a652364d09ad1a0a47feb2ef9cbd06f4abcea060"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "be9aa7c3e23d301b0451a3383736c02943c4344ba070fb912f313dd029392900"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "EffOnly",
+          "lines": 655,
+          "digest": "4abccb63398d824c00ab7acde1f9953bcab5d501d30b4f8c3d8d1ebed4a9a70a"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "be9aa7c3e23d301b0451a3383736c02943c4344ba070fb912f313dd029392900"
+        },
+        {
+          "px": 120,
+          "py": -90,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "5e061452ac1d09f695a2bb83068bf01c881ffeeccd592cc3c1dce824e1020329"
+        },
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "e665ff39b992c44b9fbb7acfb4937dcb2240e4fa42ec28f04dd2f889547decb2"
+        }
+      ]
+    },
+    {
+      "compiler": false,
+      "profiles": [
+        {
+          "profile": "Liquid",
+          "count": 448,
+          "maxError": 0.029399327529986863
+        },
+        {
+          "profile": "EffOnly",
+          "count": 448,
+          "maxError": 9.094947017729282e-13
+        }
+      ],
+      "samples": [
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 0,
+          "offset": 12.215822277763394,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 2,
+          "offset": 6.65997804052306,
+          "focus": 0.20198681050022893
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 6,
+          "offset": 1.931297671607466,
+          "focus": 0.7198001335061859
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 12,
+          "offset": "0",
+          "focus": "1"
+        },
+        {
+          "profile": "Liquid",
+          "band": 10,
+          "depth": 24,
+          "offset": "0",
+          "focus": "1"
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 0,
+          "offset": 31.980403379163317,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 2,
+          "offset": 24.684015362718664,
+          "focus": 0.11637392467046381
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 6,
+          "offset": 16.121524643545744,
+          "focus": 0.23075221610252217
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 12,
+          "offset": 8.409424716258828,
+          "focus": 0.5233302288201767
+        },
+        {
+          "profile": "Liquid",
+          "band": 40,
+          "depth": 24,
+          "offset": 0.21336603634575405,
+          "focus": 0.9958918305614132
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 0,
+          "offset": 37.33780708489828,
+          "focus": 0.09999999999999998
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 2,
+          "offset": 29.806146924647255,
+          "focus": 0.11210936618305867
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 6,
+          "offset": 20.560357708069084,
+          "focus": 0.19854535991421796
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 12,
+          "offset": 11.987992400349544,
+          "focus": 0.4315478252570075
+        },
+        {
+          "profile": "Liquid",
+          "band": 71,
+          "depth": 24,
+          "offset": 2.0463599198772853,
+          "focus": 0.9251223858291209
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 0,
+          "offset": 10,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 2,
+          "offset": 6.4,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 6,
+          "offset": 1.6,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 12,
+          "offset": 0,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 10,
+          "depth": 24,
+          "offset": 0,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 0,
+          "offset": 160,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 2,
+          "offset": 144.4,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 6,
+          "offset": 115.6,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 12,
+          "offset": 78.4,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 40,
+          "depth": 24,
+          "offset": 25.6,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 0,
+          "offset": 504.1,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 2,
+          "offset": 476.1,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 6,
+          "offset": 422.5,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 12,
+          "offset": 348.1,
+          "focus": "1"
+        },
+        {
+          "profile": "EffOnly",
+          "band": 71,
+          "depth": 24,
+          "offset": 220.9,
+          "focus": "1"
+        }
+      ],
+      "images": [
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "e665ff39b992c44b9fbb7acfb4937dcb2240e4fa42ec28f04dd2f889547decb2"
+        },
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "88da20f7c0c896b138b9e700a652364d09ad1a0a47feb2ef9cbd06f4abcea060"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "be9aa7c3e23d301b0451a3383736c02943c4344ba070fb912f313dd029392900"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "EffOnly",
+          "lines": 655,
+          "digest": "4abccb63398d824c00ab7acde1f9953bcab5d501d30b4f8c3d8d1ebed4a9a70a"
+        },
+        {
+          "px": 25,
+          "py": -15,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "be9aa7c3e23d301b0451a3383736c02943c4344ba070fb912f313dd029392900"
+        },
+        {
+          "px": 120,
+          "py": -90,
+          "zoom": 1.5,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "5e061452ac1d09f695a2bb83068bf01c881ffeeccd592cc3c1dce824e1020329"
+        },
+        {
+          "px": 0,
+          "py": 0,
+          "zoom": 1,
+          "profile": "Liquid",
+          "lines": 655,
+          "digest": "e665ff39b992c44b9fbb7acfb4937dcb2240e4fa42ec28f04dd2f889547decb2"
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

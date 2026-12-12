@@ -1,0 +1,1174 @@
+{
+  "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+  "checks": [
+    "Green flag shows the three circular controls at lower left",
+    "About expands to a single version row and dismisses without opening Settings",
+    "More expands in place, moves both neighbors and returns to the same circle",
+    "More opens the three-shape demo and Back returns to the dock",
+    "Settings uses a blurred sidebar, flat rows and a modal quality picker",
+    "The inline value owns the full picker and the new selection returns with it",
+    "Switch, signed slider reversal and page-local Reset update the renderer",
+    "Motion controls support immediate mode and restore spring timing",
+    "Menu finish updates its material and can be reset independently",
+    "Demo preferences, mutually exclusive effects and the second demo entry work",
+    "Reopening More → Background keeps Grid until Photo is selected",
+    "Settings Back preserves the displayed configuration",
+    "Each landing hands the live surface to the button under a stationary pointer",
+    "Launchers settle without clipping at both limits of the Bounce setting",
+    "Keyboard routes leave no popup or held pointer on the home screen",
+    "Shortcuts, hidden rows and interrupted transitions preserve settings"
+  ],
+  "pages": [
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    },
+    {
+      "name": "Glass",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Lighting",
+      "rows": [
+        "slide",
+        "slide",
+        "slide",
+        "slide",
+        "slide"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Menus",
+      "rows": [
+        "pick",
+        "slide",
+        "slide",
+        "slide",
+        "pick"
+      ]
+    },
+    {
+      "name": "Demo",
+      "rows": [
+        "pick",
+        "toggle",
+        "toggle",
+        "toggle",
+        "action"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Motion",
+      "rows": [
+        "toggle",
+        "slide",
+        "slide",
+        "pick",
+        "toggle"
+      ]
+    },
+    {
+      "name": "Display",
+      "rows": [
+        "slide",
+        "slide",
+        "pick",
+        "pick",
+        "pick"
+      ]
+    }
+  ],
+  "home": [
+    {
+      "id": 5,
+      "x": -204,
+      "y": -38,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "id": 1,
+      "x": -204,
+      "y": -91,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    },
+    {
+      "id": 7,
+      "x": -204,
+      "y": -144,
+      "w": 40,
+      "h": 40,
+      "r": 20
+    }
+  ],
+  "morphs": [
+    {
+      "name": "About",
+      "slot": 5,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.14091789357793083,
+        "x": -194.98125481101243,
+        "y": -38,
+        "w": 58.03749037797513,
+        "h": 40.84550736146758,
+        "r": 20.42275368073379,
+        "returned": false,
+        "material": {
+          "reflection": 0.48590821064220696,
+          "distortion": 1,
+          "edge": 0.9647705266055171,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.049295410532110395,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3571816421284414,
+          "matBrightness": 0.005636715743117233,
+          "matRed": 19.287808674935835,
+          "matGreen": 23.573988380477132,
+          "matBlue": 30.003257938789076
+        },
+        "neighbors": []
+      },
+      "middle": {
+        "p": 0.41209380448524524,
+        "x": -177.6259965129443,
+        "y": -38,
+        "w": 92.74800697411138,
+        "h": 42.472562826911485,
+        "r": 21.236281413455735,
+        "returned": false,
+        "material": {
+          "reflection": 0.4587906195514755,
+          "distortion": 1,
+          "edge": 0.8969765488786887,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04793953097757375,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.35175812391029515,
+          "matBrightness": 0.01648375217940981,
+          "matRed": 18.994938691155937,
+          "matGreen": 23.21603617807948,
+          "matBlue": 29.547682408464794
+        },
+        "neighbors": []
+      },
+      "last": {
+        "p": 1,
+        "x": -140,
+        "y": -38,
+        "w": 168,
+        "h": 46,
+        "r": 23,
+        "returned": false,
+        "material": {
+          "reflection": 0.39999999999999997,
+          "distortion": 1,
+          "edge": 0.75,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04500000000000004,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.33999999999999997,
+          "matBrightness": 0.04,
+          "matRed": 18.36,
+          "matGreen": 22.439999999999998,
+          "matBlue": 28.56
+        },
+        "neighbors": []
+      }
+    },
+    {
+      "name": "About",
+      "slot": 5,
+      "opening": false,
+      "frames": 18,
+      "first": {
+        "p": 0.8590821064220695,
+        "x": -149.01874518898757,
+        "y": -38,
+        "w": 149.96250962202487,
+        "h": 45.15449263853242,
+        "r": 22.57724631926621,
+        "returned": false,
+        "material": {
+          "reflection": 0.4140917893577931,
+          "distortion": 1,
+          "edge": 0.7852294733944829,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04570458946788969,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.34281835787155857,
+          "matBrightness": 0.03436328425688278,
+          "matRed": 18.512191325064162,
+          "matGreen": 22.626011619522867,
+          "matBlue": 28.79674206121092
+        },
+        "neighbors": []
+      },
+      "middle": {
+        "p": 0.5879061955147549,
+        "x": -166.3740034870557,
+        "y": -38,
+        "w": 115.25199302588862,
+        "h": 43.527437173088515,
+        "r": 21.763718586544258,
+        "returned": false,
+        "material": {
+          "reflection": 0.4412093804485245,
+          "distortion": 1,
+          "edge": 0.8530234511213113,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04706046902242622,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3482418760897049,
+          "matBrightness": 0.023516247820590194,
+          "matRed": 18.805061308844067,
+          "matGreen": 22.983963821920526,
+          "matBlue": 29.252317591535213
+        },
+        "neighbors": []
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -38,
+        "w": 39.999999999999986,
+        "h": 39.999999999999986,
+        "r": 19.999999999999993,
+        "returned": true,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "approach": {
+        "p": 0.023690278457405366,
+        "x": -202.48382217872606,
+        "y": -38,
+        "w": 43.032355642547884,
+        "h": 40.14214167074442,
+        "r": 20.07107083537221,
+        "returned": false,
+        "material": {
+          "reflection": 0.4976309721542594,
+          "distortion": 1,
+          "edge": 0.9940774303856488,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04988154860771299,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3595261944308519,
+          "matBrightness": 0.0009476111382962147,
+          "matRed": 19.414414499266,
+          "matGreen": 23.728728832436225,
+          "matBlue": 30.200200332191557
+        },
+        "neighbors": []
+      },
+      "deepest": {
+        "p": -0.04580618860128541,
+        "x": -205.6917293164074,
+        "y": -38,
+        "w": 36.61654136718522,
+        "h": 39.84140037658682,
+        "r": 18.30827068359261,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "rebound": {
+        "p": -0.041000115429929956,
+        "x": -205.5845437566758,
+        "y": -38,
+        "w": 36.8309124866484,
+        "h": 39.851449022811664,
+        "r": 18.4154562433242,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "before": {
+        "p": 0.0008379186761719866,
+        "x": -203.94637320472498,
+        "y": -38,
+        "w": 40.107253590550044,
+        "h": 40.00502751205704,
+        "r": 20.00251375602852,
+        "returned": false,
+        "material": {
+          "reflection": 0.49991620813238274,
+          "distortion": 1,
+          "edge": 0.9997905203309569,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04999581040661916,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.35998324162647666,
+          "matBrightness": 0.000033516747046879464,
+          "matRed": 19.43909504782974,
+          "matGreen": 23.75889394734746,
+          "matBlue": 30.238592296624038
+        },
+        "neighbors": []
+      }
+    },
+    {
+      "name": "More",
+      "slot": 7,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.14091789357793416,
+        "x": -194.9812548110122,
+        "y": -139.0678737247723,
+        "w": 58.03749037797559,
+        "h": 50.42792412476712,
+        "r": 23.93400904891824,
+        "returned": false,
+        "material": {
+          "reflection": 0.4859082106422066,
+          "distortion": 1,
+          "edge": 0.9647705266055162,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.049295410532110284,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3571816421284413,
+          "matBrightness": 0.005636715743117367,
+          "matRed": 19.287808674935828,
+          "matGreen": 23.573988380477125,
+          "matBlue": 30.00325793878907
+        },
+        "neighbors": []
+      },
+      "middle": {
+        "p": 0.4120938044852469,
+        "x": -177.6259965129442,
+        "y": -129.57671684301636,
+        "w": 92.7480069741116,
+        "h": 70.49494153190825,
+        "r": 23.396956281269645,
+        "returned": false,
+        "material": {
+          "reflection": 0.45879061955147526,
+          "distortion": 1,
+          "edge": 0.8969765488786887,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04793953097757375,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.35175812391029515,
+          "matBrightness": 0.016483752179409877,
+          "matRed": 18.994938691155937,
+          "matGreen": 23.21603617807948,
+          "matBlue": 29.547682408464794
+        },
+        "neighbors": []
+      },
+      "last": {
+        "p": 1,
+        "x": -140,
+        "y": -109,
+        "w": 168,
+        "h": 114,
+        "r": 23,
+        "returned": false,
+        "material": {
+          "reflection": 0.39999999999999997,
+          "distortion": 1,
+          "edge": 0.75,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04500000000000004,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.33999999999999997,
+          "matBrightness": 0.04,
+          "matRed": 18.36,
+          "matGreen": 22.439999999999998,
+          "matBlue": 28.56
+        },
+        "neighbors": []
+      }
+    },
+    {
+      "name": "More",
+      "slot": 7,
+      "opening": false,
+      "frames": 18,
+      "first": {
+        "p": 0.8590821064220658,
+        "x": -149.0187451889878,
+        "y": -113.93212627522769,
+        "w": 149.9625096220244,
+        "h": 103.57207587523288,
+        "r": 21.262012645872147,
+        "returned": false,
+        "material": {
+          "reflection": 0.4140917893577934,
+          "distortion": 1,
+          "edge": 0.7852294733944838,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04570458946788969,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3428183578715587,
+          "matBrightness": 0.034363284256882634,
+          "matRed": 18.51219132506417,
+          "matGreen": 22.626011619522874,
+          "matBlue": 28.796742061210928
+        },
+        "neighbors": []
+      },
+      "middle": {
+        "p": 0.5879061955147498,
+        "x": -166.37400348705603,
+        "y": -123.42328315698376,
+        "w": 115.25199302588794,
+        "h": 83.50505846809148,
+        "r": 20.029920046831506,
+        "returned": false,
+        "material": {
+          "reflection": 0.4412093804485251,
+          "distortion": 1,
+          "edge": 0.8530234511213131,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04706046902242622,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.348241876089705,
+          "matBrightness": 0.02351624782058999,
+          "matRed": 18.80506130884407,
+          "matGreen": 22.983963821920533,
+          "matBlue": 29.252317591535224
+        },
+        "neighbors": []
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -144,
+        "w": 39.999999999999986,
+        "h": 39.999999999999986,
+        "r": 19.999999999999993,
+        "returned": true,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "approach": {
+        "p": 0.023690278457405043,
+        "x": -202.4838221787261,
+        "y": -143.17084025399083,
+        "w": 43.03235564254783,
+        "h": 41.75308060584797,
+        "r": 20.845035642839903,
+        "returned": false,
+        "material": {
+          "reflection": 0.49763097215425955,
+          "distortion": 1,
+          "edge": 0.9940774303856488,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04988154860771299,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.3595261944308519,
+          "matBrightness": 0.0009476111382962018,
+          "matRed": 19.414414499266,
+          "matGreen": 23.728728832436225,
+          "matBlue": 30.200200332191557
+        },
+        "neighbors": []
+      },
+      "deepest": {
+        "p": -0.04580618860128455,
+        "x": -205.69172931640736,
+        "y": -144.92516446991027,
+        "w": 36.61654136718528,
+        "h": 38.043937977903965,
+        "r": 18.30827068359264,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "rebound": {
+        "p": -0.041000115429929186,
+        "x": -205.58454375667577,
+        "y": -144.86654736693205,
+        "w": 36.83091248664846,
+        "h": 38.16787128134365,
+        "r": 18.415456243324222,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 19.439999999999998,
+          "matGreen": 23.759999999999998,
+          "matBlue": 30.24
+        },
+        "neighbors": []
+      },
+      "before": {
+        "p": 0.0008379186761719468,
+        "x": -203.946373204725,
+        "y": -143.97067284633397,
+        "w": 40.10725359054999,
+        "h": 40.06200598203674,
+        "r": 20.03096501404216,
+        "returned": false,
+        "material": {
+          "reflection": 0.49991620813238274,
+          "distortion": 1,
+          "edge": 0.9997905203309569,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.04999581040661916,
+          "quality": 2,
+          "matBlur": 6,
+          "matAlpha": 0.35998324162647666,
+          "matBrightness": 0.00003351674704687787,
+          "matRed": 19.43909504782974,
+          "matGreen": 23.75889394734746,
+          "matBlue": 30.238592296624038
+        },
+        "neighbors": []
+      }
+    },
+    {
+      "name": "Settings",
+      "slot": 1,
+      "opening": true,
+      "frames": 18,
+      "first": {
+        "p": 0.1409178935779294,
+        "x": -197.37685900183732,
+        "y": -78.17647168440843,
+        "w": 54.37362514494879,
+        "h": 76.63865233026162,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.4689980634128555,
+          "distortion": 0.8590821064220706,
+          "edge": 0.8943115798165531,
+          "highlight": 0.9154492638532421,
+          "light": -30.28183578715586,
+          "tint": 0.04577246319266215,
+          "quality": 2,
+          "matBlur": 7.127343148623435,
+          "matAlpha": 0.4149579784953924,
+          "matBrightness": -0.008455073614675764,
+          "matRed": 20.74789892476962,
+          "matGreen": 24.897478709723543,
+          "matBlue": 31.951764344145214
+        },
+        "neighbors": [
+          25.08207182012967,
+          25.08207182012967
+        ]
+      },
+      "middle": {
+        "p": 0.4120938044852437,
+        "x": -184.63159118919356,
+        "y": -53.49946379184282,
+        "w": 82.03356805749488,
+        "h": 147.14438916616336,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.40933936301324647,
+          "distortion": 0.5879061955147562,
+          "edge": 0.690929646636067,
+          "highlight": 0.7527437173088538,
+          "light": -30.824187608970487,
+          "tint": 0.037637185865442735,
+          "quality": 2,
+          "matBlur": 9.29675043588195,
+          "matAlpha": 0.520716583749245,
+          "matBrightness": -0.02472562826911462,
+          "matRed": 21.87009651746829,
+          "matGreen": 25.515112603713007,
+          "matBlue": 32.80514477620243
+        },
+        "neighbors": [
+          0,
+          0
+        ]
+      },
+      "last": {
+        "p": 1,
+        "x": -157,
+        "y": 0,
+        "w": 142,
+        "h": 300,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.28,
+          "distortion": 0,
+          "edge": 0.25,
+          "highlight": 0.3999999999999999,
+          "light": -32,
+          "tint": 0.020000000000000018,
+          "quality": 3,
+          "matBlur": 14,
+          "matAlpha": 0.75,
+          "matBrightness": -0.06,
+          "matRed": 18,
+          "matGreen": 18.75,
+          "matBlue": 24
+        },
+        "neighbors": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Settings",
+      "slot": 1,
+      "opening": false,
+      "frames": 18,
+      "first": {
+        "p": 0.8590821064220905,
+        "x": -163.62314099816174,
+        "y": -12.823528315589769,
+        "w": 127.6263748550532,
+        "h": 263.3613476697435,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.31100193658714015,
+          "distortion": 0.1409178935779094,
+          "edge": 0.35568842018343183,
+          "highlight": 0.4845507361467458,
+          "light": -31.71816421284418,
+          "tint": 0.024227536807337247,
+          "quality": 3,
+          "matBlur": 12.872656851376725,
+          "matAlpha": 0.6950420215046154,
+          "matBrightness": -0.05154492638532543,
+          "matRed": 22.936386709652307,
+          "matGreen": 21.546302666643076,
+          "matBlue": 30.581848946203074
+        },
+        "neighbors": [
+          0,
+          0
+        ]
+      },
+      "middle": {
+        "p": 0.5879061955147835,
+        "x": -176.36840881080516,
+        "y": -37.5005362081547,
+        "w": 99.96643194250794,
+        "h": 192.85561083384368,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.3706606369867477,
+          "distortion": 0.4120938044852167,
+          "edge": 0.5590703533639125,
+          "highlight": 0.6472562826911297,
+          "light": -31.175812391029567,
+          "tint": 0.03236281413455644,
+          "quality": 3,
+          "matBlur": 10.703249564118268,
+          "matAlpha": 0.5892834162507656,
+          "matBrightness": -0.03527437173088701,
+          "matRed": 29.46417081253828,
+          "matGreen": 25.92847031503369,
+          "matBlue": 40.07127230505206
+        },
+        "neighbors": [
+          0,
+          0
+        ]
+      },
+      "last": {
+        "p": 0,
+        "x": -204,
+        "y": -91,
+        "w": 40.00000000000002,
+        "h": 40.00000000000002,
+        "r": 20.00000000000001,
+        "returned": true,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 4,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 31.32,
+          "matGreen": 25.56,
+          "matBlue": 42.839999999999996
+        },
+        "neighbors": [
+          40,
+          40
+        ]
+      },
+      "approach": {
+        "p": 0.023690278457407194,
+        "x": -202.88655691250187,
+        "y": -88.84418466037594,
+        "w": 42.41640840265552,
+        "h": 46.15947239892586,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.49478813873937044,
+          "distortion": 0.9763097215425929,
+          "edge": 0.9822322911569445,
+          "highlight": 0.9857858329255555,
+          "light": -30.047380556914813,
+          "tint": 0.04928929164627782,
+          "quality": 4,
+          "matBlur": 6.189522227659258,
+          "matAlpha": 0.36923920859838877,
+          "matBrightness": -0.0014214167074444318,
+          "matRed": 31.754571939461435,
+          "matGreen": 25.846744601887213,
+          "matBlue": 43.200987406011485
+        },
+        "neighbors": [
+          39.44447127744803,
+          39.44447127744803
+        ]
+      },
+      "deepest": {
+        "p": -0.04580618860129113,
+        "x": -205.24236371673675,
+        "y": -93.40542762176692,
+        "w": 37.30380640197552,
+        "h": 33.127349652094495,
+        "r": 16.563674826047247,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 4,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 31.32,
+          "matGreen": 25.56,
+          "matBlue": 42.839999999999996
+        },
+        "neighbors": [
+          40,
+          40
+        ]
+      },
+      "rebound": {
+        "p": -0.041000115429936014,
+        "x": -205.1636493213089,
+        "y": -93.2530231540236,
+        "w": 37.474633387797724,
+        "h": 33.56279098850399,
+        "r": 16.781395494251996,
+        "returned": false,
+        "material": {
+          "reflection": 0.5,
+          "distortion": 1,
+          "edge": 1,
+          "highlight": 1,
+          "light": -30,
+          "tint": 0.050000000000000044,
+          "quality": 4,
+          "matBlur": 6,
+          "matAlpha": 0.36,
+          "matBrightness": 0,
+          "matRed": 31.32,
+          "matGreen": 25.56,
+          "matBlue": 42.839999999999996
+        },
+        "neighbors": [
+          40,
+          40
+        ]
+      },
+      "before": {
+        "p": 0.0008379186761722118,
+        "x": -203.96061782221992,
+        "y": -90.92374940046832,
+        "w": 40.085467704969574,
+        "h": 40.217858855804764,
+        "r": 20,
+        "returned": false,
+        "material": {
+          "reflection": 0.49981565789124205,
+          "distortion": 0.9991620813238278,
+          "edge": 0.9993715609928708,
+          "highlight": 0.9994972487942966,
+          "light": -30.001675837352344,
+          "tint": 0.04997486243971483,
+          "quality": 4,
+          "matBlur": 6.006703349409378,
+          "matAlpha": 0.3603267882837071,
+          "matBrightness": -0.0000502751205703327,
+          "matRed": 31.34843058068252,
+          "matGreen": 25.583201968143207,
+          "matBlue": 42.878887805761146
+        },
+        "neighbors": [
+          39.99927236592333,
+          39.99927236592333
+        ]
+      }
+    }
+  ],
+  "about": "Version 0.12.1",
+  "neighborLift": 68,
+  "handoff": {
+    "entering": [
+      {
+        "p": 0.1409178935779294,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 121.5979558125596,
+        "y": -108.26309059816838
+      },
+      {
+        "p": 0.4120938044852571,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 112.25513215406944,
+        "y": -91.45018412191406
+      },
+      {
+        "p": 0.6714371142374584,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 103.31997710317685,
+        "y": -75.37089891727759
+      },
+      {
+        "p": 0.8618801603365018,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 96.75864283592651,
+        "y": -63.563430059136884
+      },
+      {
+        "p": 0.9763097215425955,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 92.81620116369297,
+        "y": -56.46879726435907
+      },
+      {
+        "p": 1.0304535509817017,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.95078380802744,
+        "y": -53.1118798391345
+      },
+      {
+        "p": 1.04,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.62188,
+        "y": -52.51999999999999
+      },
+      {
+        "p": 1.04,
+        "word": "Balanced",
+        "width": 101.547,
+        "x": 90.62188,
+        "y": -52.51999999999999
+      }
+    ],
+    "leaving": [
+      {
+        "p": 0.859082106422051,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 99.03701685160203,
+        "y": -34.52811778348311
+      },
+      {
+        "p": 0.5879061955147429,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 112.57872831458029,
+        "y": -60.561005230584676
+      },
+      {
+        "p": 0.3285628857625342,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 125.52955517367634,
+        "y": -85.45796296679673
+      },
+      {
+        "p": 0.13811983966349828,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 135.0397095667239,
+        "y": -103.74049539230415
+      },
+      {
+        "p": 0.023690278457404502,
+        "word": "Fine",
+        "width": 86.06299999999999,
+        "x": 140.7539785646726,
+        "y": -114.72573326808917
+      }
+    ]
+  },
+  "hoverLandings": [
+    {
+      "name": "About",
+      "frame": 16,
+      "before": [
+        -203.94637320472498,
+        -38,
+        40.107253590550044,
+        40.00502751205704,
+        20.00251375602852
+      ],
+      "after": [
+        -204,
+        -38,
+        40.00000000000002,
+        40.00000000000002,
+        20.00000000000001
+      ],
+      "hoverWidth": 42
+    },
+    {
+      "name": "More",
+      "frame": 16,
+      "before": [
+        -203.94637320472503,
+        -143.970672846334,
+        40.10725359054993,
+        40.06200598203668,
+        20.030965014042152
+      ],
+      "after": [
+        -204,
+        -144,
+        40.000000000000014,
+        40.000000000000014,
+        20.000000000000007
+      ],
+      "hoverWidth": 42
+    },
+    {
+      "name": "Settings",
+      "frame": 16,
+      "before": [
+        -203.96061782221994,
+        -90.9237494004684,
+        40.08546770496946,
+        40.21785885580459,
+        20
+      ],
+      "after": [
+        -204,
+        -91,
+        40.000000000000014,
+        40.000000000000014,
+        20.000000000000007
+      ],
+      "hoverWidth": 42
+    }
+  ],
+  "bounceLimits": [
+    {
+      "name": "Settings",
+      "bounce": 0,
+      "frames": 16,
+      "minimumWidth": 40.000000000000014
+    },
+    {
+      "name": "About",
+      "bounce": 0,
+      "frames": 16,
+      "minimumWidth": 40.00000000000002
+    },
+    {
+      "name": "More",
+      "bounce": 0,
+      "frames": 16,
+      "minimumWidth": 40
+    },
+    {
+      "name": "Settings",
+      "bounce": 0.7,
+      "frames": 39,
+      "minimumWidth": 34.56026069476013
+    },
+    {
+      "name": "About",
+      "bounce": 0.7,
+      "frames": 39,
+      "minimumWidth": 33.17366047969898
+    },
+    {
+      "name": "More",
+      "bounce": 0.7,
+      "frames": 39,
+      "minimumWidth": 33.17366047969898
+    }
+  ],
+  "passed": true
+}

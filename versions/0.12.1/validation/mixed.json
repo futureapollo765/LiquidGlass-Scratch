@@ -1,0 +1,80 @@
+{
+  "compiler": true,
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+      "checks": [
+        "Seven field controls and a Stepper kept four unused slots inactive. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. The other slots retained their values."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well",
+        "Scroll View",
+        "Gauge",
+        "Disclosure Group",
+        "Collection View",
+        "Split View",
+        "Text View",
+        "Edit Menu"
+      ],
+      "mixedPeakVmJsonBytes": 4962012
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "2cd730057acff62060b9bab7072276c9d208dd14ac20cdd2d23d7b5eea5a1e81",
+      "checks": [
+        "Seven field controls and a Stepper kept four unused slots inactive. Search focus released to the calendar. Opened and dismissed the time, context and color panels and incremented the Stepper. The other slots retained their values."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well",
+        "Scroll View",
+        "Gauge",
+        "Disclosure Group",
+        "Collection View",
+        "Split View",
+        "Text View",
+        "Edit Menu"
+      ],
+      "mixedPeakVmJsonBytes": 4547223
+    }
+  ],
+  "passed": true
+}

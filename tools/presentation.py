@@ -8,7 +8,8 @@ from .glass_material import packed, rgb
 from .system_controls import API, LINE, TEXT, PAINT, SLIDE, SWITCH
 from .ui_labels import GLYPH, ICON, costume
 
-VERSION='0.12.0'
+VERSION='0.12.1'
+LIST_BOUNCE=.30
 PANEL='Rectangle x %s y %s width %s height %s radius %s color %s'
 PICK='Picker %s x %s y %s width %s options %s value %s response %s bounce %s'
 TITLE='App label %s x %s y %s width %s scale %s align %s'
@@ -61,7 +62,7 @@ DATA=[
  ('Join distance','Join',15,0,60,1),
  ('Pull','Pull',.3,0,2,.05),
  ('Animations','App animate',1,0,1,'toggle'),
- ('Bounce','App bounce',.3,0,.7,.01),
+ ('Bounce','App bounce',LIST_BOUNCE,0,.7,.01),
  ('Response','App response',.34,.12,.9,.01),
  ('Speed','App speed',2,0,0,'Slow|Normal|Fast'),
  ('Drag shapes','App draggable',1,0,1,'toggle'),

@@ -180,7 +180,32 @@ function apiChecks({s,run,call,setup,frame,tap,settle,value,replace,bytes}) {
     setup('Edit Menu',{label:'Example',items:'',hold:.35});
     tap(0,0);settle();assert.equal(num('UI modal'),0);
     run.checks.push('Paged a six-command edit strip, chose the fifth action, retained both sides of its hover and ignored an empty menu.');
-    const kinds=['Pop-Up Button','Pull-Down Button','Sheet','Alert','Popover','Action Sheet',
+    // A popover explains its anchor. The source remains visible throughout
+    // opening, closing, and an interrupted close on either side of the stage.
+    run.popover=[];
+    for (const y of [-116,116]) {
+        setup('Popover',{label:'Help',items:'Got it',y});
+        tap(0,y);
+        const checkAnchor=()=>{
+            assert.equal(num('UI modal'),1);assert.equal(num('UI morph id'),0);
+            call('LG prepare');
+            assert.deepEqual(get('activeIDs').map(Number),[1]);
+            const gap=Math.abs(num('UI panel y')-y)-num('UI panel h')/2-item('h')/2;
+            assert.ok(gap>=11.99, 'Help covered its button at '+gap);
+            return [num('UI opening'),gap];
+        };
+        const start=checkAnchor();settle();const full=checkAnchor();
+        assert.equal(num('UI tip direction'),Math.sign(y));
+        tap(0,y);assert.equal(num('UI presenting'),0);
+        const closing=checkAnchor();
+        tap(0,y);assert.equal(num('UI presenting'),1);
+        settle();checkAnchor();
+        tap(0,num('UI row origin')-num('UI row pitch')/2);settle();
+        assert.equal(get('UI action'),'Got it');assert.equal(num('UI modal'),0);
+        run.popover.push({y,start,full,closing});
+    }
+    run.checks.push('The Help popover kept its anchor and gap on both sides, reversed dismissal and fired Got it.');
+    const kinds=['Pop-Up Button','Pull-Down Button','Sheet','Alert','Action Sheet',
         'Color Well','Date Picker','Time Picker','Edit Menu'];
     run.handoffs=[];
     for(const kind of kinds){
@@ -207,7 +232,98 @@ function apiChecks({s,run,call,setup,frame,tap,settle,value,replace,bytes}) {
         assert.deepEqual(get('activeIDs').map(Number),[2,3]);
         run.handoffs.push({kind,first:poses[0],last:poses.at(-1)});
     }
-    run.checks.push('Ten reversible presentations kept one live surface while preserving the other controls in the base field.');
+    run.checks.push('Nine reversible presentations kept one live surface while preserving the other controls in the base field.');
+
+    // Compare the same three-row sweep in controls with different pitch,
+    // including a skipped, collapsed descendant and an exact row boundary.
+    run.sweeps=[];
+    for(const [kind,config,x,y,pitch] of [
+        ['Hierarchical List',{height:148,items:'Folder|>Hidden|Second|Third',expanded:'',value:4},0,51,34],
+        [split,{},-120,38,38],
+        [group,{y:84,expanded:1},0,39,42],
+        ['Pull-Down Button',{items:'A|B|C'},0,0,36]
+    ]){
+        setup(kind,config);settle();
+        const menu=kind==='Pull-Down Button';
+        if(menu){tap(0,0);settle();}
+        const first=menu?num('UI row origin')-pitch/2:y;
+        const initial=value(),eventCount=events();
+        settle(x,first);close(item('UI band'),pitch/2);
+        const trace=[];
+        for(let n=0;n<3;n++){
+            frame(x,first-2*pitch,false);
+            trace.push(item('UI band')/pitch);
+            close(item('UI view focus'),.45);
+        }
+        assert.ok(trace[0]>.5 && trace[0]<trace[1] && trace[1]<trace[2] && trace[2]<2.5, kind+' '+trace);
+        settle(x,first-2*pitch);close(item('UI band'),2.5*pitch);
+        frame(x,first-pitch/2,false);
+        assert.ok(item('UI part')>0,kind+' lost focus between rows');
+        assert.equal(value(),initial);assert.equal(events(),eventCount);
+        frame(230,166,false);assert.ok(item('UI view focus')>0);
+        settle();close(item('UI view focus'),0);
+        run.sweeps.push({kind,trace});
+    }
+    run.checks.push('A continuous spring moves row focus while selection stays put. Hover fades after exit.');
     run.liveJsonBytes=bytes();assert.ok(run.liveJsonBytes<5000000);
 }
-module.exports={apiChecks,galleryChecks};
+
+// Compare actual gallery calls to the launcher, independently of the
+// defaults used when dragging a fresh My Block from the palette.
+function compareListMotion(s,run) {
+    const {num,item,click,point,step,key,events}=s;
+    // The launcher caps one step at 90 ms. Start from a stationary highlight
+    // in both scenes, including the launcher's velocity after opening More.
+    const settle=()=>step(12,.085);
+    function sweep(name,x,top,pitch,slot) {
+        point(x,top,false);settle();
+        close(slot ? item('UI band',slot)/pitch : num('App band')-.5,.5);
+        close(slot ? item('UI band speed',slot) : num('App band speed'),0);
+        const start=events();
+        const trace=[];
+        // Skip a row, reverse in flight, then move down one row and pause.
+        for (const [row,frames] of [[2,4],[0,3],[1,10]]) {
+            for(let j=0;j<frames;j++) {
+                point(x,top-row*pitch,false);
+                const active=slot?item('UI part',slot):num('App hit')-200;
+                assert.ok(active>0,name+' lost pointer contact');
+                trace.push(slot?item('UI band',slot)/pitch-.5:num('App band')-1);
+            }
+        }
+        assert.equal(events(),start,name+' fired while hovering');
+        assert.ok(trace[0]>0 && trace[0]<trace[1] && trace[4]>trace[5],name+' missing glide');
+        return trace;
+    }
+    click(-204,-144);settle();
+    const reference=sweep('More',-140,-75,34,0);
+    run.reference=reference;
+    run.traces={};
+    click(170,150);settle();key('u');settle();
+    for(const [name,dot,x,y,pitch,slot] of [
+        ['Browse',127,-110,29,34,6],['Intervals',206,-120,84,38,2],
+        ['Finish',191,118,39,42,6],['Presets',96,94,-16,36,6]
+    ]) {
+        click(dot,-136);settle();
+        if(name==='Finish') {
+            point(68,84,false);settle();
+            close(num('UI head lift'),.45);assert.equal(item('UI open',6),0);
+            point(68,84,true);step(2,.2);assert.ok(num('UI head lift')>.85);
+            point(68,84,false);settle();assert.equal(item('UI open',6),1);
+        }
+        if(name==='Presets') {click(x,y);settle();}
+        const selected=item('UI value',slot);
+        const trace=sweep(name,x,y,pitch,slot);
+        assert.equal(item('UI value',slot),selected);
+        const error=Math.max(...trace.map((v,j)=>Math.abs(v-reference[j])));
+        run.traces[name]={trace,maxErrorRows:error};
+        assert.ok(error<.001,name+' differs from More by '+error+' rows');
+        if(name==='Finish') {
+            click(181,84);settle();assert.equal(item('UI open',6),0);
+            point(-42,70,false);settle();close(item('UI view focus',5),.45);
+            click(-42,70);settle();assert.equal(num('Library swatch'),2);
+        }
+    }
+    run.checks.push('Measured row offsets through a two-row skip, an interrupted reverse and a one-row move at 30 Hz. All four examples followed More without changing the selection.');
+}
+
+module.exports={apiChecks,galleryChecks,compareListMotion};

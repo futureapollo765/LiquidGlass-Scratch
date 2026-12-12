@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const H = require('./vm_harness.cjs');
 const [studio, output, sprite] = process.argv.slice(2).filter(x => !x.startsWith('--'));
-if (!output) throw Error('Usage: node tools/test_catalog.cjs Studio.sb3 result.json [Component.sprite3] [--interpreted] [--mixed]');
+if (!output) throw Error('Usage: node tools/test_catalog.cjs Studio.sb3 result.json [Component.sprite3] [--interpreted] [--mixed | --views | --hover | --api-only]');
 const compiler = !process.argv.includes('--interpreted');
 const report = {compiler, runs: []};
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -307,6 +307,14 @@ async function exercise(imported) {
     vm.on('COMPILE_ERROR',(...args)=>errors.push(args.map(String)));
     const s=clockwork(vm);
     const {get,num,item,step,click,key,mouse}=s;
+    if (process.argv.includes('--hover')) {
+        assert.ok(!imported, 'The reference More menu belongs to Studio.');
+        vm.greenFlag();step(3);
+        require('./test_views.cjs').compareListMotion(s,run);
+        vm.stopAll();
+        assert.deepEqual(errors,[]);
+        return;
+    }
     if (process.argv.includes('--api-only') || process.argv.includes('--mixed') || process.argv.includes('--views')) {
         vm.greenFlag();step(2);vm.stopAll();
         api(vm,s,run);

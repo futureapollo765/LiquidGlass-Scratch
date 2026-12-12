@@ -125,7 +125,8 @@ PANEL_STYLE = 'UI menu size %s minimum %s pull %s'
 SLOTS = ('widget', 'part', 'origin', 'repeat delay', 'wrap', 'panel span',
          'detail', 'danger', 'medium', 'large', 'section', 'window',
          'scroll x','scroll y','glide x','glide y','goal x','goal y','hold x','hold y',
-         'view focus','focus speed','last part','fold','fold speed','pane item','pane old')
+         'view focus','focus speed','last part','fold','fold speed','pane item','pane old',
+         'band','band speed')
 HELPERS = {key: ('slot',) for key in (TRACK, PAINT_WIDGET, CONTACT, PAGE_TRACK, WHEEL_TRACK, INDICATORS,
                                        PARTS, PICKERS, PRESENT, DRAW_PANEL, PANEL_INPUT, GEOMETRY, TRANSFER)}
 HELPERS[ADJUST] = ('slot', 'side')

@@ -7,7 +7,7 @@ from .system_controls import API as SYSTEM, SLIDE
 from .catalog_art import label
 from .menu_layers import clamp1, insert_before, mix, procs, sprite_alpha
 from .menu_timing import SOLVE
-from .presentation import START, SYNC, reset_navigation
+from .presentation import LIST_BOUNCE, START, SYNC, reset_navigation
 from .shared_motion import RESPONSE
 from .stable_pen import Node, arg, iff
 from .ui_components import AND, NOT, OR, abs_, add, eq, gt, join, lt, math, mul, repeat, rnd, sub
@@ -101,6 +101,10 @@ def layout(n):
         if k in PANELS:
             args = (*args[:-1], 1, args[-1])
         material = (1,tint,40,*mat[3:]) if tint is not None else mat
+        # Match the launcher's default spring in the gallery, leaving
+        # response and bounce as ordinary editable inputs on every call.
+        if k in (TREE, SPLIT, POPUP, PULL, ACTIONS, SHEET, ALERT, CONTEXT, POPOVER):
+            material = (*material[:-2], LIST_BOUNCE, RESPONSE)
         return n.call(API[k], add(number,bank), add(x, shift), y, w, h, *args, *material)
 
     # During a slide the incoming page occupies slots 9–12. Once the
@@ -168,7 +172,7 @@ def layout(n):
                 iff(eq(v('Library finish'),2),[n.set('Library opacity',89),n.set('Library blur',1)]),
                 iff(eq(v('Library finish'),3),[n.set('Library opacity',21),n.set('Library blur',12)]),
                 n.call(API[GROUP],add(6,bank),add(118,shift),84,172,48,'Finish','Frosted|Clear|Smoked',v('Library finish'),
-                       0,42,1,1,v('Library color'),v('Library opacity'),0,v('Library blur'),2,.23,RESPONSE)]),
+                       0,42,1,1,v('Library color'),v('Library opacity'),0,v('Library blur'),2,LIST_BOUNCE,RESPONSE)]),
             n.call(POSE,9,8),
             iff(lt(abs_(shift),450),[
                 control(SPLIT,2,0,46,394,126,*DEFAULT[SPLIT][5:7],v('Library interval'),146,38,1),

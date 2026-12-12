@@ -1,0 +1,554 @@
+{
+  "compiler": true,
+  "runs": [
+    {
+      "artifact": "sb3",
+      "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+      "checks": [
+        "Placed twelve independent controls, changed the last and verified its material and event.",
+        "The passive gauge normalizes reversed bounds, stays finite at a zero span and springs to the changed value.",
+        "Viewport tracked both axes, coasted to the limits, reversed, clamped after a resize and ignored disabled drags.",
+        "The collection skips missing cells, allows missing colors, fades after exit and separates a tap from a scroll.",
+        "Disclosure grows from the header, includes the last row in its hit area, reverses in flight and fits the bottom edge.",
+        "Only the split sidebar selects, changed inputs hand off old and new detail, text scrolls up to the row cap without firing selection events.",
+        "Paged a six-command edit strip, chose the fifth action, retained both sides of its hover and ignored an empty menu.",
+        "The Help popover kept its anchor and gap on both sides, reversed dismissal and fired Got it.",
+        "Nine reversible presentations kept one live surface while preserving the other controls in the base field.",
+        "A continuous spring moves row focus while selection stays put. Hover fades after exit."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well",
+        "Scroll View",
+        "Gauge",
+        "Disclosure Group",
+        "Collection View",
+        "Split View",
+        "Text View",
+        "Edit Menu"
+      ],
+      "twelveControlsBytes": 4960739,
+      "disclosure": [
+        [
+          74.92435957403777,
+          66.15128085192447
+        ],
+        [
+          57.88720426035715,
+          100.2255914792857
+        ],
+        [
+          41.81400354681074,
+          132.37199290637852
+        ],
+        [
+          29.93231946446005,
+          156.1353610710799
+        ],
+        [
+          22.496384491431968,
+          171.00723101713606
+        ],
+        [
+          18.548561874548056,
+          178.9028762509039
+        ],
+        [
+          16.88938416754138,
+          182.22123166491724
+        ],
+        [
+          16.510665482076377,
+          182.97866903584725
+        ],
+        [
+          16.7177929349524,
+          182.5644141300952
+        ],
+        [
+          17.10259660299326,
+          181.79480679401348
+        ]
+      ],
+      "popover": [
+        {
+          "y": -116,
+          "start": [
+            0.13750970342371494,
+            12
+          ],
+          "full": [
+            1,
+            12
+          ],
+          "closing": [
+            0.6043515797023162,
+            12
+          ]
+        },
+        {
+          "y": 116,
+          "start": [
+            0.13750970342362567,
+            12
+          ],
+          "full": [
+            1,
+            12
+          ],
+          "closing": [
+            0.6043515797024424,
+            12
+          ]
+        }
+      ],
+      "handoffs": [
+        {
+          "kind": "Pop-Up Button",
+          "first": [
+            0.39564842029755765,
+            175.83610081615666,
+            76.32397584588284
+          ],
+          "last": [
+            0.9999999999999999,
+            194.29284501376443,
+            120.60034178636556
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "first": [
+            0.39564842029755765,
+            175.83610081615666,
+            76.32397584588284
+          ],
+          "last": [
+            0.9999999999999999,
+            194.29284501376443,
+            120.60034178636556
+          ]
+        },
+        {
+          "kind": "Sheet",
+          "first": [
+            0.39564842029755765,
+            233.6007701796,
+            100.06288106373633
+          ],
+          "last": [
+            0.9999999999999999,
+            341.4767765816639,
+            181.0868890060503
+          ]
+        },
+        {
+          "kind": "Alert",
+          "first": [
+            0.39564842029755765,
+            207.48797443996125,
+            87.00648319391689
+          ],
+          "last": [
+            0.9999999999999999,
+            274.9415746400107,
+            147.81928803522368
+          ]
+        },
+        {
+          "kind": "Action Sheet",
+          "first": [
+            0.39564842029755765,
+            186.91425658448827,
+            89.77602213599982
+          ],
+          "last": [
+            0.9999999999999999,
+            222.5199003829506,
+            154.87605187752024
+          ]
+        },
+        {
+          "kind": "Color Well",
+          "first": [
+            0.39564842029755765,
+            303.79097613322074,
+            109.23003057447774
+          ],
+          "last": [
+            0.9999999999999999,
+            285.8557995765875,
+            201.23286477552472
+          ]
+        },
+        {
+          "kind": "Date Picker",
+          "first": [
+            0.39564842029780595,
+            244.3065774569253,
+            142.46449787953088
+          ],
+          "last": [
+            0.9999999999999999,
+            310.94178350425113,
+            285.9140308830789
+          ]
+        },
+        {
+          "kind": "Time Picker",
+          "first": [
+            0.39564842029780595,
+            233.22842168858676,
+            120.30818634285373
+          ],
+          "last": [
+            0.9999999999999999,
+            282.71472813506546,
+            229.45992014470755
+          ]
+        },
+        {
+          "kind": "Edit Menu",
+          "first": [
+            0.39564842029780595,
+            319.21349788174837,
+            62.40904529158138
+          ],
+          "last": [
+            0.9999999999999999,
+            344.42336837813787,
+            88.35705657295335
+          ]
+        }
+      ],
+      "sweeps": [
+        {
+          "kind": "Hierarchical List",
+          "trace": [
+            0.7750194068476074,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Split View",
+          "trace": [
+            0.7750194068476075,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Disclosure Group",
+          "trace": [
+            0.7750194068476072,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "trace": [
+            0.7750194068475853,
+            1.2912968405956116,
+            1.778363528884849
+          ]
+        }
+      ],
+      "liveJsonBytes": 4959286
+    },
+    {
+      "artifact": "sprite3",
+      "sha256": "2cd730057acff62060b9bab7072276c9d208dd14ac20cdd2d23d7b5eea5a1e81",
+      "checks": [
+        "Placed twelve independent controls, changed the last and verified its material and event.",
+        "The passive gauge normalizes reversed bounds, stays finite at a zero span and springs to the changed value.",
+        "Viewport tracked both axes, coasted to the limits, reversed, clamped after a resize and ignored disabled drags.",
+        "The collection skips missing cells, allows missing colors, fades after exit and separates a tap from a scroll.",
+        "Disclosure grows from the header, includes the last row in its hit area, reverses in flight and fits the bottom edge.",
+        "Only the split sidebar selects, changed inputs hand off old and new detail, text scrolls up to the row cap without firing selection events.",
+        "Paged a six-command edit strip, chose the fifth action, retained both sides of its hover and ignored an empty menu.",
+        "The Help popover kept its anchor and gap on both sides, reversed dismissal and fired Got it.",
+        "Nine reversible presentations kept one live surface while preserving the other controls in the base field.",
+        "A continuous spring moves row focus while selection stays put. Hover fades after exit."
+      ],
+      "poses": [],
+      "publicBlocks": [
+        "Stepper",
+        "Page Control",
+        "Toolbar",
+        "Wheel Picker",
+        "Activity Indicator",
+        "Circular Progress",
+        "Pop-Up Button",
+        "Pull-Down Button",
+        "Action Sheet",
+        "Alert",
+        "Sheet",
+        "Popover",
+        "Search Field",
+        "Hierarchical List",
+        "Date Picker",
+        "Time Picker",
+        "Context Menu",
+        "Text Field",
+        "Color Well",
+        "Scroll View",
+        "Gauge",
+        "Disclosure Group",
+        "Collection View",
+        "Split View",
+        "Text View",
+        "Edit Menu"
+      ],
+      "twelveControlsBytes": 4545750,
+      "disclosure": [
+        [
+          74.92435957403777,
+          66.15128085192447
+        ],
+        [
+          57.88720426035715,
+          100.2255914792857
+        ],
+        [
+          41.81400354681074,
+          132.37199290637852
+        ],
+        [
+          29.93231946446005,
+          156.1353610710799
+        ],
+        [
+          22.496384491431968,
+          171.00723101713606
+        ],
+        [
+          18.548561874548056,
+          178.9028762509039
+        ],
+        [
+          16.88938416754138,
+          182.22123166491724
+        ],
+        [
+          16.510665482076377,
+          182.97866903584725
+        ],
+        [
+          16.7177929349524,
+          182.5644141300952
+        ],
+        [
+          17.10259660299326,
+          181.79480679401348
+        ]
+      ],
+      "popover": [
+        {
+          "y": -116,
+          "start": [
+            0.13750970342371494,
+            12
+          ],
+          "full": [
+            1,
+            12
+          ],
+          "closing": [
+            0.6043515797023162,
+            12
+          ]
+        },
+        {
+          "y": 116,
+          "start": [
+            0.13750970342362567,
+            12
+          ],
+          "full": [
+            1,
+            12
+          ],
+          "closing": [
+            0.6043515797024424,
+            12
+          ]
+        }
+      ],
+      "handoffs": [
+        {
+          "kind": "Pop-Up Button",
+          "first": [
+            0.39564842029755765,
+            175.83610081615666,
+            76.32397584588284
+          ],
+          "last": [
+            0.9999999999999999,
+            194.29284501376443,
+            120.60034178636556
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "first": [
+            0.39564842029755765,
+            175.83610081615666,
+            76.32397584588284
+          ],
+          "last": [
+            0.9999999999999999,
+            194.29284501376443,
+            120.60034178636556
+          ]
+        },
+        {
+          "kind": "Sheet",
+          "first": [
+            0.39564842029755765,
+            233.6007701796,
+            100.06288106373633
+          ],
+          "last": [
+            0.9999999999999999,
+            341.4767765816639,
+            181.0868890060503
+          ]
+        },
+        {
+          "kind": "Alert",
+          "first": [
+            0.39564842029755765,
+            207.48797443996125,
+            87.00648319391689
+          ],
+          "last": [
+            0.9999999999999999,
+            274.9415746400107,
+            147.81928803522368
+          ]
+        },
+        {
+          "kind": "Action Sheet",
+          "first": [
+            0.39564842029755765,
+            186.91425658448827,
+            89.77602213599982
+          ],
+          "last": [
+            0.9999999999999999,
+            222.5199003829506,
+            154.87605187752024
+          ]
+        },
+        {
+          "kind": "Color Well",
+          "first": [
+            0.39564842029755765,
+            303.79097613322074,
+            109.23003057447774
+          ],
+          "last": [
+            0.9999999999999999,
+            285.8557995765875,
+            201.23286477552472
+          ]
+        },
+        {
+          "kind": "Date Picker",
+          "first": [
+            0.39564842029780595,
+            244.3065774569253,
+            142.46449787953088
+          ],
+          "last": [
+            0.9999999999999999,
+            310.94178350425113,
+            285.9140308830789
+          ]
+        },
+        {
+          "kind": "Time Picker",
+          "first": [
+            0.39564842029780595,
+            233.22842168858676,
+            120.30818634285373
+          ],
+          "last": [
+            0.9999999999999999,
+            282.71472813506546,
+            229.45992014470755
+          ]
+        },
+        {
+          "kind": "Edit Menu",
+          "first": [
+            0.39564842029780595,
+            319.21349788174837,
+            62.40904529158138
+          ],
+          "last": [
+            0.9999999999999999,
+            344.42336837813787,
+            88.35705657295335
+          ]
+        }
+      ],
+      "sweeps": [
+        {
+          "kind": "Hierarchical List",
+          "trace": [
+            0.7750194068476074,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Split View",
+          "trace": [
+            0.7750194068476075,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Disclosure Group",
+          "trace": [
+            0.7750194068476072,
+            1.2912968405956118,
+            1.7783635288848583
+          ]
+        },
+        {
+          "kind": "Pull-Down Button",
+          "trace": [
+            0.7750194068475853,
+            1.2912968405956116,
+            1.778363528884849
+          ]
+        }
+      ],
+      "liveJsonBytes": 4544469
+    }
+  ],
+  "passed": true
+}

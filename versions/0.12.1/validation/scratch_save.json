@@ -1,0 +1,163 @@
+{
+  "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+  "scratchVM": "16.0.1",
+  "saves": [
+    {
+      "state": "loaded",
+      "projectJsonBytes": 4951379,
+      "blocks": 20228
+    },
+    {
+      "state": "green flag",
+      "projectJsonBytes": 4975462,
+      "blocks": 20228
+    },
+    {
+      "state": "stepper changed",
+      "projectJsonBytes": 4978365,
+      "blocks": 20228
+    },
+    {
+      "state": "Help with its button visible",
+      "projectJsonBytes": 4980042,
+      "blocks": 20228
+    },
+    {
+      "state": "medium sheet",
+      "projectJsonBytes": 4980374,
+      "blocks": 20228
+    },
+    {
+      "state": "expanded sheet",
+      "projectJsonBytes": 4980297,
+      "blocks": 20228
+    },
+    {
+      "state": "Browse highlight in motion",
+      "projectJsonBytes": 4979382,
+      "blocks": 20228
+    },
+    {
+      "state": "focused search with matching ancestors",
+      "projectJsonBytes": 4979321,
+      "blocks": 20228
+    },
+    {
+      "state": "six-week calendar after New Year",
+      "projectJsonBytes": 4980373,
+      "blocks": 20228
+    },
+    {
+      "state": "minute wheel held",
+      "projectJsonBytes": 4980665,
+      "blocks": 20228
+    },
+    {
+      "state": "sweep over second context action",
+      "projectJsonBytes": 4980739,
+      "blocks": 20228
+    },
+    {
+      "state": "palette with swatch preview",
+      "projectJsonBytes": 4981382,
+      "blocks": 20228
+    },
+    {
+      "state": "event with customized name and tint",
+      "projectJsonBytes": 4980462,
+      "blocks": 20228
+    },
+    {
+      "state": "moving backdrop under stationary controls",
+      "projectJsonBytes": 4981004,
+      "blocks": 20228
+    },
+    {
+      "state": "compact Finish hover",
+      "projectJsonBytes": 4980186,
+      "blocks": 20228
+    },
+    {
+      "state": "disclosure group and collection selection",
+      "projectJsonBytes": 4979972,
+      "blocks": 20228
+    },
+    {
+      "state": "Intervals highlight in motion",
+      "projectJsonBytes": 4981053,
+      "blocks": 20228
+    },
+    {
+      "state": "split detail and scrolled text",
+      "projectJsonBytes": 4980768,
+      "blocks": 20228
+    },
+    {
+      "state": "edit commands over the second selection",
+      "projectJsonBytes": 4980356,
+      "blocks": 20228
+    },
+    {
+      "state": "reopened and restarted",
+      "projectJsonBytes": 4976864,
+      "blocks": 20228
+    },
+    {
+      "state": "sprite imported into blank project",
+      "projectJsonBytes": 4557768,
+      "blocks": 18496
+    }
+  ],
+  "workspaces": [
+    {
+      "state": "loaded",
+      "blocksIncludingShadows": 56346,
+      "definitions": 210,
+      "calls": 1364,
+      "widgetExamples": 26,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "reopened focused search",
+      "blocksIncludingShadows": 56346,
+      "definitions": 210,
+      "calls": 1364,
+      "widgetExamples": 26,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "reopened",
+      "blocksIncludingShadows": 56346,
+      "definitions": 210,
+      "calls": 1364,
+      "widgetExamples": 26,
+      "greenFlags": 3,
+      "renderLoops": 1
+    },
+    {
+      "state": "sprite imported into blank project",
+      "blocksIncludingShadows": 51154,
+      "definitions": 188,
+      "calls": 1143,
+      "widgetExamples": 26,
+      "greenFlags": 3,
+      "renderLoops": 1
+    }
+  ],
+  "checks": [
+    "Saved the gallery, both sheet sizes and a running Stepper with the official Scratch VM.",
+    "Saved a separate Help anchor, compact Finish hover and two in-flight row highlights without changing the selection.",
+    "Typed launcher keys into a focused search, cleared it, selected a filtered leaf and reopened the search save.",
+    "Paged across New Year, selected a day, dragged a minute wheel, committed its draft and swept to a context action.",
+    "Changed an event name and tint through the field, swatch grid and the link back to Schedule.",
+    "Panned and zoomed the backdrop, switched to the grid and selected a swatch and finish.",
+    "Selected the second interval and scrolled the reader to its final line.",
+    "Copied text in the first edit strip and pasted it into the second note.",
+    "Reopened a saved sheet and confirmed the green flag returns to the three buttons.",
+    "Added the portable sprite to an empty Stage and opened the gallery with U."
+  ],
+  "spriteSHA256": "2cd730057acff62060b9bab7072276c9d208dd14ac20cdd2d23d7b5eea5a1e81",
+  "passed": true
+}

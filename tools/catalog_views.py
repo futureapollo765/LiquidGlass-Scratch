@@ -4,10 +4,10 @@ A Scroll View owns a transparent gesture region. Its offset lists can drive
 arbitrary user-authored layouts. Stored coordinates stay in Scratch points.
 The examples bind the same offsets to a refractable Backdrop.
 """
-from .catalog import (BIND, COLLECTION, GAUGE, GROUP, LIST_INPUT, READER, SCROLL, SPLIT,
+from .catalog import (BIND, COLLECTION, GAUGE, GROUP, LIST_INPUT, READER, SCROLL, SPLIT, TREE,
                       bound, choice, space, spring)
 from .catalog_art import ARC, WHITE, label
-from .catalog_fields import sign
+from .catalog_fields import row_band, sign
 from .disclosure import DISCLOSURE
 from .grid_rows import mod
 from .menu_layers import clamp1, mix, sprite_alpha
@@ -66,10 +66,26 @@ def view_wrapper(n, kind):
 
 
 def focus(n, get, put):
-    """A fading hover keeps its last target even after hit testing returns 0."""
+    """Match the launcher: retarget the moving band without restarting its fade.
+
+    Centers use the padded top of the visible viewport, not a raw row ID.
+    Collapsing tree branches and scrolled lists have nonconsecutive IDs.
+    """
+    k,part,last=get('kind'),get('part'),get('last part')
+    panel=eq(get('widget'),2)
+    rows=OR(panel,OR(eq(k,TREE),OR(eq(k,SPLIT),eq(k,GROUP))))
+    aim=n.v('UI list aim')
     return [iff(eq(get('fresh'),1), [put('last part',0),put('view focus',0),put('focus speed',0)]),
-            iff(AND(NOT(eq(get('part'),0)),NOT(eq(get('part'),get('last part')))), [
-                put('last part',get('part')), put('view focus',0), put('focus speed',0)]),
+            iff(NOT(eq(part,0)),[
+                iff(AND(rows,gt(part,0)),[
+                    # Modal input captures the pointer independently of
+                    # the original control's hover and drag feedback.
+                    iff(panel,[n.set('UI contact',add(.45,mul(.55,eq(part,n.v('UI modal press')))))]),
+                    iff(lt(last,1),[put('view focus',0),put('focus speed',0)]),
+                    iff(lt(get('view focus'),.01),[put('band',aim),put('band speed',0)]),
+                    *spring(n,get,put,'band','band speed',aim),sign(n,get('band'))],
+                    [iff(NOT(eq(part,last)),[put('view focus',0),put('focus speed',0)])]),
+                put('last part',part)]),
             *spring(n,get,put,'view focus','focus speed',mul(n.v('UI contact'),NOT(eq(get('part'),0)))),
             sign(n,get('view focus')), sign(n,get('last part'))]
 
@@ -164,7 +180,8 @@ def move(n):
                 n.set('UI cell u',sub(v('UI pointer x'),v(LEFT))),n.set('UI cell v',sub(v(TOP),v('UI pointer y'))),
                 iff(AND(group,lt(dy,0)),[put('part',-1)]),
                 iff(AND(inside,OR(NOT(group),gt(get('fold'),.72))),[
-                    put('part',slot),iff(gt(part,count),[put('part',0)])])]),
+                    put('part',slot),iff(gt(part,count),[put('part',0)]),
+                    n.set('UI list aim',sub(mul(sub(part,.5),v(PITCH)),get('scroll y')))])]),
              iff(eq(v('UI pressed id'),i),[
                 iff(eq(v('UI edge'),1),[put('origin',part)]),
                 iff(AND(tap,hover),[iff(eq(part,-1),reveal,[iff(gt(part,0),select)])])]),
@@ -203,17 +220,18 @@ def cell(n):
     # Both the label and its selection surface dissolve as a single body
     # at the viewport edge. Hidden items have no Pen or text work.
     space_y=sub(div(v(H),2),abs_(sub(y,sub(v(TOP),div(v(H),2)))))
+    # The selected tile keeps its ring while a different one lifts. Grow
+    # both axes by the same amount so the ring stays concentric at full press.
+    tile_w,tile_h=v('UI tile width'),v('UI tile height')
     grid=[n.set('UI tile color',0x36516F),
           iff(NOT(gt(j,get('large'))),[n.set('UI tile color',n.item('UI choice labels',add(get('medium'),j)))]),
-          n.set('UI tile height',mul(fit,sub(row_height,8))),
-          iff(checked,[n.call(LINE,x,y,sub(width,5),add(v('UI tile height'),3),WHITE,0)]),
-          n.call(LINE,x,y,sub(width,9),v('UI tile height'),v('UI tile color'),sub(22,mul(22,hot))),
-          label(n,title,x,y,sub(width,17),add(.95,mul(.075,hot)))]
-    row=[iff(OR(checked,gt(hot,.005)),[
-            n.set('UI row color',WHITE),n.set('UI row strength',mul(26,hot)),
-            iff(checked,[n.set('UI row color',0x267AFF),n.change('UI row strength',72)]),
-            n.call(LINE,x,y,sub(width,5),mul(fit,sub(row_height,4)),v('UI row color'),sub(100,v('UI row strength')))]),
-         label(n,title,add(v(LEFT),14),y,sub(width,27),add(.93,mul(.04,hot)),'left')]
+          n.set('UI tile width',add(sub(width,9),mul(4,hot))),
+          n.set('UI tile height',mul(fit,add(sub(row_height,8),mul(4,hot)))),
+          iff(checked,[n.call(LINE,x,y,add(tile_w,3),add(tile_h,3),WHITE,0)]),
+          n.call(LINE,x,y,tile_w,tile_h,v('UI tile color'),sub(22,mul(22,hot))),
+          label(n,title,x,y,sub(width,17),add(.95,mul(.16,hot)))]
+    row=[iff(checked,[n.call(LINE,x,y,sub(width,5),mul(fit,sub(row_height,5)),0x3C93FF,39)]),
+         label(n,title,add(v(LEFT),14),y,sub(width,27),.93,'left')]
     return [n.set('UI card y',add(sub(v(TOP),mul(add(.5,floor(div(sub(j,1),v(COLS)))),row_height)),get('scroll y'))),
             n.set('UI card fit',clamp1(div(mul(2,space_y),row_height))),
             iff(gt(fit,.26), [
@@ -252,10 +270,16 @@ def draw(n):
                         label(n,n.item('UI choice labels',add(item,get('medium'))),v('UI pane x'),sub(y,13),
                               sub(pane_width,24),.91)])]),
                 n.change('UI pane pass',1)])]
+    # The header is part -1 in both states. Follow its own contact, not
+    # the whole group's, so hovering a child never lights the header.
+    head=v('UI head lift')
     group=[n.set('UI head y',add(top,div(get('large'),2))),
-           label(n,get('label'),add(left,13),v('UI head y'),sub(width,49),1.04,'left'),
+           n.set('UI head lift',mul(eq(get('last part'),-1),v('UI item lift'))),
+           iff(gt(head,.002),[n.call(LINE,x,v('UI head y'),width,sub(get('large'),12),WHITE,sub(100,mul(32,head)))]),
+           label(n,get('label'),add(left,13),v('UI head y'),sub(width,49),add(1.04,mul(.11,head)),'left'),
            n.set('UI cx',sub(barx,19)),n.set('UI cy',v('UI head y')),
-           n.set('UI ink scale x',.83),n.set('UI ink scale y',.83),n.call(DISCLOSURE,mul(90,get('fold'))),
+           n.set('UI ink scale x',add(.83,mul(.11,head))),n.set('UI ink scale y',v('UI ink scale x')),
+           n.call(DISCLOSURE,mul(90,get('fold'))),
            n.set('UI ink scale x',1),n.set('UI ink scale y',1)]
     overflow=sub(v('UI content length'),high)
     rail=sub(high,18)
@@ -263,6 +287,7 @@ def draw(n):
     return [n.call(LAYOUT,i),
             iff(eq(k,GROUP),group),
             iff(gt(high,1),[
+                iff(OR(eq(k,SPLIT),eq(k,GROUP)),row_band(n,get,add(left,div(width,2)),top,width,high,v(PITCH))),
                 n.set('UI card',1),repeat(get('choices'),[n.call(CELL,i),n.change('UI card',1)]),
                 *sprite_alpha(n,ink),
                 iff(AND(gt(overflow,.01),gt(high,42)),[

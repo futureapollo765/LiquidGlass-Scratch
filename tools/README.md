@@ -23,14 +23,19 @@ node tools/test_catalog.cjs LiquidGlass_Studio.sb3 interpreted.json LiquidGlass_
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 mixed.json LiquidGlass_Component.sprite3 --mixed
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views.json LiquidGlass_Component.sprite3 --views
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views_interpreted.json LiquidGlass_Component.sprite3 --views --interpreted
+node tools/test_catalog.cjs LiquidGlass_Studio.sb3 hover.json --hover
 node tools/test_optical_profile.cjs LiquidGlass_Studio.sb3 optical_profile.json
 node tools/test_switch_refraction.cjs LiquidGlass_Studio.sb3 switch.json
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.0
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.1
 ```
 
 The first two runs check the gallery in Studio and on a fresh Stage with the sprite imported. The compiled run visits ten pages, including a reversed jump across several pages. Both modes compare the progress spring with an independent damped oscillator. The mixed test combines the seven fields and pickers with a Stepper. Add `--interpreted` to repeat it with the compiler off.
 
-**Views** exercises scrolling, bounds, a passive gauge, disclosure, item selection, editing commands, twelve independent slots and ten expanding controls in both artifacts. Each transition keeps one replacement surface until the reverse spring settles. **Optical profile** compares the Scratch table with an independent angular calculation. It also checks that panning behind a stationary control changes the rendered samples and returning to the same pose restores them.
+**Views** exercises scrolling, bounds, a passive gauge, disclosure, item selection, editing commands and twelve independent slots in both artifacts. Nine expanding controls keep one replacement surface until the reverse spring settles. Popovers keep the source button and a separate panel. The test checks their gap above and below the button, including during a reversal.
+
+**Hover** uses Studio's **More** menu as a reference. It compares the moving highlight in Browse, Intervals, Finish and Presets over 17 frames, measuring offsets in units of row height. It checks selection, skipped rows and interrupted motion. It also exercises the compact header and tile feedback.
+
+**Optical profile** compares the Scratch table with an independent angular calculation. It also checks that panning behind a stationary control changes the rendered samples and returning to the same pose restores them.
 
 `test_catalog.cjs` also runs `test_fields.cjs`. It checks shortcut routing while typing, prompt input, limits and focus transfer, filtered disclosure and scrolling, the Gregorian calendar against UTC, wheel steps and midnight transitions, interrupted panel motion, context gestures, color previews and cancellation. The Stage example sends the custom title and tint back to the same event. Run the two commands above after changing a public block, even if its caption looks unchanged.
 
@@ -42,12 +47,12 @@ npm install --prefix "$deps" --ignore-scripts @scratch/scratch-vm@16.0.1 @scratc
 NODE_PATH="$deps/node_modules" node tools/test_scratch_save.cjs LiquidGlass_Studio.sb3 scratch_save.json LiquidGlass_Component.sprite3
 ```
 
-The builder shares pure expressions inside no-refresh procedures, combines consecutive frame keys and compacts repeated initialization stacks. `slot_capacity.py` checks the exact loop and ID limits before growing the original eight slots to twelve. It leaves the eight effect controls alone. Photo strips and their first blur level share a dictionary of exact RGB differences. The glyph table stores row offsets. Check the original artwork, logical pixels, blur levels, glyph rows, public bindings and size inside the numbered 0.12.0 directory.
+The builder inlines eligible single-use private helpers, shares pure expressions inside no-refresh procedures, combines consecutive frame keys and compacts repeated initialization stacks. `slot_capacity.py` checks the exact loop and ID limits before growing the original eight slots to twelve. It leaves the eight effect controls alone. Photo strips and their first blur level share a dictionary of exact RGB differences. The glyph table stores row offsets and omits trailing distance padding. Scratch restores padding when caching a row and samples only within the glyph's width. Check the original artwork, logical pixels, blur levels, glyph rows, public bindings and size inside the numbered 0.12.1 directory.
 
 ```sh
-python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.12.0.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.12.0.sprite3 upgrade.json
-node tools/test_native_save.cjs LiquidGlass_Studio_0.12.0.sb3 native_save.json
-node tools/test_grid_pixels.cjs LiquidGlass_Studio_0.12.0.sb3 grid_pixels.json
+python3 -m tools.check_spring_upgrade inputs/Studio_before_upgrade.sb3 LiquidGlass_Studio_0.12.1.sb3 inputs/Component_before_upgrade.sprite3 LiquidGlass_Component_0.12.1.sprite3 upgrade.json
+node tools/test_native_save.cjs LiquidGlass_Studio_0.12.1.sb3 native_save.json
+node tools/test_grid_pixels.cjs LiquidGlass_Studio_0.12.1.sb3 grid_pixels.json
 ```
 
 ## VM harness

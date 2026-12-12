@@ -2,9 +2,11 @@
 
 An editable Scratch 3 UI kit with glass navigation, settings controls, buttons, menus and backgrounds. Each control has its own custom block on the **Liquid Glass** sprite. They use the same `Glass` renderer for refraction, shape transitions, connections and axis-aligned pulling. The projects run with standard Scratch blocks and the Pen extension.
 
-## Studio 0.12.0
+## Studio 0.12.1
 
-Choose **More → Components** or press **U** to try 26 My Blocks on ten pages. The four new pages demonstrate scrolling and zoom, a gauge, a collection, a disclosure group, a split view, a text view and an edit menu. [Watch the walkthrough](versions/0.12.0/validation/motion.mp4) or see the [block inputs and examples](COMPONENTS.md).
+Choose **More → Components** or press **U** to try 26 My Blocks on ten pages. [Watch the pointer interactions](versions/0.12.1/validation/hover.mp4), see the [gallery walkthrough](versions/0.12.0/validation/motion.mp4) or look up the [block inputs and examples](COMPONENTS.md).
+
+**Try the pointer.** On **Presentation** (3), open **Help**. Its button stays visible below the explanation. Choose **Got it** or click outside to dismiss it. On **Swatches** (8), hover a color, select it and click anywhere on the **Finish** header to expand or fold the choices. In **Browse** (4) and **Intervals** (9), sweep across several rows and reverse direction. The light highlight follows the pointer. The blue selection stays put until you choose another item.
 
 **Try the refraction.** Choose **Backdrop** on page 7. Drag the photo, tap **Zoom**, then switch to **Grid**. Open a date on **Schedule**. Press **A** to move the grid behind the stationary picker. **L** compares the new Liquid lens with the earlier EffOnly curve. Click outside any text field first.
 
@@ -309,7 +311,7 @@ The background, glyphs, icons, configuration and logic travel together in the on
 
 **Backdrop x (0) y (0) zoom (100)** moves the supplied image and its sampling coordinates together. Use zoom from 100 to 150 percent. Offsets are in Stage points and stop before exposing empty pixels. Changes invalidate the retained frame even when no control moves. The gallery's **A** shortcut animates these same inputs. See the [Scroll View example](COMPONENTS.md#move-content-behind-a-stationary-control).
 
-A picker or menu carries its original face into one moving surface while it expands. Its slot stays out of the base rendering pass until the closing spring finishes. A context preview and a nested menu intentionally retain their parent. See Apple's [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) for the visual reference and Kube's [refraction analysis](https://kube.io/blog/liquid-glass-css-svg/) for the relationship between cross-section and displacement. The curve and coefficients here are tuned for Scratch.
+A picker or menu carries its original face into one moving surface while it expands. Its slot stays out of the base rendering pass until the closing spring finishes. A popover, a context preview and a nested menu keep their source visible. See Apple's [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) for the visual reference and Kube's [refraction analysis](https://kube.io/blog/liquid-glass-css-svg/) for the relationship between cross-section and displacement. The curve and coefficients here are tuned for Scratch.
 
 To compare the rim on the included demo, choose **Options → Background → Grid**, then **Options → Menu finish → Clear**. The straight grid lines make it easy to see where the lens bends the image. Increase `reflection` for a wider rim, or increase `distortion` to move the sample farther within the same rim.
 
@@ -400,6 +402,12 @@ Before every sync, the helper verifies that the destination is the public Liquid
 
 **Verification status**
 
+For **0.12.1**, Studio's uncompressed `project.json` is **4,953,973 bytes** and the component's `sprite.json` is **4,678,882 bytes**. The [compatibility checks](versions/0.12.1/validation/budget.json) compare the public block inputs and defaults, background pixels, blur samples, glyphs and artwork against 0.12.0.
+
+The largest of [21 Scratch saves](versions/0.12.1/validation/scratch_save.json) used **4,981,382 bytes** during a swatch preview, leaving **18,618 bytes** under 5 MB. Check the size of a fresh save after adding scripts or list data. The [Scratch editor round trip](versions/0.12.1/validation/editor.json) retained all 210 procedure definitions, showed separate palette entries and produced identical JSON on the second save.
+
+The [hover test](versions/0.12.1/validation/hover.json) compares 17 frames of each gallery list with **More**, including a change of direction. The [TurboWarp stage comparison](versions/0.12.1/validation/visual.json) matched all 36 captured gallery frames after importing the sprite into an empty stage with the Studio backdrops. The [walkthrough](versions/0.12.1/validation/hover.mp4) uses a controlled 30 Hz clock. Vanilla Scratch can take much longer to draw a frame.
+
 For **0.12.0**, Studio's uncompressed `project.json` is **4,969,767 bytes** and the component's `sprite.json` is **4,696,161 bytes**. The largest of [17 Scratch saves](versions/0.12.0/validation/scratch_save.json) used **4,992,276 bytes** during a swatch preview. That leaves **7,724 bytes** for edits in that state. Check the size of a fresh save after adding scripts or changing the lists.
 
 The [Scratch editor round trip](versions/0.12.0/validation/editor.json) preserved all 227 procedure definitions and their bindings. My Blocks showed separate rows before and after reopening. Both editor saves had identical JSON. The [compatibility checks](versions/0.12.0/validation/budget.json) cover the previous public inputs and artwork. The [twelve-control example](versions/0.12.0/validation/mixed.json) exercises all twelve slots together.
@@ -416,14 +424,14 @@ The [Scratch editor round trip](versions/0.11.0/validation/editor.json) preserve
 
 For **0.10.0**, Studio's `project.json` is **4,790,498 bytes** and the component's `sprite.json` is **4,472,514 bytes**. Studio gained 12 controls while its uncompressed JSON shrank by 177,503 bytes from 0.9.4. The largest of seven saves in the Scratch Foundation VM was **4,798,738 bytes**. Additional scripts or expanded editing lists use the remaining space.
 
-The builder shares repeated calculations inside Scratch blocks and packs identical grid blur channels. The background and every prefiltered color remain exact. Studio and the imported sprite use only native Scratch blocks and Pen. See the [validation results](versions/0.12.0/validation/) and [verification instructions](tools/README.md).
+The builder shares repeated calculations inside Scratch blocks and packs identical grid blur channels. The background and every prefiltered color remain exact. Studio and the imported sprite use only native Scratch blocks and Pen. See the [validation results](versions/0.12.1/validation/) and [verification instructions](tools/README.md).
 
 ```sh
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog.json LiquidGlass_Component.sprite3
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 catalog_interpreted.json LiquidGlass_Component.sprite3 --interpreted
 node tools/test_catalog.cjs LiquidGlass_Studio.sb3 views.json LiquidGlass_Component.sprite3 --views
 node tools/test_optical_profile.cjs LiquidGlass_Studio.sb3 optical_profile.json
-node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.0
+node tools/test_presentation.cjs LiquidGlass_Studio.sb3 presentation.json 0.12.1
 ```
 
 For **0.9.4**, Studio’s `project.json` is **4,968,001 bytes** and the component’s `sprite.json` is **4,505,555 bytes**. The validation folder includes launcher measurements at three bounce settings, slider checks with the compiler on and off, and stage recordings. Run the examples below from the project root with TurboWarp Desktop available. [Validation results](versions/0.9.4/validation/)

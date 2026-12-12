@@ -6,7 +6,7 @@ from pathlib import Path
 from .check_material_upgrade import load
 from .ui_headroom import logical_grid, logical_photo
 from .compact_blur import grid_blur
-from .compact_glyphs import row_ids
+from .compact_glyphs import glyph_rows, row_ids
 from .photo_strips import photo_blur
 from .menu_timing import TIMING_SUFFIX
 from .submenu_curve import SUFFIX as SUBMENU_CURVE_SUFFIX
@@ -32,7 +32,7 @@ def compare(before,after):
     assert old_lists['UI artwork paths']==new_lists['UI artwork paths']
     if 'UI glyph row indices' in old_lists:
         assert row_ids(old_lists)==row_ids(new_lists), 'Glyph row mapping'
-        assert old_lists['UI glyph distance rows']==new_lists['UI glyph distance rows'], 'Glyph coverage'
+        assert glyph_rows(old_lists)==glyph_rows(new_lists), 'Glyph coverage'
     examples=[]
     for key,b in old['blocks'].items():
         if not isinstance(b,dict) or b['opcode']!='procedures_call':continue

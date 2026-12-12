@@ -75,3 +75,6 @@ Add search and text fields, hierarchical lists, date and time pickers, context m
 
 0.12.0 - 121126
 Add seven controls on pages 7–10 and raise capacity to twelve. Refine refraction, menu transitions and text. Press A in the gallery to move the backdrop and L to compare lenses.
+
+0.12.1 - 121126
+Keep Help visible with its popover. Add hover and press feedback to Swatches and Finish. Match the sliding list highlight to More and reduce project.json to 4,953,973 bytes.

@@ -126,6 +126,7 @@ async function save(vm, state) {
     const call = blocks.find(b => b.opcode === 'procedures_prototype' && b.mutation.proccode.startsWith('Sheet %s '));
     assert.ok(call && JSON.parse(call.mutation.argumentnames).includes('medium'));
     report.saves.push({state, projectJsonBytes: json.length, blocks: blocks.length});
+    console.log('Verified', state, json.length);
     return data;
 }
 async function run() {
@@ -147,6 +148,16 @@ async function run() {
     advance(900);
     advance(333);
     assert.equal(get('UI kind')[1], 'Sheet');
+    click(96,-16);advance(950);
+    assert.equal(Number(get('UI modal')),4);
+    assert.equal(Number(get('UI morph id')),0);
+    assert.ok(get('activeIDs').map(Number).includes(4));
+    assert.ok(get('UI layer owner').map(Number).includes(4));
+    assert.ok(get('UI panel y')-get('UI panel h')/2>=21.99);
+    await save(vm,'Help with its button visible');
+    click(96,46);advance(950);advance(400);
+    assert.equal(get('UI action'),'Got it');
+    assert.equal(Number(get('UI modal')),0);
     click(96,53);
     advance(850);
     advance(350);
@@ -162,6 +173,11 @@ async function run() {
     click(219,0);settle();
     click(127,-136);settle();
     assert.equal(get('UI kind')[4],'Search Field');
+    point(-100,29,false,850);
+    point(-100,-39,false);
+    assert.ok(get('UI band')[5]>17 && get('UI band')[5]<85);
+    assert.equal(Number(get('UI value')[5]),5);
+    await save(vm,'Browse highlight in motion');
     click(0,85);settle();
     for(const k of ['g','u','r','n','ArrowLeft']) key(k);
     assert.equal(get('Library filter'),'gur');
@@ -227,14 +243,23 @@ async function run() {
     assert.equal(Number(get('Background')),2);
     click(191,-136);settle();
     assert.equal(Number(get('LG view scale')),1);
-    click(118,84);settle();
+    point(72,84,false,850);
+    assert.equal(Number(get('UI part')[5]),-1);
+    assert.ok(get('UI head lift')>.4);
+    await save(vm,'compact Finish hover');
+    click(72,84);settle();
     assert.equal(Number(get('UI open')[5]),1);
     click(111,-5);settle();
     assert.equal(Number(get('Library finish')),2);
     click(-38,70);settle();
     assert.equal(get('Library color'),'#127865');
     await save(vm,'disclosure group and collection selection');
-    click(206,-136);settle();click(-116,42);settle();
+    click(206,-136);settle();
+    point(-116,84,false,850);point(-116,8,false);
+    assert.ok(get('UI band')[1]>19 && get('UI band')[1]<95);
+    assert.equal(Number(get('Library interval')),1);
+    await save(vm,'Intervals highlight in motion');
+    click(-116,42);settle();
     assert.equal(Number(get('Library interval')),2);
     point(44,-77,true);point(48,-2,true);point(48,-2,false);settle();
     assert.equal(Number(get('UI scroll y')[2]),84);
@@ -266,6 +291,7 @@ async function run() {
     await save(reopened.vm, 'reopened and restarted');
     reopened.vm.stopAll();
     report.checks.push('Saved the gallery, both sheet sizes and a running Stepper with the official Scratch VM.',
+                       'Saved a separate Help anchor, compact Finish hover and two in-flight row highlights without changing the selection.',
                        'Typed launcher keys into a focused search, cleared it, selected a filtered leaf and reopened the search save.',
                        'Paged across New Year, selected a day, dragged a minute wheel, committed its draft and swept to a context action.',
                        'Changed an event name and tint through the field, swatch grid and the link back to Schedule.',

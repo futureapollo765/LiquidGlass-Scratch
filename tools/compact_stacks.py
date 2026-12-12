@@ -278,7 +278,9 @@ LOCAL = {
     'UI draw outline', 'UI draw selectors', 'UI draw indicators', 'UI edit picker',
     'UI control panel input', 'UI draw calendar', 'UI draw clock', 'UI draw colors',
     'UI animate selection label', 'UI lift source button', 'UI library captions',
-    'LG preserve edited tones', 'LG store new tones',
+    'UI track widget', 'UI paint floating menus', 'App paint choices',
+    'UI read submenu curve', 'UI step menu springs', 'UI pull floating panel',
+    'LG preserve edited tones', 'LG store new tones', 'LG commit backdrop',
 }
 
 
@@ -320,10 +322,13 @@ def local_helpers(n):
         while b[anchor]['parent']:
             anchor = b[anchor]['parent']
         if (b[anchor]['opcode'] != 'procedures_definition' or prototype(anchor)['warp'] != 'true'
-                or not prototype(anchor)['proccode'].startswith(('UI ', 'LG ', 'App ', 'Settings '))):
+                or not prototype(anchor)['proccode'].startswith(('UI ', 'LG ', 'App ', 'Settings ', 'Menu %s x '))):
             continue
         members = list(_nodes(b, b[root]['next']))
-        if len(members) + sum(1 for _ in _nodes(b, b[anchor]['next'])) > 520:
+        # Count reporters as well as statements. The input trees still
+        # include duplicate argument reads and bounds expressions that
+        # the following sharing passes replace in the combined scope.
+        if len(members) + sum(1 for _ in _nodes(b, b[anchor]['next'])) > 1000:
             continue
         if any(b[k].get('comment') or b[k]['opcode'] == 'control_stop'
                for k in (root, call, *members, *list(_nodes(b, b[root]['inputs']['custom_block'][1])))):

@@ -1,5 +1,5 @@
 """Glass control artwork. Positions and masks refer to the same stage coordinates as input."""
-from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL, SEARCH, TREE, ENTRY, WELL, DATE, TIME, CONTEXT, GAUGE,
+from .catalog import (INDICATORS, PARTS, PICKERS, PAGES, POPUP, PULL, SEARCH, TREE, ENTRY, WELL, DATE, TIME, GAUGE,
                       RING, SHEET, SPIN, STEPPER, TOOLS, WHEEL, bound, choice, space)
 from .menu_layers import COVER, clamp1, count, insert_before, mix, sprite_alpha
 from .presentation import TITLE
@@ -212,7 +212,7 @@ def paint(n):
             iff(gt(n.v('UI modal layer'), 0), [
                 n.set('UI ink strength', mul(n.v('UI ink strength'), sub(1, mul(.34, n.v('UI opening'))))),
                 iff(eq(v('UI morph id'),i),[n.set('UI ink strength',0)]),
-                iff(AND(eq(k,CONTEXT),eq(v('UI modal'),i)),[n.set('UI ink strength',1)])]),
+                iff(AND(eq(v('UI morph id'),0),eq(v('UI modal'),i)),[n.set('UI ink strength',1)])]),
             *sprite_alpha(n, n.v('UI ink strength')),
             iff(gt(n.v('UI ink strength'), .002), [
                 n.set('UI cx',n.item('x',i)),n.set('UI cy',n.item('y',i)),

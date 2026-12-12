@@ -1,0 +1,42 @@
+[
+  {
+    "inputSHA256": "a3958118bba220af2f8ec4c667d96f44d913219030b81b38da0f519e4f259009",
+    "resultSHA256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+    "originalAssets": 342,
+    "allOriginalArtworkAndBackgroundsUnchanged": true,
+    "logicalGridPixelsVerified": 172800,
+    "logicalPhotoPixelsVerified": 172800,
+    "gridBlurSamplesVerified": 23790,
+    "photoBlurSamplesVerified": 23790,
+    "glyphRowsVerified": 8400,
+    "retiredGeneratedSampleTextures": 0,
+    "publicCallsWithPriorBindings": [
+      "Background",
+      "Button",
+      "Menu",
+      "Glass",
+      "Glass",
+      "Glass"
+    ],
+    "jsonBytes": 4953973
+  },
+  {
+    "inputSHA256": "57928fddfa3b2e5743775c7ba2a1836e42668cca36077c695ebae6e851103ac2",
+    "resultSHA256": "2cd730057acff62060b9bab7072276c9d208dd14ac20cdd2d23d7b5eea5a1e81",
+    "originalAssets": 342,
+    "allOriginalArtworkAndBackgroundsUnchanged": true,
+    "logicalGridPixelsVerified": 172800,
+    "logicalPhotoPixelsVerified": 172800,
+    "gridBlurSamplesVerified": 23790,
+    "photoBlurSamplesVerified": 23790,
+    "glyphRowsVerified": 8400,
+    "retiredGeneratedSampleTextures": 0,
+    "publicCallsWithPriorBindings": [
+      "Glass",
+      "Background",
+      "Button",
+      "Menu"
+    ],
+    "jsonBytes": 4678882
+  }
+]

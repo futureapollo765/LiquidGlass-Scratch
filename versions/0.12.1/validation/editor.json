@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "sha256": "237ca97b1edf494459e3cc6e24cae9c0eab00d111fd301fc944ab6df356cc993",
+  "editor": "@scratch/scratch-gui 16.0.1",
+  "runtime": "Official Scratch standalone GUI hosted offline in an isolated Chromium browser.",
+  "steps": [
+    "Load Studio using File > Load from your computer. Inspect the green flag stack. Choose My Blocks, Motion and My Blocks again.",
+    "Serialize the live editor with its native save function. Import that file into a fresh GUI. Check the palette positions and save it again.",
+    "Open Help on Presentation with the source visible. Dismiss it, hover the compact Finish header, expand via the label, choose Smoked, fold via its chevron and select Moss.",
+    "Reopen and use the green flag. Press U. Hover Studio and Layouts in Browse, then Focus and Sleep in Intervals. Verify selection stays put until clicking Break."
+  ],
+  "categorySequence": [
+    "My Blocks",
+    "Motion",
+    "My Blocks"
+  ],
+  "separateVisiblePositions": [
+    14,
+    14,
+    14
+  ],
+  "paletteBlockNames": [
+    "Collection View",
+    "Disclosure Group",
+    "Hierarchical List",
+    "Popover",
+    "Pull-Down Button",
+    "Split View"
+  ],
+  "nonOverlappingPaletteEntries": true,
+  "identicalProcedureDeclarations": 210,
+  "editorProjectJsonBytes": 4951429,
+  "reopenedProjectJsonBytes": 4951429,
+  "identicalJsonAfterSecondSave": true,
+  "editorJsonSHA256": "061b09cdb254a172ed922a6d2f231a298be79d4b9de793554642d918b6b226a1",
+  "initialCheckpoints": [
+    "start",
+    "playing",
+    "presentation",
+    "help",
+    "gotit",
+    "swatches",
+    "compact",
+    "group",
+    "smoked",
+    "fold",
+    "second"
+  ],
+  "reopenedCheckpoints": [
+    "start",
+    "playing",
+    "browse",
+    "studio",
+    "layouts",
+    "intervals",
+    "focus",
+    "sleep",
+    "break"
+  ],
+  "runtimeErrors": []
+}

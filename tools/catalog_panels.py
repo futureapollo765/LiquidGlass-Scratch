@@ -192,8 +192,13 @@ def geometry(n):
         name = 'UI panel ' + axis
         edge = div(v('UI panel ' + ('w' if axis == 'x' else 'h')), 2)
         result += [*n.clip('UI destination ' + axis, sub(div(size, 2), limit), sub(limit, div(size, 2))),
-                   n.set(name, mix(source, dest, bound(v('UI flight'), -.025, 1.05))),
-                   *n.clip(name, sub(edge, limit), sub(limit, edge))]
+                   n.set(name, mix(source, dest, bound(v('UI flight'), -.025, 1.05)))]
+        if axis == 'y':
+            # An explanatory popover grows away from its button. Pin the near
+            # edge to the fitted destination, even when reversing a close.
+            result += [iff(eq(k, POPOVER), [
+                n.set(name, add(cy, mul(sub(edge, div(height, 2)), sub(mul(2,gt(cy,y)),1))))])]
+        result += n.clip(name, sub(edge, limit), sub(limit, edge))
     # Keep every inner row six points inside its container. The header,
     # row centers and hit zones all share this fitted vertical transform.
     result += [n.set('UI panel radius', minimum(mix(mul(n.item('r', i), n.item('scaleY',i)),
@@ -287,7 +292,12 @@ def panel_input(n):
                     iff(eq(row, -3), commit),
                     iff(eq(row, -2), [n.set('UI presenting', 0)]),
                     iff(AND(gt(row, 0), OR(page, NOT(gt(index, get('choices'))))), choose)]),
-                n.set('UI modal press', 0)])]
+                n.set('UI modal press', 0)]),
+            # Only vertical option rows use the sliding list highlight.
+            # Header commands and the horizontal Edit strip retain their
+            # individual targets. Date, time and color use separate inputs.
+            iff(AND(gt(row,0),NOT(eq(k,EDIT))), [
+                put('part',row),n.set('UI list aim',mul(sub(row,.5),pitch))])]
 
 
 def transfer(n):
@@ -341,6 +351,7 @@ def transfer(n):
 
 
 def panel_paint(n):
+    from .catalog_fields import row_band
     from .catalog_color import FACE
     from .catalog_schedule import CALENDAR, DIALS
     from .catalog_color import GRID
@@ -406,7 +417,10 @@ def panel_paint(n):
                 iff(eq(k,DATE), [n.call(CALENDAR,i)], [
                     iff(eq(k,TIME), [n.call(DIALS,i)], [
                         iff(eq(k,WELL),[n.call(GRID,i)],[
-                            *head, n.set('UI painted row', 1), repeat(v('UI visible rows'), row)])])])]),
+                            *head,
+                            n.set('UI item lift',clamp1(get('view focus'))),
+                            *row_band(n,get,x,v('UI row origin'),sub(w,12),mul(pitch,v('UI visible rows')),pitch),
+                            n.set('UI painted row', 1), repeat(v('UI visible rows'), row)])])])]),
             *sprite_alpha(n, 1),
             iff(eq(v('UI shared title'), 1), [n.call(TRANSFER, i)]),
             n.set('UI draw layer', 0)]
@@ -419,7 +433,7 @@ def highlight(n):
     return [n.set('UI fill color', WHITE), n.set('UI fill alpha', 100),
             iff(eq(role, 'danger'), [n.set('UI fill color', 0xFF4D53), n.set('UI fill alpha', 40)],
                 [iff(OR(eq(role, 'checked'), eq(v('UI modal kind'), ALERT)), [n.set('UI fill alpha', 84)])]),
-            n.change('UI fill alpha',mul(-25,item_focus(n,j))),
+            iff(eq(v('UI modal kind'),EDIT),[n.change('UI fill alpha',mul(-25,item_focus(n,j)))]),
             iff(lt(v('UI fill alpha'), 100), [
                 n.call(LINE, x, y, w, h, v('UI fill color'), v('UI fill alpha'))])]
 
@@ -448,7 +462,10 @@ def install_compositor(n):
     n.attach(end, [n.set('UI morph id',0), iff(gt(owner, 0), [
         n.call(GEOMETRY,owner),
         n.set('UI surface coverage',v('UI opening')),
-        iff(NOT(eq(v('UI modal kind'),CONTEXT)), [
+        # Mask the old ink before the explanation starts fading in.
+        iff(eq(v('UI modal kind'),POPOVER), [
+            n.set('UI surface coverage',minimum(1,mul(3.4,v('UI opening'))))]),
+        iff(NOT(OR(eq(v('UI modal kind'),CONTEXT), eq(v('UI modal kind'),POPOVER))), [
             n.set('UI morph id',owner), n.set('UI surface coverage',1)]),
         *[n.add(s, values.get(s[len('UI layer '):], 0)) for s in columns],
         n.set('UI modal layer', count(n))])], None)

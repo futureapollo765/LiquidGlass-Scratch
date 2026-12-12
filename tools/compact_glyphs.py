@@ -2,15 +2,17 @@
 
 A glyph normally introduces consecutive rows into the shared distance atlas.
 Their indices differ from (origin + row) by zero or a small integer. Rows
-shared with a different character can have any signed offset. The mask shader
-still looks up the exact same row strings, even at a repeated or rotated edge.
+shared with a different character can have any signed offset. Cache reads
+restore trimmed padding. Sampling is bounded by the glyph's column count,
+so repeated and rotated edges use the original distance values.
 """
 from .glass_material import set_list
-from .ink_opacity import FIELD, NAMES, ROW_IDS, ROW_DATA
+from .ink_opacity import ALPHABET, FIELD, NAMES, ROW_IDS, ROW_DATA
 from .menu_layers import procs
-from .ui_components import UIProgram, add
+from .ui_components import UIProgram, add, join
 
 ORIGIN = 'UI atlas row origin'
+PAD = ALPHABET[-1]
 
 
 def row_ids(lists):
@@ -28,6 +30,22 @@ def row_ids(lists):
     return result
 
 
+def glyph_rows(lists):
+    """Recreate the exact row bank from the column count of each glyph."""
+    ids = row_ids(lists)
+    raw = lists[ROW_DATA]
+    full = [None] * len(raw)
+    for start, height, width in zip(*(lists[NAMES[k]] for k in ('start','rows','cols'))):
+        for index in ids[start - 1:start - 1 + height]:
+            row = raw[index - 1].ljust(width, PAD)
+            if len(row) != width or full[index - 1] not in (None, row):
+                raise ValueError('Inconsistent atlas width')
+            full[index - 1] = row
+    if None in full:
+        raise ValueError('Unreferenced glyph row')
+    return full
+
+
 def compact_glyphs(target, studio):
     lists = dict(target['lists'].values())
     if ROW_IDS not in lists or ORIGIN in lists:
@@ -43,7 +61,15 @@ def compact_glyphs(target, studio):
         base = min(sorted(set(local)), key=lambda b: sum(len(str(v-b)) for v in local))
         bases.append(base)
         offsets.extend(v-base for v in local)
-    packed = {ROW_IDS:offsets, ORIGIN:bases}
+    # The right margin often contains runs of the maximum distance value.
+    # A glyph's bounds already limit every lookup to its true column count.
+    # Supply the omitted tail once per cached row, never per pen sample.
+    rows = lists[ROW_DATA]
+    shortened = [s.rstrip(PAD) for s in rows]
+    pad = PAD * max(len(a) - len(b) for a,b in zip(rows, shortened))
+    packed = {ROW_IDS:offsets, ORIGIN:bases, ROW_DATA:shortened}
+    if glyph_rows({**lists, **packed}) != rows:
+        raise ValueError('Glyph distance row reconstruction differs from original')
     if row_ids({**lists, **packed}) != indices:
         raise ValueError('Glyph row reconstruction differs from original')
     for name,values in packed.items():
@@ -66,6 +92,11 @@ def compact_glyphs(target, studio):
         b[new]['inputs']['NUM2'] = b[parent]['inputs']['INDEX']
         b[key]['parent'] = new
         b[parent]['inputs']['INDEX'] = [2,new]
+        assign = b[parent]['parent']
+        tail = n.emit(join('',pad),assign)
+        b[tail]['inputs']['STRING1'] = b[assign]['inputs']['VALUE']
+        b[parent]['parent'] = tail
+        b[assign]['inputs']['VALUE'] = [3,tail,[10,'']]
         changed.add(ordinal)
     if changed != {0,1}:
         raise ValueError('Expected both glyph source rows')
